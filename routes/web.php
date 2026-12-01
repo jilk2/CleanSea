@@ -13,6 +13,7 @@ Route::get('/dashboard', function () {
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::get('/profile/donations', [DonationHistoryController::class, "index"]);
+Route::get('/profile/donations/pdf', [DonationHistoryController::class, "download"])->name('profile.donations.pdf');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

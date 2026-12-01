@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class DonationHistoryController extends Controller
 {
@@ -60,5 +61,15 @@ class DonationHistoryController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function download(){
+        $donations = [
+            ['date' => "03/12/2026", 'amount'=> "€20", "project" => 'Montego Bay', "country" => "Jamaica"],
+            ];
+
+            return Pdf::loadView('profile.donations.pdf', compact('donations'))
+            ->setPaper("a4", 'portrait')
+            ->download('donations.pdf');
     }
 }

@@ -1,3 +1,9 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+    th, td {
+        @apply border-2 border-solid rounded-s border-[#F4F4F6]
+    }
+}

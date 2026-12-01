@@ -1,4 +1,4 @@
-<x-layout>
+<x-dlayout>
     <main class="donation">
         <form class="donation__form" aria-label="Donation contact details">
             <h1 class="donation__title">Donation confirmation</h1>
@@ -59,4 +59,4 @@
             </fieldset>
         </form>
     </main>
-</x-layout>
+</x-dlayout>

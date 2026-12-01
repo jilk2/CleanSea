@@ -3,7 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+    th {
+        @apply bg-[#003755]
+    }
     th, td {
-        @apply border-2 border-solid rounded-s border-[#F4F4F6]
+        @apply border-2 border-solid rounded-s border-[#F4F4F6] text-white
     }
 }

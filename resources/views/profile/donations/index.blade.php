@@ -5,12 +5,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>dontations history</title>
-        @vite(["resources/css/app.css", "resources/js/app.js"])
+    @vite(["resources/css/app.css", "resources/js/app.js"])
 </head>
 
-<body>
-    <main>
-        <table class="border-2 border-solid">
+<body class="flex flex-col items-center bg-[#F4F4F6] ">
+    <nav class="lg:border-b-[#003755] lg:border-solid lg:border-2 lg:py-8 lg:mb-20 lg:w-full"></nav>
+    <header class="lg:mb-20">
+        <section class="bg-[#003755] px-10 py-2 lg:rounded-[10px]">
+            <p class="text-white">You have donated X times, thank you for your help</p>
+        </section>
+    </header>
+    <main class="flex">
+        <table class="border-2 border-solid justify-center lg:w-[76vw]">
             <thead>
                 <tr class="border-2 border-solid">
                     <th>Date</th>
@@ -20,11 +26,13 @@
                 </tr>
             </thead>
             <tbody class="text-center">
-                <tr class="border-2 border-solid ">
-                    <td>12/12/2026</td>
-                    <td>€20</td>
-                    <td>jamaica - Montego Bay</td>
-                    <td><img class="h-7 ml-[1vw]" src="{{ asset('images/download.png') }}" alt="download button"></td>
+                <tr>
+                    <td class="bg-[#003755]">03/12/2026</td>
+                    <td class="bg-[#003755]/70">€20</td>
+                    <td class="bg-[#003755]/70 text-left pl-10">jamaica - Montego Bay</td>
+                    <td class="bg-[#003755]/70"><img class="h-10 mx-auto" src="{{ asset('images/download.png') }}" alt="download button">
+                    </td>
+                </tr>
             </tbody>
         </table>
     </main>

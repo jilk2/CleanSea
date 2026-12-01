@@ -1,4 +1,4 @@
-<x-layout>
+<x-dlayout>
     <main class="donation">
         <form class="donation__form donation__checkout-form" method="POST" action="{{ route('donate.store') }}">
             @csrf
@@ -71,4 +71,4 @@
             </p>
         </form>
     </main>
-</x-layout>
+</x-dlayout>

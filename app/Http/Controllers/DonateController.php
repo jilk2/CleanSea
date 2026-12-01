@@ -11,7 +11,7 @@ class DonateController extends Controller
      */
     public function index()
     {
-        //
+
     }
 
     /**

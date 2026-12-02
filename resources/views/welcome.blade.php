@@ -48,21 +48,17 @@
 </header>
 
 <!-- HERO -->
-<section class="relative h-64 overflow-hidden md:h-96">
+<section class="relative h-96 overflow-hidden md:h-[32rem]">
 
     <img
-        src="images/hero.jpg"
+        src="images/FishTank.png"
         alt="Underwater ocean"
         class="absolute inset-0 h-full w-full object-cover"
     >
 
     <div class="absolute inset-0 bg-black/20"></div>
 
-    <h1 class="absolute inset-0 flex items-center justify-center
-                   text-4xl font-bold tracking-widest text-white
-                   drop-shadow-lg md:text-7xl">
-        CLEANSEA
-    </h1>
+
 
 </section>
 
@@ -96,7 +92,7 @@
     <div class="flex flex-col items-center gap-5 md:flex-row">
 
         <img
-            src="images/about.jpg"
+            src="images/about.png"
             alt="Volunteers cleaning the beach"
             class="w-full rounded-md object-cover md:w-1/3"
         >
@@ -104,12 +100,7 @@
         <p class="w-full rounded-md bg-[#003b55] p-4 text-sm
                       leading-relaxed text-white md:w-2/5">
 
-            CleanSea is a non-profit organization dedicated
-            to reducing plastic pollution in oceans and rivers
-            around the world. Founded with the mission of
-            protecting marine ecosystems, CleanSea develops
-            innovative technologies to collect plastic waste
-            before it can cause further damage to the environment.
+            CleanSea is a non-profit organization dedicated to reducing plastic pollution in oceans and rivers around the world. Founded with the mission of protecting marine ecosystems, CleanSea develops innovative technologies to collect plastic waste before it can cause further damage to the environment. The organization works together with volunteers, researchers and local communities to create cleaner waterways and protect marine wildlife. Its ultimate goal is to build a future where our oceans are free from plastic pollution and marine life can thrive in a healthy environment.
 
         </p>
 
@@ -154,7 +145,7 @@
             <p class="leading-relaxed">
 
                 In Los Angeles, CleanSea works to reduce plastic
-                pollution and keep the beaches and ocean clean.
+                pollution and keep the rivers and ocean clean.
                 Together with local volunteers, we remove plastic
                 waste and raise awareness about the importance
                 of protecting marine life.
@@ -164,7 +155,7 @@
         </div>
 
         <img
-            src="images/country.jpg"
+            src="images/country.png"
             alt="CleanSea ocean cleanup"
             class="h-64 w-full rounded-md object-cover md:w-2/5"
         >
@@ -195,14 +186,14 @@
                     bg-gray-100 px-5 py-10 md:flex-row">
 
     <img
-        src="images/maria.jpg"
+        src="images/maria.png"
         alt="Maria"
         class="h-32 w-32 rounded-md object-cover"
     >
 
     <blockquote class="max-w-2xl text-center text-sm leading-relaxed">
 
-        "Seeing so much plastic waste on our beautiful beaches
+        "Seeing so much plastic waste on our beautiful rivers
         was heartbreaking. It made me realize how badly our ocean
         needs help and how important it is to take action."
 

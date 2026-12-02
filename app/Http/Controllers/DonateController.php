@@ -76,6 +76,7 @@ class DonateController extends Controller
                 'url.intended',
                 route('donate.confirmation', absolute: false),
             );
+            $request->session()->put('donation.require_manual_login', true);
 
             return redirect()->route('register');
         }

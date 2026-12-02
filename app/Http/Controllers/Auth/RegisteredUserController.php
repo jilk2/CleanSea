@@ -44,6 +44,11 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
+        if ($request->session()->pull('donation.require_manual_login')) {
+            return redirect()->route('login')
+                ->with('status', __('Your account has been created. Please log in to continue your donation.'));
+        }
+
         Auth::login($user);
 
         return redirect(route('dashboard', absolute: false));

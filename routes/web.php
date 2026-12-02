@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -20,10 +21,16 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+Route::get('/profile/donations', [DonationHistoryController::class, "index"]);
+Route::get('/profile/donations/pdf', [DonationHistoryController::class, "download"])->name('profile.donations.pdf');
+
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+Route::get('/updates', function () {return view('updates.index');});
+Route::get('/updatedetails', function () {return view('updates.show');});
 
 require __DIR__.'/auth.php';

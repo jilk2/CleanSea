@@ -23,7 +23,7 @@
         </a>
 
         <!-- Updates direct rechts van de streep -->
-        <a href="#updates"
+        <a href="updates"
            class="ml-3 bg-[#003b55] px-8 py-2 text-[16px] uppercase text-white rounded">
             Updates
         </a>

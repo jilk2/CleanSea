@@ -1,51 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>CleanSea</title>
-    @vite(["resources/css/app.css", "resources/js/app.js"])
-</head>
-
-<body class="bg-gray-100 text-gray-900">
-
-<!-- NAVBAR -->
-<header class="flex h-16 items-center justify-between border-b border-blue-950 bg-white px-2">
-
-    <!-- Logo en Updates -->
-    <div class="flex h-full items-center">
-
-        <!-- Logo met verticale streep -->
-        <a href="/" class="flex h-full items-center border-r border-blue-950 pr-2 ">
-            <img src="{{ asset('images/logo.png') }}" alt="CleanSea logo" class="h-12 w-auto">
-        </a>
-
-        <!-- Updates direct rechts van de streep -->
-        <a href="updates"
-           class="ml-3 bg-[#003b55] px-8 py-2 text-[16px] uppercase text-white rounded">
-            Updates
-        </a>
-
-    </div>
-
-    <!-- Donate en Profile -->
-    <div class="flex items-center gap-2">
-
-        <a href="#donate"
-           class="bg-[#003b55] px-6 py-2 text-[16px] uppercase text-white rounded">
-            Donate Now
-        </a>
-
-        <a href="{{ route('login') }}"
-           class="bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white rounded">
-            ◉ Profile ▾
-        </a>
-
-    </div>
-
-</header>
+<x-layout>
 
 <!-- HERO -->
 <section class="relative h-96 overflow-hidden md:h-[32rem]">
@@ -207,5 +160,4 @@
 
 </section>
 
-</body>
-</html>
+</x-layout>

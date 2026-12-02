@@ -66,7 +66,7 @@ class DonationHistoryController extends Controller
     public function download(){
         $periodLabel = 'December 2026';
         $donations = [
-            ['date' => "03/12/2026", 'amount'=> "€20", "project" => 'Montego Bay', "country" => "Jamaica"],
+            ['date' => "03/12/2026", 'amount'=> "€5", "project" => 'Montego Bay', "country" => "Jamaica"],
             ];
 
             return Pdf::loadView('profile.donations.pdf', compact('donations', 'periodLabel'))

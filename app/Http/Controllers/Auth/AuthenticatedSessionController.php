@@ -27,6 +27,7 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
+        $request->session()->forget('donation.require_manual_login');
 
         return redirect()->intended(route('dashboard', absolute: false));
     }

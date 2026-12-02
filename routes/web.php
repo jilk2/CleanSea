@@ -13,8 +13,11 @@ Route::get('/', function () {
 
 Route::get('/donate', [DonateController::class, 'create'])->name('donate.create');
 Route::post('/donate', [DonateController::class, 'store'])->name('donate.store');
-Route::get('/donate/confirmation', [DonateController::class, 'confirmation'])
+Route::get('/donate/impact', [DonateController::class, 'impact'])->name('donate.impact');
+Route::get('/donate/confirm', [DonateController::class, 'confirmation'])
     ->name('donate.confirmation');
+Route::post('/donate/thank-you', [DonateController::class, 'thankYou'])
+    ->name('donate.thank-you');
 
     Route::get('/updates', function () {return view('updates.index');})->name('updates.index');
 Route::get('/updatedetails', function () {return view('updates.show');});

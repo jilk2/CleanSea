@@ -26,7 +26,7 @@
     <!-- Donate en Profile -->
     <div class="flex items-center gap-2">
 
-        <a href="{{ route("donate.create") }}"
+        <a href="{{ route('donate.create') }}"
            class="bg-[#003b55] px-6 py-2 text-[16px] uppercase text-white rounded">
             Donate Now
         </a>

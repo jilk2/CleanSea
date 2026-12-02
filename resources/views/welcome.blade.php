@@ -150,7 +150,7 @@
             <p class="leading-relaxed">
 
                 In Los Angeles, CleanSea works to reduce plastic
-                pollution and keep the beaches and ocean clean.
+                pollution and keep the rivers and ocean clean.
                 Together with local volunteers, we remove plastic
                 waste and raise awareness about the importance
                 of protecting marine life.
@@ -198,7 +198,7 @@
 
     <blockquote class="max-w-2xl text-center text-sm leading-relaxed">
 
-        "Seeing so much plastic waste on our beautiful beaches
+        "Seeing so much plastic waste on our beautiful rivers
         was heartbreaking. It made me realize how badly our ocean
         needs help and how important it is to take action."
 

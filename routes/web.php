@@ -1,12 +1,20 @@
 <?php
 
 use App\Http\Controllers\DonationHistoryController;
+use App\Http\Controllers\DonateController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+// donate
+
+Route::get('/donate', [DonateController::class, 'create'])->name('donate.create');
+Route::post('/donate', [DonateController::class, 'store'])->name('donate.store');
+Route::get('/donate/confirmation', [DonateController::class, 'confirmation'])
+    ->name('donate.confirmation');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

@@ -121,9 +121,14 @@
                         </div>
                     </fieldset>
 
-                    <button class="min-h-14 w-full bg-[#003b55] px-5 font-mono text-base font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="submit">
-                        Continue
-                    </button>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <button class="min-h-14 border border-[#003b55] px-5 font-mono text-base font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="button" onclick="window.history.back()">
+                            Go back
+                        </button>
+                        <button class="min-h-14 bg-[#003b55] px-5 font-mono text-base font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="submit">
+                            Continue
+                        </button>
+                    </div>
 
                     <p class="text-center text-xs leading-5 text-slate-600">
                         Your donation supports CleanSea's work to protect the ocean.

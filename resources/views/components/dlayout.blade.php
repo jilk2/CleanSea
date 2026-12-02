@@ -12,7 +12,7 @@
 </head>
 
 <body>
-    @include('layouts.header')
+    @include('partials.navbar')
     {{ $slot }}
 </body>
-</html>
+</html> 

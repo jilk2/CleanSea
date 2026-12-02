@@ -42,7 +42,8 @@
                 </div>
             </section>
 
-            <form class="rounded-sm border border-slate-300/80 bg-[#f7f7f8] p-5 shadow-2xl sm:p-8 " aria-label="Donation contact details">
+            <form class="rounded-sm border border-slate-300/80 bg-[#f7f7f8] p-5 shadow-2xl sm:p-8" method="POST" action="{{ route('donate.thank-you') }}" aria-label="Donation contact details">
+                @csrf
                 <h2 class="mb-6 font-mono text-2xl font-bold text-[#003b55] text-center" >
                     <strong>Confirm</strong>
                 </h2>
@@ -70,6 +71,7 @@
                         role="switch"
                         aria-controls="donation-company-field"
                         aria-expanded="false"
+                        @checked(old('is_business'))
                     >
                     <span aria-hidden="true" class="relative h-6 w-11 rounded-full bg-slate-300 transition before:absolute before:left-1 before:top-1 before:h-4 before:w-4 before:rounded-full before:bg-white before:transition before:content-[''] peer-checked:bg-[#003b55] peer-checked:before:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-600"></span>
                     <span>Business donation</span>
@@ -77,7 +79,7 @@
 
                 <label class="hidden mt-4 grid gap-2 text-sm font-semibold text-[#003b55]" id="donation-company-field" for="donation-company-name">
                     Company name
-                    <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-company-name" name="company_name" type="text" autocomplete="organization">
+                    <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-company-name" name="company_name" type="text" value="{{ old('company_name') }}" autocomplete="organization">
                 </label>
 
                 <fieldset class="mt-7 grid min-w-0 gap-4 border-0 p-0">
@@ -85,19 +87,31 @@
 
                     <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="donation-name">
                         Name
-                        <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-name" name="name" type="text" value="{{ $name }}" autocomplete="given-name" required>
+                        <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-name" name="name" type="text" value="{{ old('name', $name) }}" autocomplete="given-name" required>
                     </label>
 
                     <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="donation-surname">
                         Surname
-                        <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-surname" name="surname" type="text" value="{{ $surname }}" autocomplete="family-name" required>
+                        <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-surname" name="surname" type="text" value="{{ old('surname', $surname) }}" autocomplete="family-name" required>
                     </label>
 
                     <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="donation-email">
                         Email
-                        <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-email" name="email" type="email" value="{{ $email }}" autocomplete="email" required>
+                        <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-email" name="email" type="email" value="{{ old('email', $email) }}" autocomplete="email" required>
                     </label>
                 </fieldset>
+
+                <div class="mt-8 grid gap-3 sm:grid-cols-3">
+                    <button class="min-h-12 bg-[#003b55] px-4 font-mono text-sm font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 sm:col-span-1" type="submit">
+                        Submit donation
+                    </button>
+                    <button class="min-h-12 border border-[#003b55] px-4 font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="button" onclick="window.history.back()">
+                        Go back
+                    </button>
+                    <a class="flex min-h-12 items-center justify-center border border-[#003b55] px-4 text-center font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" href="{{ route('donate.create') }}">
+                        Back to donation page
+                    </a>
+                </div>
             </form>
         </div>
     </main>

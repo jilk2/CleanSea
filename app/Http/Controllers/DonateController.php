@@ -135,6 +135,41 @@ class DonateController extends Controller
         ]);
     }
 
+    public function thankYou(Request $request): View|RedirectResponse
+    {
+        $donation = $request->session()->get('pending_donation');
+
+        if (! is_array($donation)) {
+            return redirect()->route('donate.create');
+        }
+
+        $contact = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'surname' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255'],
+            'is_business' => ['nullable', 'boolean'],
+            'company_name' => ['required_if:is_business,1', 'nullable', 'string', 'max:255'],
+        ]);
+
+        $projectName = null;
+
+        if (! empty($donation['project_id'])) {
+            $projectName = DB::table('projects')
+                ->where('id', $donation['project_id'])
+                ->value('name');
+        }
+
+        return view('donation_thank_you', [
+            'donation' => $donation,
+            'contact' => [
+                'name' => trim($contact['name'].' '.$contact['surname']),
+                'email' => $contact['email'],
+                'companyName' => $contact['company_name'] ?? null,
+            ],
+            'projectName' => $projectName,
+        ]);
+    }
+
     private function formatImpactEstimate(float $amount, string $frequency): string
     {
         $bottleCount = (int) ceil($amount * 53 * ($frequency === 'monthly' ? 12 : 1));

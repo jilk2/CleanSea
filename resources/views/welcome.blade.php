@@ -1,15 +1,4 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>CleanSea</title>
-    @vite(["resources/css/app.css", "resources/js/app.js"])
-</head>
-
-<body class="bg-gray-100 text-gray-900">
+<x-layout>
 
 <!-- HERO -->
 <section class="relative h-96 overflow-hidden md:h-[32rem]">
@@ -171,5 +160,4 @@
 
 </section>
 
-</body>
-</html>
+</x-layout>

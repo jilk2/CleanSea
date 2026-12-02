@@ -29,4 +29,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::get('/updates', function () {return view('updates.index');});
+Route::get('/updatedetails', function () {return view('updates.show');});
+
 require __DIR__.'/auth.php';

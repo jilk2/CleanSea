@@ -100,12 +100,7 @@
         <p class="w-full rounded-md bg-[#003b55] p-4 text-sm
                       leading-relaxed text-white md:w-2/5">
 
-            CleanSea is a non-profit organization dedicated
-            to reducing plastic pollution in oceans and rivers
-            around the world. Founded with the mission of
-            protecting marine ecosystems, CleanSea develops
-            innovative technologies to collect plastic waste
-            before it can cause further damage to the environment.
+            CleanSea is a non-profit organization dedicated to reducing plastic pollution in oceans and rivers around the world. Founded with the mission of protecting marine ecosystems, CleanSea develops innovative technologies to collect plastic waste before it can cause further damage to the environment. The organization works together with volunteers, researchers and local communities to create cleaner waterways and protect marine wildlife. Its ultimate goal is to build a future where our oceans are free from plastic pollution and marine life can thrive in a healthy environment.
 
         </p>
 

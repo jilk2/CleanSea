@@ -30,16 +30,20 @@ class RegisteredUserController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'last_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'newsletter' => ['sometimes', 'boolean'],
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
+            'name' => $validated['name'].' '.$validated['last_name'],
+            'last_name' => $validated['last_name'],
+            'email' => $validated['email'],
+            'newsletter_subscribed' => $request->boolean('newsletter'),
+            'password' => Hash::make($validated['password']),
         ]);
 
         event(new Registered($user));

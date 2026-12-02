@@ -48,21 +48,17 @@
 </header>
 
 <!-- HERO -->
-<section class="relative h-64 overflow-hidden md:h-96">
+<section class="relative h-96 overflow-hidden md:h-[32rem]">
 
     <img
-        src="images/hero.jpg"
+        src="images/FishTank.png"
         alt="Underwater ocean"
         class="absolute inset-0 h-full w-full object-cover"
     >
 
     <div class="absolute inset-0 bg-black/20"></div>
 
-    <h1 class="absolute inset-0 flex items-center justify-center
-                   text-4xl font-bold tracking-widest text-white
-                   drop-shadow-lg md:text-7xl">
-        CLEANSEA
-    </h1>
+
 
 </section>
 
@@ -96,7 +92,7 @@
     <div class="flex flex-col items-center gap-5 md:flex-row">
 
         <img
-            src="images/about.jpg"
+            src="images/about.png"
             alt="Volunteers cleaning the beach"
             class="w-full rounded-md object-cover md:w-1/3"
         >
@@ -164,7 +160,7 @@
         </div>
 
         <img
-            src="images/country.jpg"
+            src="images/country.png"
             alt="CleanSea ocean cleanup"
             class="h-64 w-full rounded-md object-cover md:w-2/5"
         >
@@ -195,7 +191,7 @@
                     bg-gray-100 px-5 py-10 md:flex-row">
 
     <img
-        src="images/maria.jpg"
+        src="images/maria.png"
         alt="Maria"
         class="h-32 w-32 rounded-md object-cover"
     >

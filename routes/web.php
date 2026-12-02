@@ -12,7 +12,7 @@ Route::get('/', function () {
 
 Route::get('/donate', [DonateController::class, 'create'])->name('donate.create');
 Route::post('/donate', [DonateController::class, 'store'])->name('donate.store');
-Route::get('/donate/confirmation', [DonateController::class, 'confirmation'])
+Route::get('/donate/confirm', [DonateController::class, 'confirmation'])
     ->name('donate.confirmation');
 
 Route::get('/dashboard', function () {

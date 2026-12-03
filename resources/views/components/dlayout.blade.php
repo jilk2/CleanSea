@@ -8,11 +8,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Donatiepagina
     </title>
-    @vite(['resources/css/donate.css', 'resources/js/donate.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
 <body>
-    @include('layouts.header')
+    @include('partials.navbar')
     {{ $slot }}
 </body>
-</html>
+</html> 

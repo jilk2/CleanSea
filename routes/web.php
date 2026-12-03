@@ -13,14 +13,20 @@ Route::get('/', function () {
 
 Route::get('/donate', [DonateController::class, 'create'])->name('donate.create');
 Route::post('/donate', [DonateController::class, 'store'])->name('donate.store');
-Route::get('/donate/confirmation', [DonateController::class, 'confirmation'])
+Route::get('/donate/impact', [DonateController::class, 'impact'])->name('donate.impact');
+Route::get('/donate/confirm', [DonateController::class, 'confirmation'])
     ->name('donate.confirmation');
+Route::post('/donate/thank-you', [DonateController::class, 'thankYou'])
+    ->name('donate.thank-you');
+
+    Route::get('/updates', function () {return view('updates.index');})->name('updates.index');
+Route::get('/updatedetails', function () {return view('updates.show');});
 
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('/profile/donations', [DonationHistoryController::class, "index"]);
+Route::get('/profile/donations', [DonationHistoryController::class, "index"])->name('profile.donations.history');
 Route::get('/profile/donations/pdf', [DonationHistoryController::class, "download"])->name('profile.donations.pdf');
 
 Route::middleware('auth')->group(function () {
@@ -29,7 +35,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-Route::get('/updates', function () {return view('updates.index');});
-Route::get('/updatedetails', function () {return view('updates.show');});
+
 
 require __DIR__.'/auth.php';

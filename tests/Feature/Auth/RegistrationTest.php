@@ -4,6 +4,7 @@ test('registration screen can be rendered', function () {
     $response = $this->get('/register');
 
     $response->assertStatus(200);
+    $response->assertSee('Donate Now');
 });
 
 test('new users can register', function () {
@@ -17,7 +18,7 @@ test('new users can register', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('profile.edit', absolute: false));
     $this->assertDatabaseHas('users', [
         'email' => 'test@example.com',
         'name' => 'Test User',
@@ -35,7 +36,7 @@ test('new users can register without opting into the newsletter', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirect(route('profile.edit', absolute: false));
     $this->assertDatabaseHas('users', [
         'email' => 'test@example.com',
         'newsletter_subscribed' => false,

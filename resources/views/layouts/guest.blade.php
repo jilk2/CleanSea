@@ -12,8 +12,10 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="min-h-screen bg-[#f4f4f6] font-sans text-[#003755] antialiased">
-        <main class="flex min-h-screen items-start justify-center px-4 py-12 sm:py-16">
+    <body class="flex min-h-screen flex-col bg-[#f4f4f6] font-sans text-[#003755] antialiased">
+        @include('partials.navbar')
+
+        <main class="flex flex-1 items-start justify-center px-4 py-12 sm:py-16">
             <section class="w-full max-w-md">
                 @if (request()->routeIs('login', 'register'))
                     <nav aria-label="Authentication" class="relative z-10 flex gap-1">

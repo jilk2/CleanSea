@@ -31,10 +31,17 @@
             Donate Now
         </a>
 
-        <a href="{{ route('register') }}"
-           class="bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white rounded">
-            ◉ Profile ▾
-        </a>
+        @auth
+            <a href="{{ route('profile.edit') }}"
+               class="rounded bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white">
+                ◉ Profile
+            </a>
+        @else
+            <a href="{{ route('login') }}"
+               class="rounded bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white">
+                Log In
+            </a>
+        @endauth
 
     </div>
 </nav>

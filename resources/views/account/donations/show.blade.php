@@ -1,7 +1,7 @@
 <x-layout>
                 <a
-                href="{{ route('profile.donations.history') }}"
-                class="inline-flex items-center justify-center rounded-md border border-[#001D58] bg-[#003755] px-5 py-1 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#004766] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003755]"
+                href="{{ route('account.donations.history') }}"
+                class="absolute right-[max(1.75rem,calc(50vw_-_250px))] top-[calc(50vh_-_4rem)] inline-flex w-fit items-center justify-center rounded-md border border-[#001D58] bg-[#003755] px-5 py-1 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#004766] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003755]"
             >
                 History
             </a>

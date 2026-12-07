@@ -9,6 +9,14 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+Route::get('/account', function () {
+    if (!auth()->check()) {
+        return redirect()->route('register');
+    }
+
+    return view('account.info');
+})->name('account');
+
 // donate
 
 Route::get('/donate', [DonateController::class, 'create'])->name('donate.create');
@@ -26,15 +34,14 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('/profile/donations', [DonationHistoryController::class, "index"])->name('profile.donations.history');
-Route::get('/profile/donations/pdf', [DonationHistoryController::class, "download"])->name('profile.donations.pdf');
+Route::get('/account/donations', [DonationHistoryController::class, "index"])->name('account.donations.history');
+Route::get('/account/donations/pdf', [DonationHistoryController::class, "download"])->name('account.donations.pdf');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-
 
 
 require __DIR__.'/auth.php';

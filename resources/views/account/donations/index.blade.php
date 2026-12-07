@@ -23,7 +23,7 @@
                     <td class="bg-[#003755]/70">€5</td>
                     <td class="bg-[#003755]/70">Montego Bay</td>
                     <td class="bg-[#003755]/70">Jamaica </td>
-                    <td class="bg-[#003755]/70"><a href="{{ route('profile.donations.pdf') }}"><img class="h-10 mx-auto" src="{{ asset('images/download.png') }}" alt="download button"></a>
+                    <td class="bg-[#003755]/70"><a href="{{ route('account.donations.pdf') }}"><img class="h-10 mx-auto" src="{{ asset('images/download.png') }}" alt="download button"></a>
                     </td>
                 </tr>
             </tbody>

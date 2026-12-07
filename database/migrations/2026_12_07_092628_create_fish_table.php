@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->text('description');
+            $table->string('icon_path');
             $table->string('criteria');
             $table->string('image_path');
         });

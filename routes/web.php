@@ -24,7 +24,7 @@ Route::get('/updatedetails', function () {return view('updates.show');});
 
 Route::get('/profile/donations', [DonationHistoryController::class, "index"])->name('profile.donations.history');
 Route::get('/profile/donations/pdf', [DonationHistoryController::class, "download"])->name('profile.donations.pdf');
-Route::get('/profile/donations/edit', [DonationHistoryController::class, "edit"])->name("profile.donations.edit");
+Route::get('/profile/donations/show', [DonationHistoryController::class, "show"])->name("profile.donations.show");
 
 
 Route::get('/dashboard', function () {

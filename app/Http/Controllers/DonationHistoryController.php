@@ -12,7 +12,7 @@ class DonationHistoryController extends Controller
      */
     public function index()
     {
-        return view("profile.donations.index");
+        return view("account.donations.index");
     }
 
     /**
@@ -73,7 +73,7 @@ class DonationHistoryController extends Controller
             ['date' => "03/12/2026", 'amount'=> "€5", "project" => 'Montego Bay', "country" => "Jamaica"],
             ];
 
-            return Pdf::loadView('profile.donations.pdf', compact('donations', 'periodLabel'))
+            return Pdf::loadView('account.donations.pdf', compact('donations', 'periodLabel'))
             ->setPaper("a4", 'portrait')
             ->download('donations.pdf');
     }

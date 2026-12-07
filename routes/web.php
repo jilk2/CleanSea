@@ -27,12 +27,14 @@ Route::get('/donate/confirm', [DonateController::class, 'confirmation'])
 Route::post('/donate/thank-you', [DonateController::class, 'thankYou'])
     ->name('donate.thank-you');
 
-    Route::get('/updates', function () {return view('updates.index');})->name('updates.index');
+
+
+Route::get('/updates', function () {return view('updates.index');})->name('updates.index');
 Route::get('/updatedetails', function () {return view('updates.show');});
 
-Route::get('/profile/donations', [DonationHistoryController::class, "index"])->name('profile.donations.history');
-Route::get('/profile/donations/pdf', [DonationHistoryController::class, "download"])->name('profile.donations.pdf');
-Route::get('/profile/donations/show', [DonationHistoryController::class, "show"])->name("profile.donations.show");
+Route::get('/account/donations', [DonationHistoryController::class, "index"])->name('account.donations.history');
+Route::get('/account/donations/pdf', [DonationHistoryController::class, "download"])->name('account.donations.pdf');
+Route::get('/account/donations/show', [DonationHistoryController::class, "show"])->name("account.donations.show");
 
 
 Route::get('/dashboard', function () {

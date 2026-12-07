@@ -39,7 +39,7 @@ class DonationHistoryController extends Controller
         $donation = [
             'date' => "03/12/2026", 'amount'=> "€5", "project" => 'Montego Bay', "country" => "Jamaica"
         ];
-        return view("profile.donations.show", compact("donation"));
+        return view("account.donations.show", compact("donation"));
     }
 
     /**

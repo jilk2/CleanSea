@@ -13,6 +13,13 @@
            class="ml-3 bg-[#003b55] px-8 py-2 text-[16px] uppercase text-white rounded">
             Updates
         </a>
+        @auth
+            
+        <a href="{{ route('profile.donations.history') }}"
+   class="ml-3 bg-[#003b55] px-8 py-2 text-[16px] uppercase text-white rounded">
+    your donations
+</a>
+        @endauth
 
     </div>
 
@@ -24,7 +31,7 @@
             Donate Now
         </a>
 
-        <a href="{{ route('login') }}"
+        <a href="{{ route('register') }}"
            class="bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white rounded">
             ◉ Profile ▾
         </a>

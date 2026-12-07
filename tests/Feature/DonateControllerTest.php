@@ -67,3 +67,20 @@ it('renders submit and back controls on the confirmation page', function () {
         ->assertSee('Go back')
         ->assertSee('Back to donation page');
 });
+
+it('shows seeded projects in the project dropdown before a country is selected', function () {
+    $this->seed();
+
+    $response = $this->get(route('donate.create'));
+
+    $response->assertOk();
+
+    $content = $response->getContent();
+
+    expect($content)
+        ->toContain('Bangkok River Cleanup')
+        ->toContain('Philippines Mangrove Restoration')
+        ->toContain('Montego Bay Coastal Cleanup')
+        ->not->toMatch('/<select(?=[^>]*id="donation-project")[^>]*\sdisabled(?=[\s>])[^>]*>/')
+        ->not->toMatch('/<optgroup(?=[^>]*\shidden(?=[\s>]))[^>]*>/');
+});

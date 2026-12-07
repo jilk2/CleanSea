@@ -97,14 +97,14 @@ if (form) {
         const selectedProject = projectSelect.selectedOptions[0];
 
         projectSelect.querySelectorAll('optgroup').forEach((group) => {
-            group.hidden = group.dataset.country !== selectedCountry;
+            group.hidden = selectedCountry !== '' && group.dataset.country !== selectedCountry;
         });
 
-        if (selectedProject && selectedProject.parentElement.dataset.country !== selectedCountry) {
+        const selectedProjectCountry = selectedProject?.parentElement.dataset.country;
+
+        if (selectedCountry !== '' && selectedProjectCountry !== selectedCountry) {
             projectSelect.value = '';
         }
-
-        projectSelect.disabled = selectedCountry === '';
     };
 
     const setSelectedAmount = (selectedButton) => {
@@ -152,6 +152,15 @@ if (form) {
     });
 
     countrySelect.addEventListener('change', updateProjects);
+    projectSelect.addEventListener('change', () => {
+        const selectedProjectCountry = projectSelect.selectedOptions[0]?.parentElement.dataset.country;
+
+        if (selectedProjectCountry) {
+            countrySelect.value = selectedProjectCountry;
+        }
+
+        updateProjects();
+    });
     frequencyInputs.forEach((input) => input.addEventListener('change', updateDonationImpact));
     currencyInputs.forEach((input) => input.addEventListener('change', () => {
         amountButtons.forEach((button) => {

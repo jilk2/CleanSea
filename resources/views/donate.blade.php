@@ -57,7 +57,7 @@
                 <div class="space-y-6 p-5 sm:p-8">
                     <div>
                         <p class="mb-3 text-sm leading-5 text-slate-700">
-                            Choose a country and the project you would like to support.
+                            Choose a project, or select a country to narrow the project list.
                         </p>
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <label class="grid min-w-0 gap-2 text-sm font-semibold text-[#003b55]" for="donation-country">
@@ -74,10 +74,10 @@
 
                             <label class="grid min-w-0 gap-2 text-sm font-semibold text-[#003b55]" for="donation-project">
                                 Project
-                                <select class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500" id="donation-project" name="project_id" disabled>
+                                <select class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-project" name="project_id">
                                     <option value="">Select a project</option>
                                     @foreach ($projectsByCountry as $country => $projects)
-                                        <optgroup label="{{ $country }}" data-country="{{ $country }}" hidden>
+                                        <optgroup label="{{ $country }}" data-country="{{ $country }}">
                                             @foreach ($projects as $project)
                                                 <option
                                                     value="{{ $project->id }}"

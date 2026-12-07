@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('icon_path');
             $table->string('criteria');
             $table->string('image_path');
+            $table->string('region');
         });
     }
 

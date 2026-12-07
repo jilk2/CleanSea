@@ -16,6 +16,11 @@ it('seeds repeatable projects articles and donations with valid links', function
     $this->assertDatabaseCount('projects', 3);
     $this->assertDatabaseCount('articles', 3);
     $this->assertDatabaseCount('donations', 4);
+    $this->assertDatabaseHas('projects', [
+        'id' => $projectId,
+        'text' => 'Floating barriers capture plastic along the Chao Phraya River before it reaches the sea.',
+        'image_path' => 'images/bangkok-update-header.png',
+    ]);
     $this->assertDatabaseHas('articles', [
         'title' => 'New River Barriers Stop Plastic in Bangkok',
         'project_id' => $projectId,

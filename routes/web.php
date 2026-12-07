@@ -17,6 +17,14 @@ Route::get('/account', function () {
     return view('account.info');
 })->name('account');
 
+Route::get('/account/fishdex', function () {
+    if (!auth()->check()) {
+        return redirect()->route('register');
+    }
+
+    return view('account.fishdex');
+})->name('account.fishdex');
+
 // donate
 
 Route::get('/donate', [DonateController::class, 'create'])->name('donate.create');

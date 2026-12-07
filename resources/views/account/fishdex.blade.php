@@ -1,0 +1,57 @@
+<x-dlayout>
+    <div class="min-h-screen bg-[#f4f4f6] pt-16">
+        <div class="mx-auto flex max-w-4xl gap-24">
+
+            {{--left--}}
+            <div class="flex flex-col items-center">
+                <div class="mb-3 flex items-center gap-4">
+                    <span>Naam</span>
+                    <span class="bg-[#0026FF] px-5 py-1 text-black">Tag</span>
+                </div>
+
+                <div class="flex h-44 w-44 items-center justify-center rounded-full border border-[#170812]">
+                    <img src="{{asset('storage/images/profile-placeholder.png')}}"
+                         alt="Profile picture"
+                         class="h-full w-full rounded-full object-cover">
+                </div>
+
+                {{--circles for badges later--}}
+                <div class="mt-3 flex gap-3">
+                    <div class="h-10 w-10 rounded-full bg-gray-400"></div>
+                    <div class="h-10 w-10 rounded-full bg-gray-400"></div>
+                    <div class="h-10 w-10 rounded-full bg-gray-400"></div>
+                </div>
+
+                <p class="mt-8">Lid sinds..</p>
+
+                <button class="rounded bg-[#003755] px-3 py-1 text-[#f4f4f6]">
+                    Edit profile
+                </button>
+
+            </div>
+
+
+            {{--tabs--}}
+            <div class="flex-1">
+                <div class="relative z-10 -mb-0.5 flex gap-1">
+                    <a href="{{ route('account') }}"
+                       class="rounded-t-xl border-2 border-[#170812] bg-[#002D46] px-10 py-2 text-[#f4f4f6]">
+                        Info
+                    </a>
+
+                    <a href="{{ route('account.fishdex') }}"
+                       class="relative z-20 rounded-t-xl border-2 border-b-0 border-[#170812] bg-[#003755] px-8 py-2 text-[#f4f4f6]">
+                        Fishdex
+                    </a>
+                </div>
+
+                {{--fishdex container--}}
+                <div class="rounded-b-xl rounded-tr-xl rounded-tl-none border-2 border-[#170812] bg-[#003755] p-6 text-[#f4f4f6]">
+                    <p>Find all the fish you've collected here!</p>
+                    <p>Hover over a fish for more info.</p>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</x-dlayout>

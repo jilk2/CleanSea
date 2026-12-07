@@ -34,12 +34,15 @@
         {{--tabs--}}
         <div class="flex-1">
             <div class="relative z-10 -mb-0.5 flex gap-1">
-                <button class="relative z-20 rounded-t-xl border-2 border-b-0 border-[#170812] bg-[#003755] px-10 py-2 text-[#f4f4f6]">
+                <a href="{{ route('account') }}"
+                   class="relative z-20 rounded-t-xl border-2 border-b-0 border-[#170812] bg-[#003755] px-10 py-2 text-[#f4f4f6]">
                     Info
-                </button>
-                <button class="rounded-t-xl border-2 border-[#170812] bg-[#002D46] px-8 py-2 text-[#f4f4f6]">
+                </a>
+
+                <a href="{{ route('account.fishdex') }}"
+                   class="rounded-t-xl border-2 border-[#170812] bg-[#002D46] px-8 py-2 text-[#f4f4f6]">
                     Fishdex
-                </button>
+                </a>
             </div>
 
             {{--info container--}}

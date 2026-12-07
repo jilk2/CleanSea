@@ -29,8 +29,6 @@ class DemoContentSeeder extends Seeder
             $projects = [
                 [
                     'name' => 'Bangkok River Cleanup',
-                    'text' => 'Floating barriers capture plastic along the Chao Phraya River before it reaches the sea.',
-                    'image_path' => 'images/bangkok-update-header.png',
                     'target_amount' => 50000,
                     'progress' => 30,
                     'region' => 'Asia',
@@ -39,8 +37,6 @@ class DemoContentSeeder extends Seeder
                 ],
                 [
                     'name' => 'Philippines Mangrove Restoration',
-                    'text' => 'Restore coastal mangroves and remove plastic to protect young fish and marine wildlife.',
-                    'image_path' => 'images/update-header1.png',
                     'target_amount' => 40000,
                     'progress' => 65,
                     'region' => 'Asia',
@@ -49,8 +45,6 @@ class DemoContentSeeder extends Seeder
                 ],
                 [
                     'name' => 'Montego Bay Coastal Cleanup',
-                    'text' => "Remove shoreline waste and protect Montego Bay's coastal habitats through community-led cleanups.",
-                    'image_path' => 'images/update-header3.png',
                     'target_amount' => 25000,
                     'progress' => 100,
                     'region' => 'Caribbean',

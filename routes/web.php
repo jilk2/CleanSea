@@ -3,6 +3,7 @@
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -27,8 +28,8 @@ Route::get('/donate/confirm', [DonateController::class, 'confirmation'])
 Route::post('/donate/thank-you', [DonateController::class, 'thankYou'])
     ->name('donate.thank-you');
 
-    Route::get('/updates', function () {return view('updates.index');})->name('updates.index');
-Route::get('/updatedetails', function () {return view('updates.show');});
+Route::get('/updates', [ProjectController::class, 'index'])->name('updates.index');
+Route::get('/updates/{project}', [ProjectController::class, 'show'])->name('updates.show');
 
 Route::get('/dashboard', function () {
     return view('dashboard');

@@ -15,8 +15,6 @@ return new class extends Migration
             $table->id();
             $table->timestamps();
             $table->string('name');
-            $table->longText('text');
-            $table->string('image_path');
             $table->integer('target_amount');
             $table->integer('progress');
             $table->string('region');

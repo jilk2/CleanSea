@@ -70,18 +70,21 @@ class DemoContentSeeder extends Seeder
                 [
                     'title' => 'New River Barriers Stop Plastic in Bangkok',
                     'project' => 'Bangkok River Cleanup',
+                    'summary' => 'Floating barriers stop plastic in the Chao Phraya River before it reaches the sea.',
                     'text' => 'CleanSea volunteers have installed floating barriers to collect plastic before it reaches the river mouth. Collected waste is sorted and recycled where possible.',
                     'image_path' => 'images/update-header8.png',
                 ],
                 [
                     'title' => 'Mangrove Restoration Underway in the Philippines',
                     'project' => 'Philippines Mangrove Restoration',
+                    'summary' => 'Local volunteers restore mangroves and remove plastic from the coast.',
                     'text' => 'Local volunteers are removing plastic from mangrove roots and restoring habitat for young fish and other marine life.',
                     'image_path' => 'images/update-header1.png',
                 ],
                 [
                     'title' => 'Coastal Cleanup Reaches Montego Bay',
                     'project' => 'Montego Bay Coastal Cleanup',
+                    'summary' => "Cleanup teams work together to protect Montego Bay's shoreline.",
                     'text' => 'Cleanup teams have removed discarded packaging from the shoreline and worked with nearby residents to keep the coast clean.',
                     'image_path' => 'images/update-header3.png',
                 ],
@@ -89,18 +92,31 @@ class DemoContentSeeder extends Seeder
 
             foreach ($articles as $article) {
                 $projectName = $article['project'];
+                $imagePath = $article['image_path'];
                 unset($article['project']);
+                unset($article['image_path']);
 
-                $this->upsertRecord(
+                $articleId = $this->upsertRecord(
                     'articles',
                     ['title' => $article['title']],
                     [
                         'user_id' => $user->getKey(),
                         'project_id' => $projectIds[$projectName],
+                        'summary' => $article['summary'],
                         'text' => $article['text'],
-                        'image_path' => $article['image_path'],
                     ],
                 );
+
+                $imageId = DB::table('images')->where('image_path', $imagePath)->value('id');
+
+                if ($imageId === null) {
+                    $imageId = DB::table('images')->insertGetId(['image_path' => $imagePath]);
+                }
+
+                DB::table('images_articles')->updateOrInsert([
+                    'article_id' => $articleId,
+                    'image_id' => $imageId,
+                ], []);
             }
 
             $donations = [

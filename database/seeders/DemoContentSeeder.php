@@ -132,28 +132,24 @@ class DemoContentSeeder extends Seeder
                 [
                     'project' => 'Bangkok River Cleanup',
                     'amount' => 2500,
-                    'country' => 'Thailand',
                     'status' => 'Fulfilled',
                     'monthly' => false,
                 ],
                 [
                     'project' => 'Bangkok River Cleanup',
                     'amount' => 1000,
-                    'country' => 'Thailand',
                     'status' => 'Pending',
                     'monthly' => true,
                 ],
                 [
                     'project' => 'Philippines Mangrove Restoration',
                     'amount' => 5000,
-                    'country' => 'Philippines',
                     'status' => 'Fulfilled',
                     'monthly' => true,
                 ],
                 [
                     'project' => 'Montego Bay Coastal Cleanup',
                     'amount' => 1500,
-                    'country' => 'Jamaica',
                     'status' => 'Fulfilled',
                     'monthly' => false,
                 ],

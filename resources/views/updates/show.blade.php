@@ -55,24 +55,16 @@
                     </div>
                 </div>
 
-                <h1 class="mt-8 text-2xl font-bold leading-snug">
-                    {{ $project->name }}
-                </h1>
+                <h1 class="mt-8 text-2xl font-bold leading-snug">{{ $project->name }}</h1>
 
                 <div class="mt-8 flex items-center justify-between gap-3">
 
-                    <a href="{{ route('updates.index') }}"
-                       class="inline-flex items-center gap-8 rounded-sm bg-[#003a5c] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00507f]">
-
+                    <a href="{{ route('updates.index') }}" class="inline-flex items-center gap-8 rounded-sm bg-[#003a5c] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00507f]">
                         Back to Updates
-
                     </a>
 
-                    <a href="/donate"
-                       class="inline-flex items-center gap-8 rounded-sm bg-[#00d4e8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00b8cc]">
-
+                    <a href="/donate" class="inline-flex items-center gap-8 rounded-sm bg-[#00d4e8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00b8cc]">
                         Donate to this location
-
                     </a>
 
                 </div>
@@ -81,23 +73,15 @@
 
         <section class="information-section mx-auto mt-14 max-w-xl px-6">
 
-            <p class="whitespace-pre-line text-xs leading-relaxed">
-                {{ $project->text }}
-            </p>
+            <p class="whitespace-pre-line text-xs leading-relaxed">{{ $project->text }}</p>
 
             <div class="mt-16 text-center">
 
-                <a href="/donate"
-                   class="inline-flex items-center gap-6 rounded-sm bg-[#00d4e8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00b8cc]">
-
+                <a href="/donate" class="inline-flex items-center gap-6 rounded-sm bg-[#00d4e8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00b8cc]">
                     Donate to this location
-
                 </a>
 
             </div>
-
         </section>
-
     </main>
-
 </x-layout>

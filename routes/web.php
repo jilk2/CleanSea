@@ -27,14 +27,19 @@ Route::post('/donate/payment', [DonateController::class, 'pay'])->name('donate.p
 Route::get('/donate/thank-you', [DonateController::class, 'thankYou'])
     ->name('donate.thank-you');
 
+Route::get('/updates', function () {
+    return view('updates.index');
+})->name('updates.index');
+Route::get('/updatedetails', function () {
+    return view('updates.show');
+});
 
+Route::middleware('auth')->prefix('account/donations')->name('account.donations.')->group(function () {
+    Route::get('/', [DonationHistoryController::class, 'index'])->name('history');
+    Route::get('/pdf', [DonationHistoryController::class, 'download'])->name('pdf');
 
-Route::get('/updates', function () {return view('updates.index');})->name('updates.index');
-Route::get('/updatedetails', function () {return view('updates.show');});
-
-Route::get('/account/donations', [DonationHistoryController::class, "index"])->name('account.donations.history');
-Route::get('/account/donations/pdf', [DonationHistoryController::class, "download"])->name('account.donations.pdf');
-Route::get('/account/donations/monthly', [MonthlyDonationController::class, "index"])->name("account.donations.monthly");
+    Route::get('/monthly', [MonthlyDonationController::class, 'index'])->name('monthly');
+});
 
 
 Route::get('/dashboard', function () {

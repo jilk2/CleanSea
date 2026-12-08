@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Donate;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -159,6 +160,8 @@ class DemoContentSeeder extends Seeder
                 $projectName = $donation['project'];
                 unset($donation['project']);
 
+                $isPaidMonthly = $donation['monthly'] && $donation['status'] === 'Fulfilled';
+
                 $this->upsertRecord(
                     'donations',
                     [
@@ -166,7 +169,9 @@ class DemoContentSeeder extends Seeder
                         'project_id' => $projectIds[$projectName],
                         ...$donation,
                     ],
-                    [],
+                    [
+                        'next_payment' => $isPaidMonthly ? Donate::nextPaymentDate(now())->toDateString() : null,
+                    ],
                 );
             }
         });
@@ -176,7 +181,7 @@ class DemoContentSeeder extends Seeder
      * Insert a seed record or update the matching record without changing its creation timestamp.
      *
      * @param  array<string, int|string|bool>  $identity
-     * @param  array<string, int|string|bool>  $values
+     * @param  array<string, int|string|bool|null>  $values
      */
     private function upsertRecord(string $table, array $identity, array $values): int
     {

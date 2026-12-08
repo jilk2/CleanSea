@@ -215,7 +215,7 @@ class DonateController extends Controller
                 'user_id' => $donor->getKey(),
                 'project_id' => $project->id,
                 'amount' => $this->toCents($donation['amount']),
-                'country' => $project->country,
+                'next_payment' => null,
                 'status' => Donate::STATUS_PENDING,
                 'monthly' => $donation['frequency'] === 'monthly',
             ];
@@ -262,7 +262,7 @@ class DonateController extends Controller
             'cvc' => ['required', 'digits_between:3,4'],
         ]);
 
-        $unpaidDonation->update(['status' => Donate::STATUS_FULFILLED]);
+        $unpaidDonation->markAsPaid();
 
         $details = $request->session()->get('pending_payment.details');
 

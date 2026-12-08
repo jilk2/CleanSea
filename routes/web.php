@@ -25,18 +25,21 @@ Route::post('/donate', [DonateController::class, 'store'])->name('donate.store')
 Route::get('/donate/impact', [DonateController::class, 'impact'])->name('donate.impact');
 Route::get('/donate/confirm', [DonateController::class, 'confirmation'])
     ->name('donate.confirmation');
-Route::post('/donate/thank-you', [DonateController::class, 'thankYou'])
+Route::post('/donate/confirm', [DonateController::class, 'submitConfirmation'])
+    ->name('donate.confirmation.store');
+Route::post('/donate/payment', [DonateController::class, 'pay'])->name('donate.payment.store');
+Route::get('/donate/thank-you', [DonateController::class, 'thankYou'])
     ->name('donate.thank-you');
 
 Route::get('/updates', [ProjectController::class, 'index'])->name('updates.index');
-Route::get('/updates/{project}', [ProjectController::class, 'show'])->name('updates.show');
+Route::get('/updates/{article}', [ProjectController::class, 'show'])->name('updates.show');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('/account/donations', [DonationHistoryController::class, "index"])->name('account.donations.history');
-Route::get('/account/donations/pdf', [DonationHistoryController::class, "download"])->name('account.donations.pdf');
+Route::get('/account/donations', [DonationHistoryController::class, 'index'])->name('account.donations.history');
+Route::get('/account/donations/pdf', [DonationHistoryController::class, 'download'])->name('account.donations.pdf');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

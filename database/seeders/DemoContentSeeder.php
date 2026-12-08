@@ -21,12 +21,21 @@ class DemoContentSeeder extends Seeder
             $user = User::query()->firstOrCreate(
                 ['email' => 'demo-content@cleansea.test'],
                 [
-                    'name' => 'CleanSea Demo User',
+                    'name' => 'CleanSea',
+                    'surname' => 'Demo User',
                     'password' => Str::random(40),
                 ],
             );
 
             $projects = [
+                [
+                    'name' => 'CleanSea Global',
+                    'target_amount' => 10000000,
+                    'progress' => 440,
+                    'Region' => 'Global',
+                    'Country' => 'Global',
+                    'status' => 'In Progress',
+                ],
                 [
                     'name' => 'Bangkok River Cleanup',
                     'target_amount' => 50000,
@@ -218,28 +227,28 @@ class DemoContentSeeder extends Seeder
             $donations = [
                 [
                     'project' => 'Bangkok River Cleanup',
-                    'amount' => 25,
+                    'amount' => 2500,
                     'country' => 'Thailand',
                     'status' => 'Fulfilled',
                     'monthly' => false,
                 ],
                 [
                     'project' => 'Bangkok River Cleanup',
-                    'amount' => 10,
+                    'amount' => 1000,
                     'country' => 'Thailand',
                     'status' => 'Pending',
                     'monthly' => true,
                 ],
                 [
                     'project' => 'Philippines Mangrove Restoration',
-                    'amount' => 50,
+                    'amount' => 5000,
                     'country' => 'Philippines',
                     'status' => 'Fulfilled',
                     'monthly' => true,
                 ],
                 [
                     'project' => 'Montego Bay Coastal Cleanup',
-                    'amount' => 15,
+                    'amount' => 1500,
                     'country' => 'Jamaica',
                     'status' => 'Fulfilled',
                     'monthly' => false,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\Project;
 use Illuminate\Http\Request;
 
@@ -9,33 +10,37 @@ class ProjectController extends Controller
 {
     public function index(Request $request)
     {
-        $projects = Project::query()
+        $articles = Article::query()
             ->when($request->filled('search'), function ($query) use ($request) {
                 $query->where(function ($q) use ($request) {
-                    $q->where('name', 'like', "%{$request->search}%")
+                    $q->where('title', 'like', "%{$request->search}%")
                         ->orWhere('text', 'like', "%{$request->search}%");
                 });
             })
-            ->when($request->filled('country'), fn ($q) => $q->where('country', $request->country))
-            ->when($request->filled('region'), fn ($q) => $q->whereIn('region', (array) $request->region))
-            ->when($request->filled('status'), fn ($q) => $q->whereIn('status', (array) $request->status))
+            ->when($request->filled('country'), fn ($query) =>
+            $query->whereHas('project', fn ($q) => $q->where('country', $request->country)))
+            ->when($request->filled('region'), fn ($query) =>
+            $query->whereHas('project', fn ($q) => $q->whereIn('region', (array) $request->region)))
+            ->when($request->filled('status'), fn ($query) =>
+            $query->whereHas('project', fn ($q) => $q->whereIn('status', (array) $request->status)))
+            ->latest()
             ->paginate(9)
             ->withQueryString();
 
-        $countries = Project::selectRaw('country, COUNT(*) as total')
-            ->groupBy('country')
+        $countries = Article::join('projects', 'projects.id', '=', 'articles.project_id')
+            ->selectRaw('projects.country, COUNT(*) as total')
+            ->groupBy('projects.country')
             ->orderByDesc('total')
-            ->orderBy('country')
             ->pluck('total', 'country');
 
-        $regions = Project::distinct()->orderBy('region')->pluck('region');
-        $statuses = Project::distinct()->orderBy('status')->pluck('status');
+        $regions = Project::has('articles')->distinct()->orderBy('region')->pluck('region');
+        $statuses = Project::has('articles')->distinct()->orderBy('status')->pluck('status');
 
-        return view('updates.index', compact('projects', 'countries', 'regions', 'statuses')); // use your view name
+        return view('updates.index', compact('articles', 'countries', 'regions', 'statuses'));
     }
 
-    public function show(Project $project)
+    public function show(Article $article)
     {
-        return view('updates.show', compact('project'));
+        return view('updates.show', compact('article'));
     }
 }

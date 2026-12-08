@@ -55,30 +55,30 @@
                 </div>
 
                 <section class="mt-2 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
-                    @forelse ($projects as $project)
+                    @forelse ($articles as $article)
 
                         <article class="flex flex-col rounded-sm bg-[#003a5c] p-3 pb-5 text-white shadow-md">
 
                             <header>
                                 <img
-                                    src="{{ asset('storage/' . $project->image_path) }}"
-                                    alt="{{ $project->name }}"
+                                    src="{{ asset('storage/' . $article->image_path) }}"
+                                    alt="{{ $article->title }}"
                                     class="h-44 w-full rounded-sm object-cover"
                                 />
 
                                 <h2 class="mt-4 px-1 text-base font-bold leading-snug">
-                                    {{ $project->name }}
+                                    {{ $article->title }}
                                 </h2>
                             </header>
 
                             <hr class="mx-1 my-4 border-white/60">
 
                             <p class="flex-1 px-1 text-xs leading-relaxed text-white/90">
-                                {{ Str::limit($project->text, 180) }}
+                                {{ Str::limit($article->text, 180) }}
                             </p>
 
                             <a
-                                href="{{ route('updates.show', $project->id) }}"
+                                href="{{ route('updates.show', $article->id) }}"
                                 class="button mx-1 mt-5 inline-flex items-center justify-between gap-6 rounded-sm bg-[#00d4e8] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#00b8cc]"
                             >
                                 More details
@@ -102,7 +102,7 @@
                 </section>
 
                 <div class="mt-10">
-                    {{ $projects->links() }}
+                    {{ $articles->links() }}
                 </div>
             </div>
         </form>

@@ -16,4 +16,9 @@ class Project extends Model
         'country',
         'status',
     ];
+
+    public function articles()
+    {
+        return $this->hasMany(Article::class);
+    }
 }

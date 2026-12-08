@@ -1,7 +1,7 @@
 <x-layout>
 
     <x-slot name="title">
-        {{ $project->name }}
+        {{ $article->title }}
     </x-slot>
 
     <main class="min-h-screen bg-[#f4f4f4] pb-16 font-mono text-[#003a5c]">
@@ -9,8 +9,8 @@
         <header>
 
             <img
-                src="{{ asset('storage/' . $project->image_path) }}"
-                alt="{{ $project->name }}"
+                src="{{ asset('storage/' . $article->image_path) }}"
+                alt="{{ $article->name }}"
                 class="h-64 w-full object-cover md:h-96"
             />
 
@@ -20,26 +20,26 @@
 
                     <div class="shrink-0">
                         <p class="text-sm font-semibold leading-tight text-[#00c8e0]">
-                            {{ $project->region }},
+                            {{ 	$article->project?->region }},
                             <br>
-                            {{ $project->country }}
+                            {{ $article->project?->country }}
                         </p>
                     </div>
 
                     <time class="text-xs leading-tight">
-                        {{ $project->created_at->format('d F Y') }}
+                        {{ $article->created_at->format('d F Y') }}
                     </time>
 
                     <div class="ml-auto w-1/2">
 
                         <p class="text-[10px]">
-                            Initiative Goal: {{ number_format($project->target_amount) }}
+                            Initiative Goal: {{ number_format($article->project?->target_amount ?? 0) }} kg
                         </p>
 
                         <div class="progress-container mt-1 flex items-center gap-2">
 
                             <progress
-                                value="{{ $project->progress }}"
+                                value="{{ $article->project?->progress ?? 0 }}"
                                 max="100"
                                 class="h-3 w-full overflow-hidden rounded-sm border border-[#003a5c]
                                 [&::-webkit-progress-bar]:bg-white
@@ -48,14 +48,14 @@
                             ></progress>
 
                             <span class="text-[10px]">
-                                {{ $project->progress }}%
+                                {{ $article->project?->progress ?? 0 }}%
                             </span>
 
                         </div>
                     </div>
                 </div>
 
-                <h1 class="mt-8 text-2xl font-bold leading-snug">{{ $project->name }}</h1>
+                <h1 class="mt-8 text-2xl font-bold leading-snug">{{ $article->title }}</h1>
 
                 <div class="mt-8 flex items-center justify-between gap-3">
 
@@ -73,7 +73,7 @@
 
         <section class="information-section mx-auto mt-14 max-w-xl px-6">
 
-            <p class="whitespace-pre-line text-xs leading-relaxed">{{ $project->text }}</p>
+            <p class="whitespace-pre-line text-xs leading-relaxed">{{ $article->text }}</p>
 
             <div class="mt-16 text-center">
 

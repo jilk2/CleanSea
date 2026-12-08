@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Donate;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -14,16 +17,23 @@ class DonateController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
-
-    }
+    public function index() {}
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
+        // Coming back to this page (or failing to log in from the modal) keeps the donation the donor already chose.
+        $formDefaults = [
+            'frequency' => 'one_time',
+            'amount' => 10,
+            'currency' => 'EUR',
+            'country' => '',
+            'project_id' => '',
+            ...$request->session()->get('pending_donation', []),
+        ];
+
         $projectsByCountry = DB::table('projects')
             ->select('id', 'name', 'country')
             ->orderBy('country')
@@ -33,7 +43,11 @@ class DonateController extends Controller
 
         return view('donate', [
             'projectsByCountry' => $projectsByCountry,
-            'initialImpactEstimate' => $this->formatImpactEstimate(10, 'one_time'),
+            'formDefaults' => $formDefaults,
+            'initialImpactEstimate' => $this->formatImpactEstimate(
+                (float) $formDefaults['amount'],
+                $formDefaults['frequency'],
+            ),
         ]);
     }
 
@@ -55,33 +69,58 @@ class DonateController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $donation = $request->validate([
             'frequency' => ['required', 'in:one_time,monthly'],
             'amount' => ['required', 'numeric', 'regex:/^\d{1,5}(?:\.\d{1,2})?$/', 'min:0.5', 'max:99999'],
             'currency' => ['required', 'in:EUR,USD'],
-            'country' => ['nullable', 'string', Rule::exists('projects', 'country')],
+            'country' => ['required', 'string', Rule::exists('projects', 'country')],
             'project_id' => [
-                'nullable',
+                'required',
                 'integer',
                 Rule::exists('projects', 'id')->where('country', $request->input('country')),
             ],
+        ], [
+            'country.required' => __('Please select a country and project for your donation.'),
+            'project_id.required' => __('Please select a project for your donation.'),
         ]);
 
         $request->session()->put('pending_donation', $donation);
 
-        if ($donation['frequency'] === 'monthly' && $request->user() === null) {
-            $request->session()->put(
-                'url.intended',
-                route('donate.confirmation', absolute: false),
-            );
-            $request->session()->put('donation.require_manual_login', true);
+        // A changed donation has to pass the details step again before it can be paid.
+        if ($request->session()->has('pending_payment')) {
+            $request->session()->put('pending_payment.details_confirmed', false);
+        }
 
-            return redirect()->route('register');
+        if ($donation['frequency'] === 'monthly' && $request->user() === null) {
+            return $this->askForAccount($request);
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json(['redirect' => route('donate.confirmation')]);
         }
 
         return redirect()->route('donate.confirmation');
+    }
+
+    /**
+     * Monthly donations need an account: open the login/register modal on the donate page.
+     * After logging in or registering, the donor continues to the confirmation page.
+     */
+    private function askForAccount(Request $request): RedirectResponse|JsonResponse
+    {
+        if ($request->wantsJson()) {
+            return response()->json([
+                'requires_account' => true,
+                'return_to' => route('donate.confirmation'),
+            ]);
+        }
+
+        return redirect()->route('donate.create')->with([
+            'open_auth_modal' => 'register',
+            'auth_return_to' => route('donate.confirmation'),
+        ]);
     }
 
     public function confirmation(Request $request): View|RedirectResponse
@@ -92,42 +131,34 @@ class DonateController extends Controller
             return redirect()->route('donate.create');
         }
 
+        $user = $request->user();
+
+        if ($donation['frequency'] === 'monthly' && $user === null) {
+            return redirect()->route('donate.create')->with([
+                'open_auth_modal' => 'register',
+                'auth_return_to' => route('donate.confirmation'),
+            ]);
+        }
+
         $name = '';
         $surname = '';
         $email = '';
 
         if ($donation['frequency'] === 'monthly') {
-            $user = $request->user();
-
-            if ($user === null) {
-                $request->session()->put(
-                    'url.intended',
-                    route('donate.confirmation', absolute: false),
-                );
-
-                return redirect()->route('login');
-            }
-
-            $nameParts = preg_split('/\s+/', trim($user->name), 2) ?: [];
-            $name = $nameParts[0] ?? '';
-            $surname = $nameParts[1] ?? '';
+            $name = $user->name;
+            $surname = $user->surname;
             $email = $user->email;
         }
 
-        $projectName = null;
-
-        if (! empty($donation['project_id'])) {
-            $projectName = DB::table('projects')
-                ->where('id', $donation['project_id'])
-                ->value('name');
-        }
+        $hasUnpaidDonation = $this->findUnpaidDonation($request) !== null;
 
         return view('donation_confirmation', [
             'donation' => $donation,
-            'name' => $name,
-            'surname' => $surname,
-            'email' => $email,
-            'projectName' => $projectName,
+            'step' => $this->isReadyForPayment($request) && $request->query('step') !== 'details' ? 'payment' : 'details',
+            'details' => $hasUnpaidDonation
+                ? $request->session()->get('pending_payment.details')
+                : ['name' => $name, 'surname' => $surname, 'email' => $email],
+            'projectName' => $this->findProject($donation['project_id'] ?? null)?->name,
             'impactEstimate' => $this->formatImpactEstimate(
                 (float) $donation['amount'],
                 $donation['frequency'],
@@ -135,12 +166,19 @@ class DonateController extends Controller
         ]);
     }
 
-    public function thankYou(Request $request): View|RedirectResponse
+    /**
+     * Save the confirmed donation as pending and continue to the (mock) payment step.
+     */
+    public function submitConfirmation(Request $request): RedirectResponse
     {
         $donation = $request->session()->get('pending_donation');
 
         if (! is_array($donation)) {
             return redirect()->route('donate.create');
+        }
+
+        if ($donation['frequency'] === 'monthly' && $request->user() === null) {
+            return redirect()->route('donate.confirmation');
         }
 
         $contact = $request->validate([
@@ -151,23 +189,151 @@ class DonateController extends Controller
             'company_name' => ['required_if:is_business,1', 'nullable', 'string', 'max:255'],
         ]);
 
-        $projectName = null;
+        $project = $this->findProject($donation['project_id'] ?? null);
 
-        if (! empty($donation['project_id'])) {
-            $projectName = DB::table('projects')
-                ->where('id', $donation['project_id'])
-                ->value('name');
+        if ($project === null) {
+            $request->session()->forget('pending_donation');
+
+            return redirect()->route('donate.create')->withErrors([
+                'project_id' => __('The selected project is no longer available. Please choose another project.'),
+            ]);
         }
 
-        return view('donation_thank_you', [
+        $unpaidDonation = $this->findUnpaidDonation($request);
+
+        $savedDonation = DB::transaction(function () use ($request, $donation, $contact, $project, $unpaidDonation): Donate {
+            $donor = $request->user() ?? User::query()->firstOrCreate(
+                ['email' => Str::lower($contact['email'])],
+                [
+                    'name' => $contact['name'],
+                    'surname' => $contact['surname'],
+                    'password' => Str::random(40),
+                ],
+            );
+
+            $attributes = [
+                'user_id' => $donor->getKey(),
+                'project_id' => $project->id,
+                'amount' => $this->toCents($donation['amount']),
+                'country' => $project->country,
+                'status' => Donate::STATUS_PENDING,
+                'monthly' => $donation['frequency'] === 'monthly',
+            ];
+
+            // Coming back from the payment page updates the unpaid donation instead of adding a duplicate.
+            if ($unpaidDonation !== null) {
+                $unpaidDonation->update($attributes);
+
+                return $unpaidDonation;
+            }
+
+            return Donate::query()->create($attributes);
+        });
+
+        $request->session()->put('pending_payment', [
+            'donation_id' => $savedDonation->id,
+            'details' => $contact,
+            'details_confirmed' => true,
+        ]);
+
+        return redirect()->route('donate.confirmation');
+    }
+
+    /**
+     * Accept the mock card details and mark the donation as fulfilled. Card details are never stored.
+     */
+    public function pay(Request $request): RedirectResponse
+    {
+        $donation = $request->session()->get('pending_donation');
+        $unpaidDonation = $this->findUnpaidDonation($request);
+
+        if (! is_array($donation) || $unpaidDonation === null) {
+            return redirect()->route('donate.create');
+        }
+
+        if (! $this->isReadyForPayment($request)) {
+            return redirect()->route('donate.confirmation');
+        }
+
+        $request->validate([
+            'card_number' => ['required', 'digits_between:12,19'],
+            'expiry_month' => ['required', 'integer', 'between:1,12'],
+            'expiry_year' => ['required', 'digits:2'],
+            'cvc' => ['required', 'digits_between:3,4'],
+        ]);
+
+        $unpaidDonation->update(['status' => Donate::STATUS_FULFILLED]);
+
+        $details = $request->session()->get('pending_payment.details');
+
+        $request->session()->put('completed_donation', [
             'donation' => $donation,
             'contact' => [
-                'name' => trim($contact['name'].' '.$contact['surname']),
-                'email' => $contact['email'],
-                'companyName' => $contact['company_name'] ?? null,
+                'name' => trim($details['name'].' '.$details['surname']),
+                'email' => $details['email'],
+                'companyName' => $details['company_name'] ?? null,
             ],
-            'projectName' => $projectName,
+            'projectName' => $this->findProject($unpaidDonation->project_id)?->name,
         ]);
+        $request->session()->forget(['pending_donation', 'pending_payment']);
+
+        return redirect()->route('donate.thank-you');
+    }
+
+    public function thankYou(Request $request): View|RedirectResponse
+    {
+        $completedDonation = $request->session()->get('completed_donation');
+
+        if (! is_array($completedDonation)) {
+            return redirect()->route('donate.create');
+        }
+
+        return view('donation_thank_you', $completedDonation);
+    }
+
+    /**
+     * @return object{id: int, name: string, country: string}|null
+     */
+    private function findProject(int|string|null $projectId): ?object
+    {
+        if ($projectId === null || $projectId === '') {
+            return null;
+        }
+
+        return DB::table('projects')
+            ->where('id', $projectId)
+            ->first(['id', 'name', 'country']);
+    }
+
+    /**
+     * This session's donation that is saved but still waiting for payment, if any.
+     */
+    private function findUnpaidDonation(Request $request): ?Donate
+    {
+        $donationId = $request->session()->get('pending_payment.donation_id');
+
+        if ($donationId === null) {
+            return null;
+        }
+
+        return Donate::query()->pending()->find($donationId);
+    }
+
+    /**
+     * Whether the donor confirmed their details for the current donation, so it can be paid.
+     */
+    private function isReadyForPayment(Request $request): bool
+    {
+        return $this->findUnpaidDonation($request) !== null
+            && $request->session()->get('pending_payment.details_confirmed') === true;
+    }
+
+    /**
+     * Convert a validated donation amount (at most two decimals) to whole cents.
+     */
+    private function toCents(float|int|string $amount): int
+    {
+        return (int) round((float) $amount * 100);
     }
 
     private function formatImpactEstimate(float $amount, string $frequency): string

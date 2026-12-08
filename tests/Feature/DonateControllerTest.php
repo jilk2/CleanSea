@@ -1,74 +1,418 @@
 <?php
 
-it('shows a thank-you summary after a valid donation confirmation', function () {
-    $response = $this
-        ->withSession([
-            'pending_donation' => [
-                'amount' => 25,
-                'currency' => 'EUR',
-                'frequency' => 'one_time',
-                'country' => 'Netherlands',
-            ],
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+function createDonationProject(string $name = 'Bangkok River Cleanup', string $country = 'Thailand'): int
+{
+    return DB::table('projects')->insertGetId([
+        'name' => $name,
+        'target_amount' => 50000,
+        'progress' => 0,
+        'region' => 'Asia',
+        'country' => $country,
+        'status' => 'In Progress',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+}
+
+/**
+ * @return array{amount: int|float, currency: string, frequency: string, country: string, project_id: int}
+ */
+function pendingDonation(int $projectId, array $overrides = []): array
+{
+    return [
+        'amount' => 25,
+        'currency' => 'EUR',
+        'frequency' => 'one_time',
+        'country' => 'Thailand',
+        'project_id' => $projectId,
+        ...$overrides,
+    ];
+}
+
+/**
+ * @return array{card_number: string, expiry_month: string, expiry_year: string, cvc: string}
+ */
+function mockCardDetails(): array
+{
+    return [
+        'card_number' => '1234567812345678',
+        'expiry_month' => '12',
+        'expiry_year' => '30',
+        'cvc' => '123',
+    ];
+}
+
+it('requires a project before continuing to the confirmation page', function () {
+    $this
+        ->post(route('donate.store'), [
+            'frequency' => 'one_time',
+            'amount' => '10',
+            'currency' => 'EUR',
         ])
-        ->post(route('donate.thank-you'), [
+        ->assertSessionHasErrors(['country', 'project_id'])
+        ->assertSessionMissing('pending_donation');
+});
+
+it('saves a confirmed guest donation as pending in cents for a new donor account', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['amount' => 12.5])])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'Alex@Example.com',
+        ])
+        ->assertRedirect(route('donate.confirmation'));
+
+    $donor = User::query()->where('email', 'alex@example.com')->sole();
+
+    expect($donor->name)->toBe('Alex')
+        ->and($donor->surname)->toBe('Morgan');
+
+    $this->assertDatabaseHas('donations', [
+        'user_id' => $donor->id,
+        'project_id' => $projectId,
+        'amount' => 1250,
+        'country' => 'Thailand',
+        'status' => 'Pending',
+        'monthly' => false,
+    ]);
+});
+
+it('links a guest donation to the existing account with the same email', function () {
+    $projectId = createDonationProject();
+    $existingUser = User::factory()->create(['email' => 'alex@example.com']);
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
             'name' => 'Alex',
             'surname' => 'Morgan',
             'email' => 'alex@example.com',
-        ]);
+        ])
+        ->assertRedirect(route('donate.confirmation'));
 
-    $response
-        ->assertOk()
-        ->assertSee('Thank you, Alex Morgan!')
-        ->assertSee('EUR 25.00')
-        ->assertSee('One-time')
-        ->assertSee('Netherlands')
-        ->assertSee('alex@example.com')
-        ->assertSee('no payment has been processed');
+    expect(User::query()->count())->toBe(1);
+    $this->assertDatabaseHas('donations', ['user_id' => $existingUser->id, 'amount' => 2500]);
 });
 
-it('redirects to the donation page when no pending donation exists', function () {
-    $response = $this->post(route('donate.thank-you'), [
+it('saves a monthly donation for the logged in user', function () {
+    $projectId = createDonationProject();
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['amount' => 10, 'frequency' => 'monthly'])])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Someone',
+            'surname' => 'Else',
+            'email' => 'someone-else@example.com',
+        ])
+        ->assertRedirect(route('donate.confirmation'));
+
+    expect(User::query()->count())->toBe(1);
+    $this->assertDatabaseHas('donations', [
+        'user_id' => $user->id,
+        'amount' => 1000,
+        'monthly' => true,
+    ]);
+});
+
+it('does not save a monthly donation for a guest', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['frequency' => 'monthly'])])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ])
+        ->assertRedirect(route('donate.confirmation'));
+
+    $this->assertDatabaseCount('donations', 0);
+});
+
+/**
+ * @return array{frequency: string, amount: string, currency: string, country: string, project_id: int}
+ */
+function monthlyDonationForm(int $projectId): array
+{
+    return [
+        'frequency' => 'monthly',
+        'amount' => '15',
+        'currency' => 'USD',
+        'country' => 'Thailand',
+        'project_id' => $projectId,
+    ];
+}
+
+it('asks a guest to log in or register in a modal on the donate page for a monthly donation', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->post(route('donate.store'), monthlyDonationForm($projectId))
+        ->assertRedirect(route('donate.create'))
+        ->assertSessionHas('open_auth_modal', 'register')
+        ->assertSessionHas('auth_return_to', route('donate.confirmation'));
+
+    $this
+        ->get(route('donate.create'))
+        ->assertOk()
+        ->assertViewHas('formDefaults', fn (array $defaults): bool => $defaults['frequency'] === 'monthly'
+            && $defaults['amount'] === '15'
+            && $defaults['currency'] === 'USD')
+        ->assertSee('show: true', escape: false)
+        ->assertSee('id="auth-panel-register"', escape: false)
+        ->assertSee('name="return_to" value="'.route('donate.confirmation').'"', escape: false);
+});
+
+it('tells the donate page script to open the account modal for a monthly guest donation', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->postJson(route('donate.store'), monthlyDonationForm($projectId))
+        ->assertOk()
+        ->assertExactJson(['requires_account' => true, 'return_to' => route('donate.confirmation')]);
+
+    $this->assertDatabaseCount('donations', 0);
+});
+
+it('sends a monthly guest from the confirmation page back to the account modal', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['frequency' => 'monthly'])])
+        ->get(route('donate.confirmation'))
+        ->assertRedirect(route('donate.create'))
+        ->assertSessionHas('open_auth_modal', 'register');
+});
+
+it('reopens the account modal with errors when logging in from the donate page fails', function () {
+    $projectId = createDonationProject();
+
+    $this->post(route('donate.store'), monthlyDonationForm($projectId));
+
+    $this
+        ->from(route('donate.create'))
+        ->post(route('login'), [
+            'auth_form' => 'login',
+            'email' => 'nobody@example.com',
+            'password' => 'wrong-password',
+            'return_to' => route('donate.confirmation'),
+        ])
+        ->assertRedirect(route('donate.create'));
+
+    $this
+        ->get(route('donate.create'))
+        ->assertSee('show: true', escape: false)
+        ->assertSee('name="return_to" value="'.route('donate.confirmation').'"', escape: false);
+
+    $this->assertGuest();
+});
+
+it('takes a monthly donor to the confirmation page after registering from the modal', function () {
+    $projectId = createDonationProject();
+
+    $this->post(route('donate.store'), monthlyDonationForm($projectId));
+
+    $this
+        ->post(route('register'), [
+            'auth_form' => 'register',
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'return_to' => route('donate.confirmation'),
+        ])
+        ->assertRedirect(route('donate.confirmation'));
+
+    $this->assertAuthenticated();
+
+    $this
+        ->get(route('donate.confirmation'))
+        ->assertViewHas('step', 'details')
+        ->assertViewHas('details', ['name' => 'Alex', 'surname' => 'Morgan', 'email' => 'alex@example.com']);
+});
+
+it('requires contact details before saving the donation', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'))
+        ->assertSessionHasErrors(['name', 'surname', 'email']);
+
+    $this->assertDatabaseCount('donations', 0);
+});
+
+it('updates the unpaid donation instead of adding another when the donor confirms again', function () {
+    $projectId = createDonationProject();
+    $contact = ['name' => 'Alex', 'surname' => 'Morgan', 'email' => 'alex@example.com'];
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), $contact);
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['amount' => 50])])
+        ->post(route('donate.confirmation.store'), $contact)
+        ->assertRedirect(route('donate.confirmation'));
+
+    $this->assertDatabaseCount('donations', 1);
+    $this->assertDatabaseHas('donations', ['amount' => 5000, 'status' => 'Pending']);
+});
+
+it('switches the confirmation page to the payment step once the donation is saved', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->get(route('donate.confirmation'))
+        ->assertViewHas('step', 'details');
+
+    $this->post(route('donate.confirmation.store'), [
         'name' => 'Alex',
         'surname' => 'Morgan',
         'email' => 'alex@example.com',
     ]);
 
-    $response->assertRedirect(route('donate.create'));
+    $this
+        ->get(route('donate.confirmation'))
+        ->assertOk()
+        ->assertViewHas('step', 'payment')
+        ->assertSee('Card number')
+        ->assertSee('Pay EUR 25.00');
 });
 
-it('requires contact details before showing the thank-you page', function () {
-    $response = $this
-        ->withSession([
-            'pending_donation' => [
-                'amount' => 25,
-                'currency' => 'EUR',
-                'frequency' => 'one_time',
-            ],
-        ])
-        ->post(route('donate.thank-you'));
+it('goes through the details step again after continuing from the donate page', function () {
+    $projectId = createDonationProject();
 
-    $response->assertSessionHasErrors(['name', 'surname', 'email']);
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ]);
+
+    $this->post(route('donate.store'), [
+        'frequency' => 'one_time',
+        'amount' => '50',
+        'currency' => 'EUR',
+        'country' => 'Thailand',
+        'project_id' => $projectId,
+    ]);
+
+    $this
+        ->get(route('donate.confirmation'))
+        ->assertViewHas('step', 'details');
+
+    $this
+        ->post(route('donate.payment.store'), mockCardDetails())
+        ->assertRedirect(route('donate.confirmation'));
+
+    $this->assertDatabaseHas('donations', ['amount' => 2500, 'status' => 'Pending']);
 });
 
-it('renders submit and back controls on the confirmation page', function () {
-    $response = $this
-        ->withSession([
-            'pending_donation' => [
-                'amount' => 25,
-                'currency' => 'EUR',
-                'frequency' => 'one_time',
-            ],
+it('returns to the prefilled details step from the payment step', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ]);
+
+    $this
+        ->get(route('donate.confirmation', ['step' => 'details']))
+        ->assertOk()
+        ->assertViewHas('step', 'details')
+        ->assertSee('value="alex@example.com"', escape: false);
+});
+
+it('redirects to the donation page when there is no donation to pay', function () {
+    $this->post(route('donate.payment.store'), mockCardDetails())->assertRedirect(route('donate.create'));
+});
+
+it('fulfils the donation after mock payment and shows the thank-you page', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ]);
+
+    $this
+        ->post(route('donate.payment.store'), mockCardDetails())
+        ->assertRedirect(route('donate.thank-you'))
+        ->assertSessionMissing('pending_donation')
+        ->assertSessionMissing('pending_payment');
+
+    $this->assertDatabaseHas('donations', ['amount' => 2500, 'status' => 'Fulfilled']);
+
+    $this
+        ->get(route('donate.thank-you'))
+        ->assertOk()
+        ->assertSee('Thank you, Alex Morgan!')
+        ->assertSee('EUR 25.00')
+        ->assertSee('One-time')
+        ->assertSee('Bangkok River Cleanup')
+        ->assertSee('alex@example.com');
+});
+
+it('keeps the donation pending when the card details are invalid', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ]);
+
+    $this
+        ->post(route('donate.payment.store'), [
+            'card_number' => '1234-abcd',
+            'expiry_month' => '13',
+            'expiry_year' => '2030',
+            'cvc' => '12',
         ])
+        ->assertSessionHasErrors(['card_number', 'expiry_month', 'expiry_year', 'cvc']);
+
+    $this->assertDatabaseHas('donations', ['status' => 'Pending']);
+});
+
+it('redirects to the donation page when no completed donation exists', function () {
+    $this->get(route('donate.thank-you'))->assertRedirect(route('donate.create'));
+});
+
+it('renders continue and back controls on the confirmation page', function () {
+    $projectId = createDonationProject();
+
+    $response = $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
         ->get(route('donate.confirmation'));
 
     $response
         ->assertOk()
-        ->assertSee('Submit donation')
+        ->assertSee('Continue to payment')
         ->assertSee('Go back')
         ->assertSee('Back to donation page');
 });
 
-it('shows seeded projects in the project dropdown before a country is selected', function () {
+it('renders seeded countries and project choices in the nested selector', function () {
     $this->seed();
 
     $response = $this->get(route('donate.create'));
@@ -78,9 +422,15 @@ it('shows seeded projects in the project dropdown before a country is selected',
     $content = $response->getContent();
 
     expect($content)
+        ->toContain('id="donation-project-picker-toggle"')
+        ->toContain('aria-controls="donation-project-menu"')
+        ->toContain('data-country-option')
+        ->toContain('data-project-option')
+        ->toContain('Select a country')
+        ->toContain('Thailand')
+        ->toContain('Philippines')
+        ->toContain('Jamaica')
         ->toContain('Bangkok River Cleanup')
         ->toContain('Philippines Mangrove Restoration')
-        ->toContain('Montego Bay Coastal Cleanup')
-        ->not->toMatch('/<select(?=[^>]*id="donation-project")[^>]*\sdisabled(?=[\s>])[^>]*>/')
-        ->not->toMatch('/<optgroup(?=[^>]*\shidden(?=[\s>]))[^>]*>/');
+        ->toContain('Montego Bay Coastal Cleanup');
 });

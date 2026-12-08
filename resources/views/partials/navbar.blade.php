@@ -24,10 +24,20 @@
             Donate Now
         </a>
 
-        <a href="{{ route('account') }}"
-           class="bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white rounded">
-            ◉ Profile ▾
-        </a>
+        @auth
+            <a href="{{ route('account') }}"
+               class="bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white rounded">
+                ◉ Profile ▾
+            </a>
+        @else
+            {{-- Guests log in or register in a modal on the current page; the link is the no-JavaScript fallback. --}}
+            <a href="{{ route('login') }}"
+               x-data
+               x-on:click.prevent="$dispatch('auth-tab', 'login'); $dispatch('open-modal', 'auth')"
+               class="bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white rounded">
+                ◉ Profile ▾
+            </a>
+        @endauth
 
     </div>
 </nav>

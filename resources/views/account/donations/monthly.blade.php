@@ -5,9 +5,11 @@
                 class="inline-flex items-center justify-center self-end rounded-md border border-[#001D58] bg-[#003755] px-5 py-1 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#004766] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003755]">
                 History
             </a>
+            @forelse ($donations as $donation)
+                
 
-            <x-account.donation-management-card amount="€25" next-payment="12/06/2026" recipient="Jamaica - Montego Bay"
-                :history-url="route('account.donations.history')">
+            <x-account.donation-management-card :amount="'€' . number_format($donation->amount / 100, 2, ',', '.')"
+                :next-payment="$donation->next_payment?->format('d/m/Y') ?? '-'" :recipient="$donation->project->country . ' - ' . $donation->project->name" :history-url="route('account.donations.history')">
                 <button type="button"
                     class="rounded-md border border-[#001D58] bg-[#003755] px-3 py-0.5 font-sans text-sm font-semibold text-white shadow">
                     Pause
@@ -20,23 +22,10 @@
                     class="rounded-md border border-[#001D58] bg-[#003755] px-3 py-0.5 font-sans text-sm font-semibold text-white shadow">
                     Edit
                 </button>
-            </x-account.donation-management-card>
-
-            <x-account.donation-management-card amount="€25" next-payment="12/06/2026" recipient="Jamaica - Montego Bay"
-                :history-url="route('account.donations.history')">
-                <button type="button"
-                    class="rounded-md border border-[#001D58] bg-[#003755] px-3 py-0.5 font-sans text-sm font-semibold text-white shadow">
-                    Pause
-                </button>
-                <button type="button"
-                    class="rounded-md border border-[#001D58] bg-[#003755] px-3 py-0.5 font-sans text-sm font-semibold text-white shadow">
-                    Stop
-                </button>
-                <button type="button"
-                    class="rounded-md border border-[#001D58] bg-[#003755] px-3 py-0.5 font-sans text-sm font-semibold text-white shadow">
-                    Edit
-                </button>
-            </x-account.donation-management-card>
+                </x-account.donation-management-card>
+                @empty
+                <p class="text-center text-[#1E1720]">You don't have any monthly donations yet</p>
+                @endforelse
         </div>
     </div>
 </x-layout>

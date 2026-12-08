@@ -2,15 +2,24 @@
 
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
+use App\Models\Donate;
 
 class MonthlyDonationController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request): View
     {
-        return view("account.donations.monthly");
+        $donations = Donate::query()
+        ->where('user_id', $request->user()->id)
+        ->where("monthly", true)
+        ->where('status', Donate::STATUS_FULFILLED)
+        ->with('project')
+        ->orderBy('next_payment')
+        ->get();
+        return view("account.donations.monthly", compact('donations'));
     }
 
     /**

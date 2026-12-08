@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Donate;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -149,7 +150,7 @@ class DonateController extends Controller
             $email = $user->email;
         }
 
-        $hasUnpaidDonation = $this->findUnpaidDonationId($request) !== null;
+        $hasUnpaidDonation = $this->findUnpaidDonation($request) !== null;
 
         return view('donation_confirmation', [
             'donation' => $donation,
@@ -198,9 +199,9 @@ class DonateController extends Controller
             ]);
         }
 
-        $unpaidDonationId = $this->findUnpaidDonationId($request);
+        $unpaidDonation = $this->findUnpaidDonation($request);
 
-        $donationId = DB::transaction(function () use ($request, $donation, $contact, $project, $unpaidDonationId): int {
+        $savedDonation = DB::transaction(function () use ($request, $donation, $contact, $project, $unpaidDonation): Donate {
             $donor = $request->user() ?? User::query()->firstOrCreate(
                 ['email' => Str::lower($contact['email'])],
                 [
@@ -210,28 +211,27 @@ class DonateController extends Controller
                 ],
             );
 
-            $values = [
+            $attributes = [
                 'user_id' => $donor->getKey(),
                 'project_id' => $project->id,
                 'amount' => $this->toCents($donation['amount']),
                 'country' => $project->country,
-                'status' => 'Pending',
+                'status' => Donate::STATUS_PENDING,
                 'monthly' => $donation['frequency'] === 'monthly',
-                'updated_at' => now(),
             ];
 
             // Coming back from the payment page updates the unpaid donation instead of adding a duplicate.
-            if ($unpaidDonationId !== null) {
-                DB::table('donations')->where('id', $unpaidDonationId)->update($values);
+            if ($unpaidDonation !== null) {
+                $unpaidDonation->update($attributes);
 
-                return $unpaidDonationId;
+                return $unpaidDonation;
             }
 
-            return DB::table('donations')->insertGetId([...$values, 'created_at' => now()]);
+            return Donate::query()->create($attributes);
         });
 
         $request->session()->put('pending_payment', [
-            'donation_id' => $donationId,
+            'donation_id' => $savedDonation->id,
             'details' => $contact,
             'details_confirmed' => true,
         ]);
@@ -245,9 +245,9 @@ class DonateController extends Controller
     public function pay(Request $request): RedirectResponse
     {
         $donation = $request->session()->get('pending_donation');
-        $unpaidDonationId = $this->findUnpaidDonationId($request);
+        $unpaidDonation = $this->findUnpaidDonation($request);
 
-        if (! is_array($donation) || $unpaidDonationId === null) {
+        if (! is_array($donation) || $unpaidDonation === null) {
             return redirect()->route('donate.create');
         }
 
@@ -262,12 +262,7 @@ class DonateController extends Controller
             'cvc' => ['required', 'digits_between:3,4'],
         ]);
 
-        DB::table('donations')->where('id', $unpaidDonationId)->update([
-            'status' => 'Fulfilled',
-            'updated_at' => now(),
-        ]);
-
-        $projectId = DB::table('donations')->where('id', $unpaidDonationId)->value('project_id');
+        $unpaidDonation->update(['status' => Donate::STATUS_FULFILLED]);
 
         $details = $request->session()->get('pending_payment.details');
 
@@ -278,7 +273,7 @@ class DonateController extends Controller
                 'email' => $details['email'],
                 'companyName' => $details['company_name'] ?? null,
             ],
-            'projectName' => $this->findProject($projectId)?->name,
+            'projectName' => $this->findProject($unpaidDonation->project_id)?->name,
         ]);
         $request->session()->forget(['pending_donation', 'pending_payment']);
 
@@ -311,9 +306,9 @@ class DonateController extends Controller
     }
 
     /**
-     * The id of this session's donation that is saved but still waiting for payment, if any.
+     * This session's donation that is saved but still waiting for payment, if any.
      */
-    private function findUnpaidDonationId(Request $request): ?int
+    private function findUnpaidDonation(Request $request): ?Donate
     {
         $donationId = $request->session()->get('pending_payment.donation_id');
 
@@ -321,12 +316,7 @@ class DonateController extends Controller
             return null;
         }
 
-        $isUnpaid = DB::table('donations')
-            ->where('id', $donationId)
-            ->where('status', 'Pending')
-            ->exists();
-
-        return $isUnpaid ? (int) $donationId : null;
+        return Donate::query()->pending()->find($donationId);
     }
 
     /**
@@ -334,7 +324,7 @@ class DonateController extends Controller
      */
     private function isReadyForPayment(Request $request): bool
     {
-        return $this->findUnpaidDonationId($request) !== null
+        return $this->findUnpaidDonation($request) !== null
             && $request->session()->get('pending_payment.details_confirmed') === true;
     }
 

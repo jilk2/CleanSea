@@ -13,6 +13,7 @@
 
 <body>
     @include('partials.navbar')
+    @include('partials.auth-modal')
     {{ $slot }}
 </body>
 </html> 

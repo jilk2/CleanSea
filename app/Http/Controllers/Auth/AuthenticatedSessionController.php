@@ -7,16 +7,15 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
 {
     /**
-     * Display the login view.
+     * Show the login tab of the login/register modal on the page the visitor came from.
      */
-    public function create(): View
+    public function create(Request $request): RedirectResponse
     {
-        return view('auth.login');
+        return $this->redirectToAuthModal($request, 'login');
     }
 
     /**
@@ -27,9 +26,8 @@ class AuthenticatedSessionController extends Controller
         $request->authenticate();
 
         $request->session()->regenerate();
-        $request->session()->forget('donation.require_manual_login');
 
-        return redirect()->intended(route('account', absolute: false));
+        return redirect()->intended($this->urlAfterAuthentication($request));
     }
 
     /**

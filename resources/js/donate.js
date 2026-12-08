@@ -15,9 +15,20 @@ if (form) {
     const currencyInputs = [...form.querySelectorAll('input[name="currency"]')];
     const amountButtons = [...form.querySelectorAll('button[data-amount]')];
     const frequencyInputs = [...form.querySelectorAll('input[name="frequency"]')];
-    const countrySelect = form.querySelector('#donation-country');
-    const projectSelect = form.querySelector('#donation-project');
+    const countryInput = form.querySelector('#donation-country');
+    const projectInput = form.querySelector('#donation-project');
+    const projectPicker = form.querySelector('#donation-project-picker');
+    const projectPickerToggle = form.querySelector('#donation-project-picker-toggle');
+    const projectPickerMenu = form.querySelector('#donation-project-menu');
+    const projectPickerValue = form.querySelector('#donation-project-picker-value');
+    const projectPickerChevron = form.querySelector('[data-picker-chevron]');
+    const countryOptions = [...form.querySelectorAll('[data-country-option]')];
+    const projectOptions = [...form.querySelectorAll('[data-project-option]')];
+    const projectListHeading = form.querySelector('#donation-project-list-heading');
+    const projectListPrompt = form.querySelector('#donation-project-list-prompt');
+    const projectErrorElement = form.querySelector('#donation-project-error');
     const impactElement = document.querySelector('#donation-impact-calculation');
+    let activeCountry = countryInput.value;
     let impactUpdateTimeout;
     let impactRequestController;
     const sanitizeCustomAmount = (value) => {
@@ -92,19 +103,46 @@ if (form) {
         }, 150);
     };
 
-    const updateProjects = () => {
-        const selectedCountry = countrySelect.value;
-        const selectedProject = projectSelect.selectedOptions[0];
+    const setProjectPickerOpen = (isOpen) => {
+        projectPickerMenu.hidden = !isOpen;
+        projectPickerToggle.setAttribute('aria-expanded', String(isOpen));
+        projectPickerChevron.classList.toggle('rotate-180', isOpen);
+    };
 
-        projectSelect.querySelectorAll('optgroup').forEach((group) => {
-            group.hidden = selectedCountry !== '' && group.dataset.country !== selectedCountry;
+    const updateProjectPicker = () => {
+        let selectedProject = projectOptions.find((option) => option.dataset.projectId === projectInput.value);
+
+        if (selectedProject && (!activeCountry || selectedProject.dataset.country !== activeCountry)) {
+            activeCountry = selectedProject.dataset.country;
+        }
+
+        if (!countryOptions.some((option) => option.dataset.country === activeCountry)) {
+            activeCountry = '';
+        }
+
+        countryInput.value = activeCountry;
+
+        if (selectedProject && selectedProject.dataset.country !== activeCountry) {
+            projectInput.value = '';
+            selectedProject = undefined;
+        }
+
+        countryOptions.forEach((option) => {
+            option.setAttribute('aria-pressed', String(option.dataset.country === activeCountry));
         });
 
-        const selectedProjectCountry = selectedProject?.parentElement.dataset.country;
+        projectOptions.forEach((option) => {
+            option.hidden = option.dataset.country !== activeCountry;
+            option.setAttribute('aria-pressed', String(option === selectedProject));
+        });
 
-        if (selectedCountry !== '' && selectedProjectCountry !== selectedCountry) {
-            projectSelect.value = '';
-        }
+        projectListHeading.textContent = activeCountry ? `${activeCountry} projects` : 'Projects';
+        projectListPrompt.hidden = activeCountry !== '';
+        projectPickerValue.textContent = selectedProject
+            ? `${activeCountry} > ${selectedProject.textContent.trim()}`
+            : activeCountry
+                ? `${activeCountry} > Select a project`
+                : 'Select a country';
     };
 
     const setSelectedAmount = (selectedButton) => {
@@ -151,18 +189,52 @@ if (form) {
         updateDonationImpact();
     });
 
-    countrySelect.addEventListener('change', updateProjects);
-    projectSelect.addEventListener('change', () => {
-        const selectedProjectCountry = projectSelect.selectedOptions[0]?.parentElement.dataset.country;
+    projectPickerToggle.addEventListener('click', () => {
+        setProjectPickerOpen(projectPickerMenu.hidden);
+    });
+    projectPicker.addEventListener('click', (event) => {
+        const countryOption = event.target.closest('[data-country-option]');
 
-        if (selectedProjectCountry) {
-            countrySelect.value = selectedProjectCountry;
+        if (countryOption) {
+            activeCountry = countryOption.dataset.country;
+            countryInput.value = activeCountry;
+
+            const selectedProject = projectOptions.find((option) => option.dataset.projectId === projectInput.value);
+
+            if (selectedProject && selectedProject.dataset.country !== activeCountry) {
+                projectInput.value = '';
+            }
+
+            updateProjectPicker();
+
+            return;
         }
 
-        updateProjects();
+        const projectOption = event.target.closest('[data-project-option]');
+
+        if (projectOption) {
+            activeCountry = projectOption.dataset.country;
+            countryInput.value = activeCountry;
+            projectInput.value = projectOption.dataset.projectId;
+            projectErrorElement.hidden = true;
+            updateProjectPicker();
+            setProjectPickerOpen(false);
+            projectPickerToggle.focus();
+        }
+    });
+    projectPicker.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !projectPickerMenu.hidden) {
+            setProjectPickerOpen(false);
+            projectPickerToggle.focus();
+        }
+    });
+    document.addEventListener('click', (event) => {
+        if (!projectPicker.contains(event.target)) {
+            setProjectPickerOpen(false);
+        }
     });
     frequencyInputs.forEach((input) => input.addEventListener('change', updateDonationImpact));
-    currencyInputs.forEach((input) => input.addEventListener('change', () => {
+    const updateAmountLabels = () => {
         amountButtons.forEach((button) => {
             if (button.dataset.amount) {
                 button.textContent = formatCurrency(
@@ -171,9 +243,56 @@ if (form) {
                 );
             }
         });
-    }));
+    };
+
+    currencyInputs.forEach((input) => input.addEventListener('change', updateAmountLabels));
+
+    /**
+     * Save a guest's monthly donation in the background and ask them to log in or register in a modal.
+     * Falls back to a normal submit (which shows validation errors) if the background request fails.
+     */
+    const saveDonationAndAskForAccount = async () => {
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: { Accept: 'application/json' },
+                body: new FormData(form),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Saving the donation failed with status ${response.status}.`);
+            }
+
+            const result = await response.json();
+
+            if (result.requires_account) {
+                // After logging in or registering, continue to the confirmation page instead of this page.
+                document.querySelectorAll('[data-auth-return-to]').forEach((input) => {
+                    input.value = result.return_to;
+                });
+                window.dispatchEvent(new CustomEvent('auth-tab', { detail: 'register' }));
+                window.dispatchEvent(new CustomEvent('open-modal', { detail: 'auth' }));
+
+                return;
+            }
+
+            window.location.assign(result.redirect);
+        } catch (error) {
+            console.error(error);
+            form.submit();
+        }
+    };
 
     form.addEventListener('submit', (event) => {
+        if (!projectInput.value) {
+            event.preventDefault();
+            projectErrorElement.hidden = false;
+            setProjectPickerOpen(true);
+            projectPickerToggle.focus();
+
+            return;
+        }
+
         const amount = Number(amountInput.value);
 
         if (!Number.isFinite(amount) || amount < minimumAmount || amount > maximumAmount) {
@@ -182,10 +301,20 @@ if (form) {
                 `Enter a donation amount between ${minimumAmount.toFixed(2)} and ${maximumAmount}.`,
             );
             customAmountInput.reportValidity();
+
+            return;
+        }
+
+        const isMonthly = form.querySelector('input[name="frequency"]:checked').value === 'monthly';
+
+        if (isMonthly && form.dataset.monthlyRequiresAccount === 'true') {
+            event.preventDefault();
+            saveDonationAndAskForAccount();
         }
     });
 
-    updateProjects();
+    updateAmountLabels();
+    updateProjectPicker();
     updateDonationImpact();
 }
 

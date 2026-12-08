@@ -14,6 +14,7 @@
 </head>
 <body>
     @include('partials.navbar')
+    @include('partials.auth-modal')
 <main>
     {{ $slot }}
 </main>

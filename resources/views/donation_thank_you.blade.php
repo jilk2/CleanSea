@@ -9,7 +9,7 @@
                     Thank you, {{ $contact['name'] }}!
                 </h1>
                 <p class="mt-4 leading-7 text-slate-700">
-                    Thank you for supporting CleanSea. This is a demo confirmation; no payment has been processed.
+                    Thank you for supporting CleanSea.
                 </p>
             </div>
 

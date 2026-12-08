@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
+use App\Http\Controllers\MonthlyDonationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,15 +34,12 @@ Route::get('/updatedetails', function () {return view('updates.show');});
 
 Route::get('/account/donations', [DonationHistoryController::class, "index"])->name('account.donations.history');
 Route::get('/account/donations/pdf', [DonationHistoryController::class, "download"])->name('account.donations.pdf');
-Route::get('/account/donations/show', [DonationHistoryController::class, "show"])->name("account.donations.show");
+Route::get('/account/donations/monthly', [MonthlyDonationController::class, "index"])->name("account.donations.monthly");
 
 
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
-
-Route::get('/account/donations', [DonationHistoryController::class, 'index'])->name('account.donations.history');
-Route::get('/account/donations/pdf', [DonationHistoryController::class, 'download'])->name('account.donations.pdf');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

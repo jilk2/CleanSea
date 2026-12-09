@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('title');
             $table->longText('summary');
             $table->longText('text');
+            $table->string('image_path');
             $table->timestamps();
         });
     }

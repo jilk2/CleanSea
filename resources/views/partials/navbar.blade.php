@@ -57,6 +57,10 @@
                            class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
                             Manage donations
                         </a>
+                        <a href="{{ route('profile.edit') }}"
+                           class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
+                            Settings
+                        </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit"
@@ -120,6 +124,10 @@
             <a href="{{ route('account.donations.monthly') }}"
                class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
                 Manage donations
+            </a>
+            <a href="{{ route('profile.edit') }}"
+               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
+                Settings
             </a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

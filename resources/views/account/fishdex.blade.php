@@ -50,6 +50,22 @@
                     <p>Find all the fish you've collected here!</p>
                     <p>Hover over a fish for more info.</p>
 
+                    <div class="mt-6 grid grid-cols-6 gap-3">
+                        @foreach ($fish as $fishItem)
+                            <div class="aspect-square overflow-hidden rounded-xl bg-[#01CBE1]">
+                                @if ($fishItem->collected)
+                                    <img src="{{ asset('storage/' . $fishItem->image_path) }}"
+                                         alt="{{ $fishItem->name }}"
+                                         class="h-full w-full object-cover">
+                                @else
+                                    <img src="{{ asset('storage/images/fish-question.png') }}"
+                                         alt="Undiscovered fish"
+                                         class="h-full w-full object-cover">
+                                @endif
+                            </div>
+                        @endforeach
+                    </div>
+
                 </div>
             </div>
         </div>

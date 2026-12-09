@@ -16,27 +16,30 @@ class FishSeeder extends Seeder
         $fish = [
             [
                 'id' => 1,
-                'name' => 'Clownfish',
-                'description' => 'A small orange fish that lives among sea anemones.',
-                'icon_path' => 'images/fish/clownfish-icon.png',
-                'criteria' => 'Collect your first fish.',
-                'image_path' => 'images/fish/clownfish.png',
+                'name' => 'Herring',
+                'description' => 'A small, oily, pelagic schooling fish native to the North Sea',
+                'icon_path' => 'images/fish/herring-icon.png',
+                'criteria' => 'Make an account.',
+                'image_path' => 'images/fish/herring.png',
+                'region' => 'North Sea',
             ],
             [
                 'id' => 2,
-                'name' => 'Blue Tang',
-                'description' => 'A bright blue fish found around coral reefs.',
-                'icon_path' => 'images/fish/blue-tang-icon.png',
-                'criteria' => 'Make your second discovery.',
-                'image_path' => 'images/fish/blue-tang.png',
+                'name' => 'Clownfish',
+                'description' => 'A small orange fish that lives among sea anemones.',
+                'icon_path' => 'images/fish/clownfish-icon.png',
+                'criteria' => 'Make your first donation.',
+                'image_path' => 'images/fish/clownfish.png',
+                'region' => 'North Sea',
             ],
             [
                 'id' => 3,
-                'name' => 'Seahorse',
-                'description' => 'A small marine fish known for its unusual shape.',
-                'icon_path' => 'images/fish/seahorse-icon.png',
-                'criteria' => 'Discover a seahorse.',
-                'image_path' => 'images/fish/seahorse.png',
+                'name' => 'Nile Tilapia',
+                'description' => 'A popular, freshwater fish widely farmed in the rivers and ponds of Thailand.',
+                'icon_path' => 'images/fish/Nile Tilapia-icon.png',
+                'criteria' => 'Make a donation to Thailand.',
+                'image_path' => 'images/fish/Nile Tilapia.png',
+                'region' => 'Thailand',
             ],
         ];
 
@@ -49,6 +52,7 @@ class FishSeeder extends Seeder
                     'icon_path' => $fishItem['icon_path'],
                     'criteria' => $fishItem['criteria'],
                     'image_path' => $fishItem['image_path'],
+                    'region' => $fishItem['region'],
                 ]
             );
         }

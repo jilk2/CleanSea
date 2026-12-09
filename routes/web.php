@@ -3,6 +3,7 @@
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\FishController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -10,16 +11,16 @@ Route::get('/', function () {
 });
 
 Route::get('/account', function () {
-    return view('account.info');
-})->middleware('auth')->name('account');
-
-Route::get('/account/fishdex', function () {
     if (!auth()->check()) {
         return redirect()->route('register');
     }
 
-    return view('account.fishdex');
-})->name('account.fishdex');
+    return view('account.info');
+})->name('account');
+
+Route::get('/account/fishdex', [FishController::class, 'index'])
+    ->middleware('auth')
+    ->name('account.fishdex');
 
 // donate
 

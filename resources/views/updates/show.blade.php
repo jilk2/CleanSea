@@ -9,9 +9,9 @@
         <header>
 
             <img
-                src="{{ asset('storage/' . $article->image_path) }}"
-                alt="{{ $article->name }}"
-                class="h-64 w-full object-cover md:h-96"
+                src="{{ asset($article->image_path) }}"
+                alt="{{ $article->title }}"
+                class="h-44 w-full rounded-sm object-cover"
             />
 
             <div class="relative z-10 mx-auto -mt-10 max-w-xl bg-[#f4f4f4] px-6 pt-5 md:-mt-14">

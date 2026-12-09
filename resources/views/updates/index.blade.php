@@ -61,7 +61,7 @@
 
                             <header>
                                 <img
-                                    src="{{ asset('images/' . $article->image_path) }}"
+                                    src="{{ asset($article->image_path) }}"
                                     alt="{{ $article->title }}"
                                     class="h-44 w-full rounded-sm object-cover"
                                 />

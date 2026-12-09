@@ -39,7 +39,8 @@ Route::get('/updatedetails', function () {
 
 Route::middleware('auth')->prefix('account/donations')->name('account.donations.')->group(function () {
     Route::get('/', [DonationHistoryController::class, 'index'])->name('history');
-    Route::get('/pdf', [DonationHistoryController::class, 'download'])->name('pdf');
+    Route::get('/pdf/year', [DonationHistoryController::class, 'downloadYear'])->name('pdf.year');
+    Route::get('/pdf/{donation}', [DonationHistoryController::class, 'download'])->name('pdf');
 
     Route::get('/monthly', [MonthlyDonationController::class, 'index'])->name('monthly');
     Route::get('/monthly/{donation}/edit', [MonthlyDonationController::class, 'edit'])->name('monthly.edit');

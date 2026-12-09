@@ -26,16 +26,48 @@
             </a>
 
             @auth
-                <a href="{{ route('account') }}"
-                   class="rounded bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white">
-                    ◉ Profile ▾
-                </a>
+                <div class="relative" x-data="{ profileOpen: false }" x-on:click.outside="profileOpen = false" x-on:keydown.escape="profileOpen = false">
+                    <button type="button"
+                            class="rounded bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white"
+                            x-on:click="profileOpen = ! profileOpen"
+                            x-bind:aria-expanded="profileOpen.toString()"
+                            aria-controls="profile-menu">
+                        Profile <span class="inline-block transition-transform duration-150" x-bind:class="profileOpen ? 'rotate-180' : ''">▾</span>
+                    </button>
+
+                    <div id="profile-menu"
+                         class="absolute right-0 top-full z-30 mt-2 w-60 overflow-hidden rounded border border-blue-950 bg-white shadow-lg"
+                         x-show="profileOpen" x-cloak
+                         x-transition:enter="transition ease-out duration-150"
+                         x-transition:enter-start="opacity-0 -translate-y-1"
+                         x-transition:enter-end="opacity-100 translate-y-0">
+                        <a href="{{ route('account') }}"
+                           class="block border-b border-blue-950/20 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
+                             Profile
+                        </a>
+                        <a href="{{ route('account.donations.history') }}"
+                           class="block border-b border-blue-950/20 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
+                            Donation history
+                        </a>
+                        <a href="{{ route('account.donations.monthly') }}"
+                           class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
+                            Manage donations
+                        </a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit"
+                                    class="block w-full px-4 py-3 text-left text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
+                                Log out
+                            </button>
+                        </form>
+                    </div>
+                </div>
             @else
                 {{-- Guests log in or register in a modal on the current page; the link is the no-JavaScript fallback. --}}
                 <a href="{{ route('login') }}"
                    x-on:click.prevent="$dispatch('auth-tab', 'login'); $dispatch('open-modal', 'auth')"
                    class="rounded bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white">
-                    ◉ Profile ▾
+                    Login
                 </a>
             @endauth
 
@@ -71,13 +103,28 @@
         @auth
             <a href="{{ route('account') }}"
                class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                ◉ Profile
+             Profile
             </a>
+            <a href="{{ route('account.donations.history') }}"
+               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
+                Donation history
+            </a>
+            <a href="{{ route('account.donations.monthly') }}"
+               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
+                Manage donations
+            </a>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit"
+                        class="w-full rounded border border-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-[#003b55]">
+                    Log out
+                </button>
+            </form>
         @else
             <a href="{{ route('login') }}"
                x-on:click.prevent="open = false; $dispatch('auth-tab', 'login'); $dispatch('open-modal', 'auth')"
                class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                ◉ Profile
+             Login
             </a>
         @endauth
     </div>

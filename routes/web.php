@@ -42,6 +42,7 @@ Route::middleware('auth')->prefix('account/donations')->name('account.donations.
     Route::get('/monthly/{donation}/edit', [MonthlyDonationController::class, 'edit'])->name('monthly.edit');
     Route::put('/monthly/{donation}', [MonthlyDonationController::class, 'update'])->name('monthly.update');
     Route::patch('/monthly/{donation}/pause', [MonthlyDonationController::class, 'pause'])->name('monthly.pause');
+    Route::patch('/monthly/{donation}/stop', [MonthlyDonationController::class, 'stop'])->name('monthly.stop');
 });
 
 Route::get('/dashboard', function () {

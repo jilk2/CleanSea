@@ -20,6 +20,7 @@ class MonthlyDonationController extends Controller
         ->where('user_id', $request->user()->id)
         ->where("monthly", true)
         ->where('status', Donate::STATUS_FULFILLED)
+        ->whereNull('stopped_at')
         ->with('project')
         ->orderBy('next_payment')
         ->get();
@@ -58,6 +59,7 @@ class MonthlyDonationController extends Controller
         ->where('user_id', $request->user()->id)
         ->where('monthly', true)
         ->where('status', Donate::STATUS_FULFILLED)
+        ->whereNull('stopped_at')
         ->with('project')
         ->findOrFail($donation);
 
@@ -80,6 +82,7 @@ class MonthlyDonationController extends Controller
         ->where('user_id', $request->user()->id)
         ->where('monthly', true)
         ->where('status', Donate::STATUS_FULFILLED)
+        ->whereNull('stopped_at')
         ->findOrFail($donation);
 
         $validated = $request->validate([
@@ -105,6 +108,7 @@ class MonthlyDonationController extends Controller
         ->where('user_id', $request->user()->id)
         ->where('monthly', true)
         ->where('status', Donate::STATUS_FULFILLED)
+        ->whereNull('stopped_at')
         ->findOrFail($donation);
 
         if ($donation->paused_at) {
@@ -117,6 +121,26 @@ class MonthlyDonationController extends Controller
                 'paused_at' => now(),
             ]);
         }
+
+        return redirect()->route('account.donations.monthly');
+    }
+
+    /**
+     * Stop a monthly donation. It stays in the database for the history, but won't be paid again.
+     */
+    public function stop(Request $request, string $donation): RedirectResponse
+    {
+        $donation = Donate::query()
+        ->where('user_id', $request->user()->id)
+        ->where('monthly', true)
+        ->where('status', Donate::STATUS_FULFILLED)
+        ->whereNull('stopped_at')
+        ->findOrFail($donation);
+
+        $donation->update([
+            'stopped_at' => now(),
+            'next_payment' => null,
+        ]);
 
         return redirect()->route('account.donations.monthly');
     }

@@ -24,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property bool $monthly
  */
 #[Table('donations')]
-#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly', "paused_at"])]
+#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly', "paused_at", "stopped_at"])]
 class Donate extends Model
 {
     /**
@@ -59,7 +59,8 @@ class Donate extends Model
             'amount' => 'integer',
             'next_payment' => 'date',
             'monthly' => 'boolean',
-            "paused_at" => 'datetime'
+            "paused_at" => 'datetime',
+            "stopped_at" => 'datetime'
         ];
     }
 

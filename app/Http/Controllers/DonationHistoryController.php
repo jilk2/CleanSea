@@ -15,8 +15,11 @@ class DonationHistoryController extends Controller
     {
         $donations = Donate::query()
         ->where('user_id', $request->user()->id)
-        ->where();
-        return view("account.donations.index");
+        ->where('status', Donate::STATUS_FULFILLED)
+        ->with('project')
+        ->latest()
+        ->get();
+        return view("account.donations.index", compact('donations'));
     }
 
     /**

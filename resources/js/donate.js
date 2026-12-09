@@ -154,18 +154,9 @@ if (form) {
     amountButtons.forEach((button) => {
         button.addEventListener('click', () => {
             setSelectedAmount(button);
-
-            if (button.hasAttribute('data-custom-amount')) {
-                customAmountInput.required = true;
-                customAmountInput.focus();
-                amountInput.value = customAmountInput.value;
-            } else {
-                customAmountInput.value = '';
-                customAmountInput.required = false;
-                customAmountInput.setCustomValidity('');
-                amountInput.value = button.dataset.amount;
-            }
-
+            customAmountInput.value = '';
+            customAmountInput.setCustomValidity('');
+            amountInput.value = button.dataset.amount;
             updateDonationImpact();
         });
     });
@@ -185,7 +176,8 @@ if (form) {
             ? String(amount)
             : '';
         customAmountInput.setCustomValidity('');
-        setSelectedAmount(amountButtons.find((button) => button.hasAttribute('data-custom-amount')));
+        // Typing a custom amount deselects the preset amounts.
+        setSelectedAmount(null);
         updateDonationImpact();
     });
 
@@ -235,13 +227,10 @@ if (form) {
     });
     frequencyInputs.forEach((input) => input.addEventListener('change', updateDonationImpact));
     const updateAmountLabels = () => {
+        const currency = form.querySelector('input[name="currency"]:checked').value;
+
         amountButtons.forEach((button) => {
-            if (button.dataset.amount) {
-                button.textContent = formatCurrency(
-                    Number(button.dataset.amount),
-                    form.querySelector('input[name="currency"]:checked').value,
-                );
-            }
+            button.textContent = formatCurrency(Number(button.dataset.amount), currency);
         });
     };
 

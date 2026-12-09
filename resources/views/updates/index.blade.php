@@ -61,7 +61,7 @@
 
                             <header>
                                 <img
-                                    src="{{ asset('storage/' . $article->image_path) }}"
+                                    src="{{ asset('images/' . $article->image_path) }}"
                                     alt="{{ $article->title }}"
                                     class="h-44 w-full rounded-sm object-cover"
                                 />
@@ -74,7 +74,7 @@
                             <hr class="mx-1 my-4 border-white/60">
 
                             <p class="flex-1 px-1 text-xs leading-relaxed text-white/90">
-                                {{ Str::limit($article->text, 180) }}
+                                {{ Str::limit($article->summary, 180) }}
                             </p>
 
                             <a

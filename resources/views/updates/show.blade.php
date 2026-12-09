@@ -56,6 +56,7 @@
                 </div>
 
                 <h1 class="mt-8 text-2xl font-bold leading-snug">{{ $article->title }}</h1>
+                <p class="whitespace-pre-line text-xs leading-relaxed">{{ $article->summary }}</p>
 
                 <div class="mt-8 flex items-center justify-between gap-3">
 

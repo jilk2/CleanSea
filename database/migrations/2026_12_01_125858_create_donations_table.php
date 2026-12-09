@@ -17,10 +17,9 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->foreignId('project_id')->constrained()->onDelete('cascade');
             $table->bigInteger('amount');
-            $table->string('country'); //country where donation came from
+            $table->date('next_payment')->nullable();
             $table->enum('status',['Fulfilled', 'Pending']);
             $table->boolean('monthly');
-
         });
     }
 

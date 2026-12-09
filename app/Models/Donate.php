@@ -2,12 +2,14 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * A donation to a project. The amount is stored in cents.
@@ -16,12 +18,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int $user_id
  * @property int $project_id
  * @property int $amount
- * @property string $country
+ * @property Carbon|null $next_payment
  * @property string $status
  * @property bool $monthly
  */
 #[Table('donations')]
-#[Fillable(['user_id', 'project_id', 'amount', 'country', 'status', 'monthly'])]
+#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly'])]
 class Donate extends Model
 {
     /**
@@ -35,6 +37,16 @@ class Donate extends Model
     public const STATUS_FULFILLED = 'Fulfilled';
 
     /**
+     * Days between two payments of a monthly donation.
+     */
+    public const BILLING_INTERVAL_DAYS = 30;
+
+    /**
+     * The last day of the month that exists in every month, February included.
+     */
+    public const LAST_SAFE_BILLING_DAY = 28;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -43,8 +55,37 @@ class Donate extends Model
     {
         return [
             'amount' => 'integer',
+            'next_payment' => 'date',
             'monthly' => 'boolean',
         ];
+    }
+
+    /**
+     * Mark the donation as paid. A monthly donation is due again 30 days after it was made.
+     */
+    public function markAsPaid(): void
+    {
+        $this->update([
+            'status' => self::STATUS_FULFILLED,
+            'next_payment' => $this->monthly
+                ? self::nextPaymentDate($this->created_at ?? now())->toDateString()
+                : null,
+        ]);
+    }
+
+    /**
+     * The next payment is 30 days after the given date. A date past the 28th moves to the 1st
+     * of the following month, so the billing day exists in every month (no 30th of February).
+     */
+    public static function nextPaymentDate(CarbonInterface $from): CarbonInterface
+    {
+        $nextPayment = $from->copy()->startOfDay()->addDays(self::BILLING_INTERVAL_DAYS);
+
+        if ($nextPayment->day > self::LAST_SAFE_BILLING_DAY) {
+            return $nextPayment->addMonthNoOverflow()->startOfMonth();
+        }
+
+        return $nextPayment;
     }
 
     /**

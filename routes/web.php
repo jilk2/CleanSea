@@ -3,7 +3,6 @@
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -11,12 +10,8 @@ Route::get('/', function () {
 });
 
 Route::get('/account', function () {
-    if (!auth()->check()) {
-        return redirect()->route('register');
-    }
-
     return view('account.info');
-})->name('account');
+})->middleware('auth')->name('account');
 
 // donate
 

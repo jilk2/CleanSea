@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Donate;
 use Illuminate\Support\Facades\DB;
 
 it('seeds repeatable projects articles and donations with valid links', function () {
@@ -40,8 +41,14 @@ it('seeds repeatable projects articles and donations with valid links', function
         'project_id' => $projectId,
         'user_id' => $userId,
         'amount' => 2500,
-        'country' => 'Thailand',
+        'next_payment' => null,
         'status' => 'Fulfilled',
         'monthly' => 0,
+    ]);
+    $this->assertDatabaseHas('donations', [
+        'amount' => 5000,
+        'next_payment' => Donate::nextPaymentDate(now())->toDateString(),
+        'status' => 'Fulfilled',
+        'monthly' => 1,
     ]);
 });

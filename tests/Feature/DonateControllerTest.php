@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Donate;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -77,7 +78,7 @@ it('saves a confirmed guest donation as pending in cents for a new donor account
         'user_id' => $donor->id,
         'project_id' => $projectId,
         'amount' => 1250,
-        'country' => 'Thailand',
+        'next_payment' => null,
         'status' => 'Pending',
         'monthly' => false,
     ]);
@@ -359,7 +360,7 @@ it('fulfils the donation after mock payment and shows the thank-you page', funct
         ->assertSessionMissing('pending_donation')
         ->assertSessionMissing('pending_payment');
 
-    $this->assertDatabaseHas('donations', ['amount' => 2500, 'status' => 'Fulfilled']);
+    $this->assertDatabaseHas('donations', ['amount' => 2500, 'status' => 'Fulfilled', 'next_payment' => null]);
 
     $this
         ->get(route('donate.thank-you'))
@@ -370,6 +371,38 @@ it('fulfils the donation after mock payment and shows the thank-you page', funct
         ->assertSee('Bangkok River Cleanup')
         ->assertSee('alex@example.com');
 });
+
+it('schedules the next payment 30 days after a monthly donation is made', function (string $donatedOn, string $expectedNextPayment) {
+    $this->travelTo($donatedOn);
+
+    $projectId = createDonationProject();
+
+    $this
+        ->actingAs(User::factory()->create())
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['frequency' => 'monthly'])])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ]);
+
+    $this->assertDatabaseHas('donations', ['status' => 'Pending', 'next_payment' => null]);
+
+    $this
+        ->post(route('donate.payment.store'), mockCardDetails())
+        ->assertRedirect(route('donate.thank-you'));
+
+    $donation = Donate::query()->sole();
+
+    expect($donation->status)->toBe(Donate::STATUS_FULFILLED)
+        ->and($donation->next_payment->toDateString())->toBe($expectedNextPayment);
+})->with([
+    '30 days later' => ['2026-01-10', '2026-02-09'],
+    'across a short February' => ['2026-01-31', '2026-03-02'],
+    'landing on the 28th stays' => ['2026-01-29 18:30', '2026-02-28'],
+    'landing on the 29th moves to the 1st' => ['2025-12-30', '2026-02-01'],
+    'landing on the 31st moves to the 1st' => ['2026-01-01', '2026-02-01'],
+]);
 
 it('keeps the donation pending when the card details are invalid', function () {
     $projectId = createDonationProject();

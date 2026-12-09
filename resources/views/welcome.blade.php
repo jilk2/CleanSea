@@ -26,9 +26,11 @@
     <div class="flex flex-col items-center justify-around gap-2
                     md:flex-row md:gap-0">
 
-        <p>● Patrick Jane</p>
-        <p>● Dexter Morgan</p>
-        <p>● Simon Baker</p>
+        @forelse ($latestDonors as $donor)
+            <p>● {{ $donor->name }} {{ $donor->surname }}</p>
+        @empty
+            <p>Be the first to donate!</p>
+        @endforelse
 
     </div>
 

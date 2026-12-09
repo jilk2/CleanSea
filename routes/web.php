@@ -1,19 +1,46 @@
 <?php
 
-use App\Http\Controllers\DonationHistoryController;
-use App\Http\Controllers\MonthlyDonationController;
 use App\Http\Controllers\DonateController;
+use App\Http\Controllers\DonationHistoryController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MonthlyDonationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\FishController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/account', function () {
-    return view('account.info');
-})->middleware('auth')->name('account');
+    if (!auth()->check()) {
+        return redirect()->route('register');
+    }
+
+    $user = auth()->user();
+
+    $totalDonations = DB::table('donations')
+        ->where('user_id', $user->id)
+        ->where('status', 'Fulfilled')
+        ->count();
+
+    $latestDonation = DB::table('donations')
+        ->where('user_id', $user->id)
+        ->where('status', 'Fulfilled')
+        ->orderBy('created_at', 'desc')
+        ->first();
+
+    $totalImpact = DB::table('donations')
+            ->where('user_id', $user->id)
+            ->where('status', 'Fulfilled')
+            ->sum('amount') / 100 * 53.1;
+
+    return view('account.info', compact('user', 'totalDonations', 'latestDonation', 'totalImpact'));
+})->name('account');
+
+Route::get('/account/fishdex', [FishController::class, 'index'])
+    ->middleware('auth')
+    ->name('account.fishdex');
 
 // donate
 

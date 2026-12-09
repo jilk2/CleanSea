@@ -1,5 +1,5 @@
 <x-dlayout>
-    <main class="relative isolate min-h-[calc(100vh-4rem)] overflow-hidden bg-gradient-to-br from-[#003b55] via-[#087d98] to-[#8ed3dc] px-4 py-8 sm:px-6 lg:py-12">
+    <x-donation-page :decorated="false">
         <section class="relative mx-auto flex w-full max-w-2xl flex-col gap-6 rounded-sm border border-white/70 bg-white/95 p-6 shadow-2xl sm:p-10">
             <div>
                 <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#087d98]">
@@ -32,5 +32,5 @@
                 Back to home
             </a>
         </section>
-    </main>
+    </x-donation-page>
 </x-dlayout>

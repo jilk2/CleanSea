@@ -1,7 +1,5 @@
 <x-dlayout>
-    <main class="relative isolate min-h-[calc(100vh-4rem)] overflow-hidden bg-gradient-to-br from-[#003b55] via-[#087d98] to-[#8ed3dc] px-4 py-8 sm:px-6 lg:py-12">
-        <div aria-hidden="true" class="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-cyan-100/20 blur-3xl"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 -right-12 h-96 w-96 rounded-full bg-blue-950/20 blur-3xl"></div>
+    <x-donation-page>
 
         <div class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
             <x-donation-summary :donation="$donation" :impact-estimate="$impactEstimate" intro="Add your details to continue." />
@@ -74,12 +72,9 @@
                         </label>
                     </fieldset>
 
-                    <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-3">
-                        <button class="min-h-12 bg-[#003b55] px-4 font-mono text-sm font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 sm:col-span-1" type="submit">
+                    <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-2">
+                        <button class="min-h-12 bg-[#003b55] px-4 font-mono text-sm font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="submit">
                             Continue to payment
-                        </button>
-                        <button class="min-h-12 border border-[#003b55] px-4 font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="button" onclick="window.history.back()">
-                            Go back
                         </button>
                         <a class="flex min-h-12 items-center justify-center border border-[#003b55] px-4 text-center font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" href="{{ route('donate.create') }}">
                             Back to donation page
@@ -149,5 +144,5 @@
                 </form>
             </div>
         </div>
-    </main>
+    </x-donation-page>
 </x-dlayout>

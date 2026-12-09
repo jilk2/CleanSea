@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Donate;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -10,9 +11,15 @@ class DonationHistoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        return view("account.donations.index");
+        $donations = Donate::query()
+        ->where('user_id', $request->user()->id)
+        ->where('status', Donate::STATUS_FULFILLED)
+        ->with('project')
+        ->latest()
+        ->get();
+        return view("account.donations.index", compact('donations'));
     }
 
     /**
@@ -34,17 +41,18 @@ class DonationHistoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
+    public function show()
     {
-        //
+
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(string $id)
+    public function edit()
     {
-        //
+
+        
     }
 
     /**
@@ -69,7 +77,7 @@ class DonationHistoryController extends Controller
             ['date' => "03/12/2026", 'amount'=> "€5", "project" => 'Montego Bay', "country" => "Jamaica"],
             ];
 
-            return Pdf::loadView('account.donations.pdf', compact('donations', 'periodLabel'))
+            return Pdf::loadView('pdf', compact('donations', 'periodLabel'))
             ->setPaper("a4", 'portrait')
             ->download('donations.pdf');
     }

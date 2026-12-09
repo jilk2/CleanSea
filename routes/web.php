@@ -3,7 +3,6 @@
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\MonthlyDonationController;
-use App\Http\Controllers\DonateController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FishController;
 use App\Http\Controllers\ProjectController;

@@ -60,7 +60,7 @@
                         View full donation history
                     </a>
 
-                    <a href="{{ route('account.donations.history') }}"
+                    <a href="{{ route('account.donations.monthly') }}"
                        class="rounded bg-[#01CBE1] px-3 py-1 text-[#170812]">
                         View ongoing donations
                     </a>

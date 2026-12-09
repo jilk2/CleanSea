@@ -327,6 +327,7 @@ class DemoContentSeeder extends Seeder
                         'project_id' => $projectIds[$projectName],
                         'summary' => $article['summary'],
                         'text' => $article['text'],
+                        'image_path' => $imagePath,
                     ],
                 );
 

@@ -5,13 +5,13 @@
     $initialTab = old('auth_form', $active) === 'register' ? 'register' : 'login';
     $submittedForm = old('auth_form');
     $returnTo = old('return_to', session('auth_return_to', url()->full()));
-    $fieldClasses = 'flex min-h-12 items-center gap-2 rounded-sm bg-[#f3f3f5] px-3 text-sm font-medium text-slate-900 focus-within:ring-2 focus-within:ring-cyan-400';
-    $inputClasses = 'w-full min-w-0 border-0 bg-transparent p-0 text-sm font-normal text-slate-900 focus:outline-none focus:ring-0';
-    $tabClasses = 'rounded-t-md border-2 border-b-0 border-[#001f2e] px-5 pb-1 pt-1.5 font-mono text-sm text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400';
+    $fieldClasses = 'grid min-h-12 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 rounded-sm bg-[#f3f3f5] px-3 text-sm font-medium text-slate-900 focus-within:ring-2 focus-within:ring-cyan-400 sm:grid-cols-[9.5rem_minmax(0,1fr)]';
+    $inputClasses = 'w-full min-w-0 rounded-sm border border-[#003b55] bg-white px-2 py-1.5 text-sm font-normal text-slate-900 focus:border-[#003b55] focus:outline-none focus:ring-0';
+    $tabClasses = 'rounded-t-md border-2 border-[#001f2e] bg-[#0c5878] px-5 pb-1 pt-1.5 font-mono text-sm text-white transition aria-selected:relative aria-selected:z-20 aria-selected:border-b-0 aria-selected:bg-[#003b55] aria-selected:pb-[calc(0.25rem+2px)]focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400';
 @endphp
 
-<div {{ $attributes->merge(['class' => 'w-full max-w-md']) }} x-data="{ tab: @js($initialTab) }" x-on:auth-tab.window="tab = $event.detail">
-    <div class="flex gap-1 pl-3" role="tablist" aria-label="{{ __('Login or register') }}">
+<div {{ $attributes->merge(['class' => 'w-full']) }} x-data="{ tab: @js($initialTab) }" x-on:auth-tab.window="tab = $event.detail">
+    <div class="relative z-10 -mb-0.5 flex gap-1 pl-3" role="tablist" aria-label="{{ __('Login or register') }}">
         <button
             id="auth-tab-login"
             type="button"
@@ -20,8 +20,7 @@
             aria-selected="{{ $initialTab === 'login' ? 'true' : 'false' }}"
             :aria-selected="(tab === 'login').toString()"
             @click="tab = 'login'"
-            @class([$tabClasses, 'bg-[#003b55]' => $initialTab === 'login', 'bg-[#003b55]/70' => $initialTab !== 'login'])
-            :class="tab === 'login' ? 'bg-[#003b55]' : 'bg-[#003b55]/70'"
+            class="{{ $tabClasses }}"
         >
             {{ __('Login') }}
         </button>
@@ -33,14 +32,15 @@
             aria-selected="{{ $initialTab === 'register' ? 'true' : 'false' }}"
             :aria-selected="(tab === 'register').toString()"
             @click="tab = 'register'"
-            @class([$tabClasses, 'bg-[#003b55]' => $initialTab === 'register', 'bg-[#003b55]/70' => $initialTab !== 'register'])
-            :class="tab === 'register' ? 'bg-[#003b55]' : 'bg-[#003b55]/70'"
+            class="{{ $tabClasses }}"
         >
             {{ __('Register') }}
         </button>
     </div>
 
     <div class="rounded-md border-2 border-[#001f2e] bg-[#003b55] p-4 shadow-xl sm:p-5">
+        {{ $slot }}
+
         @if (session('status'))
             <p class="mb-4 rounded-sm bg-cyan-50 px-3 py-2 text-sm text-[#003b55]">{{ session('status') }}</p>
         @endif

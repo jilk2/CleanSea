@@ -10,3 +10,7 @@
         @apply border-2 border-solid rounded-s border-[#F4F4F6] text-white
     }
 }
+
+[x-cloak] {
+    display: none !important;
+}

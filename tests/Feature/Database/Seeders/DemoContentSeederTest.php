@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Donate;
 use Illuminate\Support\Facades\DB;
 
 it('seeds repeatable projects articles and donations with valid links', function () {
@@ -19,7 +20,7 @@ it('seeds repeatable projects articles and donations with valid links', function
         ->where('email', 'demo-content@cleansea.test')
         ->value('id');
 
-    $this->assertDatabaseCount('projects', 3);
+    $this->assertDatabaseCount('projects', 4);
     $this->assertDatabaseCount('articles', 3);
     $this->assertDatabaseCount('images', 3);
     $this->assertDatabaseCount('images_articles', 3);
@@ -39,9 +40,15 @@ it('seeds repeatable projects articles and donations with valid links', function
     $this->assertDatabaseHas('donations', [
         'project_id' => $projectId,
         'user_id' => $userId,
-        'amount' => 25,
-        'country' => 'Thailand',
+        'amount' => 2500,
+        'next_payment' => null,
         'status' => 'Fulfilled',
         'monthly' => 0,
+    ]);
+    $this->assertDatabaseHas('donations', [
+        'amount' => 5000,
+        'next_payment' => Donate::nextPaymentDate(now())->toDateString(),
+        'status' => 'Fulfilled',
+        'monthly' => 1,
     ]);
 });

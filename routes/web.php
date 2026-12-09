@@ -39,8 +39,10 @@ Route::middleware('auth')->prefix('account/donations')->name('account.donations.
     Route::get('/pdf', [DonationHistoryController::class, 'download'])->name('pdf');
 
     Route::get('/monthly', [MonthlyDonationController::class, 'index'])->name('monthly');
+    Route::get('/monthly/{donation}/edit', [MonthlyDonationController::class, 'edit'])->name('monthly.edit');
+    Route::put('/monthly/{donation}', [MonthlyDonationController::class, 'update'])->name('monthly.update');
+    Route::patch('/monthly/{donation}/pause', [MonthlyDonationController::class, 'pause'])->name('monthly.pause');
 });
-
 
 Route::get('/dashboard', function () {
     return view('dashboard');

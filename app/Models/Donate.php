@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Carbon\CarbonInterface;
+use DateTime;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -23,7 +24,7 @@ use Illuminate\Support\Carbon;
  * @property bool $monthly
  */
 #[Table('donations')]
-#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly'])]
+#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly', "paused_at"])]
 class Donate extends Model
 {
     /**
@@ -50,6 +51,7 @@ class Donate extends Model
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
+     * @property Carbon|null $paused_at
      */
     protected function casts(): array
     {
@@ -57,6 +59,7 @@ class Donate extends Model
             'amount' => 'integer',
             'next_payment' => 'date',
             'monthly' => 'boolean',
+            "paused_at" => 'datetime'
         ];
     }
 

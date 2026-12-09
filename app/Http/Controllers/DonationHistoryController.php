@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Donate;
 use Illuminate\Http\Request;
 use Barryvdh\DomPDF\Facade\Pdf;
 
@@ -10,8 +11,11 @@ class DonationHistoryController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
+        $donations = Donate::query()
+        ->where('user_id', $request->user()->id)
+        ->where();
         return view("account.donations.index");
     }
 

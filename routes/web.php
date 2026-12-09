@@ -1,10 +1,11 @@
 <?php
 
-use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MonthlyDonationController;
+use App\Http\Controllers\DonateController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -26,12 +27,8 @@ Route::post('/donate/payment', [DonateController::class, 'pay'])->name('donate.p
 Route::get('/donate/thank-you', [DonateController::class, 'thankYou'])
     ->name('donate.thank-you');
 
-Route::get('/updates', function () {
-    return view('updates.index');
-})->name('updates.index');
-Route::get('/updatedetails', function () {
-    return view('updates.show');
-});
+Route::get('/updates', [ProjectController::class, 'index'])->name('updates.index');
+Route::get('/updates/{article}', [ProjectController::class, 'show'])->name('updates.show');
 
 Route::middleware('auth')->prefix('account/donations')->name('account.donations.')->group(function () {
     Route::get('/', [DonationHistoryController::class, 'index'])->name('history');
@@ -48,6 +45,9 @@ Route::middleware('auth')->prefix('account/donations')->name('account.donations.
 Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
+
+Route::get('/account/donations', [DonationHistoryController::class, 'index'])->name('account.donations.history');
+Route::get('/account/donations/pdf', [DonationHistoryController::class, 'download'])->name('account.donations.pdf');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

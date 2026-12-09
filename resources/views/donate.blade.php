@@ -1,7 +1,5 @@
 <x-dlayout>
-    <main class="relative isolate min-h-[calc(100vh-4rem)] overflow-hidden bg-gradient-to-br from-[#003b55] via-[#087d98] to-[#8ed3dc] px-4 py-8 sm:px-6 lg:py-12">
-        <div aria-hidden="true" class="pointer-events-none absolute -left-24 top-0 h-80 w-80 rounded-full bg-cyan-100/20 blur-3xl"></div>
-        <div aria-hidden="true" class="pointer-events-none absolute -bottom-28 -right-12 h-96 w-96 rounded-full bg-blue-950/20 blur-3xl"></div>
+    <x-donation-page>
 
         <div class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
             <section class="flex flex-col justify-between rounded-sm border border-white/70 bg-white/95 p-6 shadow-2xl sm:p-9">
@@ -35,7 +33,8 @@
                 $selectedFrequency = old('frequency', $formDefaults['frequency']);
                 $selectedCurrency = old('currency', $formDefaults['currency']);
                 $selectedAmount = (string) old('amount', $formDefaults['amount']);
-                $isPresetAmount = in_array((float) $selectedAmount, [5.0, 10.0, 25.0], true);
+                $presetAmounts = [5, 10, 25];
+                $isPresetAmount = in_array((float) $selectedAmount, $presetAmounts, false);
             @endphp
 
             <form
@@ -165,9 +164,9 @@
                         <p class="mb-3 text-sm font-semibold text-[#003b55]">Select an amount to donate</p>
                         <input type="hidden" id="donation-amount" name="amount" value="{{ $selectedAmount }}">
                         <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Suggested donation amounts">
-                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="5" aria-pressed="{{ (float) $selectedAmount === 5.0 ? 'true' : 'false' }}">€5</button>
-                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="10" aria-pressed="{{ (float) $selectedAmount === 10.0 ? 'true' : 'false' }}">€10</button>
-                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="25" aria-pressed="{{ (float) $selectedAmount === 25.0 ? 'true' : 'false' }}">€25</button>
+                            @foreach ($presetAmounts as $presetAmount)
+                                <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="{{ $presetAmount }}" aria-pressed="{{ (float) $selectedAmount === (float) $presetAmount ? 'true' : 'false' }}">€{{ $presetAmount }}</button>
+                            @endforeach
                         </div>
                         <label class="mt-3 grid gap-2 text-sm font-semibold text-[#003b55]" for="donation-custom-amount">
                             Or enter a custom amount
@@ -204,5 +203,5 @@
                 </div>
             </form>
         </div>
-    </main>
+    </x-donation-page>
 </x-dlayout>

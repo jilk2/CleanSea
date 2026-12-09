@@ -90,53 +90,124 @@
             white-space: nowrap;
         }
 
-        .empty {
+        .parties {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .parties td {
+            width: 50%;
+            vertical-align: top;
+            padding: 0;
+        }
+
+        .label {
+            color: #007f9e;
+            font-size: 9px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .total td {
+            background: #e8f3f6;
+            color: #003755;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .paid {
+            color: #1f7a3a;
+            font-weight: bold;
+        }
+
+        .footer {
+            border-top: 1px solid #cbd6dc;
             color: #667984;
+            margin-top: 30px;
+            padding-top: 10px;
             text-align: center;
         }
     </style>
 </head>
 <body>
+    @foreach ($months as $month => $donations)
+    @php
+        $total = 0;
+        foreach ($donations as $donation) {
+            $total = $total + $donation->amount;
+        }
+    @endphp
+
     <table class="report-header">
         <tr>
             <td>
-                <div class="eyebrow">CLEANSEA | DONATION REPORT</div>
-                <h1>Donation history</h1>
+                <div class="eyebrow">CLEANSEA | DONATION RECEIPT</div>
+                <h1>Donation receipt</h1>
             </td>
             <td class="period-cell">
-                <span class="period">{{ $periodLabel }}</span>
+                <span class="period">{{ $month }}</span>
+            </td>
+        </tr>
+    </table>
+
+    <table class="parties">
+        <tr>
+            <td>
+                <div class="label">FROM</div>
+                <strong>CleanSea</strong>
+            </td>
+            <td>
+                <div class="label">DONOR</div>
+                <strong>{{ $user->name }}</strong><br>
+                {{ $user->email }}
             </td>
         </tr>
     </table>
 
     <div class="summary">
-        <strong>{{ count($donations) }}</strong>
-        donation(s) in this period
+        <strong>Receipt date:</strong> {{ now()->format('d/m/Y') }}<br>
+        <strong>Donations this month:</strong> {{ count($donations) }}<br>
+        <strong>Payment:</strong> <span class="paid">Paid</span>
     </div>
 
     <table class="donations">
         <thead>
             <tr>
+                <th>Receipt</th>
                 <th>Date</th>
-                <th class="amount">Amount</th>
                 <th>Project</th>
                 <th>Country</th>
+                <th>Type</th>
+                <th class="amount">Amount</th>
             </tr>
         </thead>
         <tbody>
-            @forelse ($donations as $donation)
+            @foreach ($donations as $donation)
                 <tr>
-                    <td>{{ $donation['date'] }}</td>
-                    <td class="amount">{{ $donation['amount'] }}</td>
-                    <td>{{ $donation['project'] }}</td>
-                    <td>{{ $donation['country'] }}</td>
+                    <td>CS-{{ $donation->created_at->format('Y') }}-{{ $donation->id }}</td>
+                    <td>{{ $donation->created_at->format('d/m/Y') }}</td>
+                    <td>{{ $donation->project->name }}</td>
+                    <td>{{ $donation->project->country }}</td>
+                    <td>{{ $donation->monthly ? 'Monthly' : 'One-time' }}</td>
+                    <td class="amount">€{{ number_format($donation->amount / 100, 2, ',', '.') }}</td>
                 </tr>
-            @empty
-                <tr>
-                    <td class="empty" colspan="4">No donations found for this period.</td>
-                </tr>
-            @endforelse
+            @endforeach
+            <tr class="total">
+                <td colspan="5">Total</td>
+                <td class="amount">€{{ number_format($total / 100, 2, ',', '.') }}</td>
+            </tr>
         </tbody>
     </table>
+
+    <div class="footer">
+        Thank you for your donations and for helping to keep our seas clean.
+    </div>
+
+    {{-- Every month starts on a new page. --}}
+    @if (! $loop->last)
+        <div style="page-break-after: always;"></div>
+    @endif
+    @endforeach
 </body>
 </html>

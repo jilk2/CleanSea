@@ -3,6 +3,7 @@
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {

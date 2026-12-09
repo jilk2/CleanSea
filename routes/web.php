@@ -2,13 +2,12 @@
 
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MonthlyDonationController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/account', function () {
     return view('account.info');

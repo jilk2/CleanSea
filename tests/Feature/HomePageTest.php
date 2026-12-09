@@ -1,0 +1,58 @@
+<?php
+
+use App\Models\Donate;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+function createHomeProject(): int
+{
+    return DB::table('projects')->insertGetId([
+        'name' => 'Bangkok River Cleanup',
+        'target_amount' => 50000,
+        'progress' => 0,
+        'region' => 'Asia',
+        'country' => 'Thailand',
+        'status' => 'In Progress',
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+}
+
+function donateAt(User $user, int $projectId, string $status, string $createdAt): void
+{
+    $donation = Donate::create([
+        'user_id' => $user->id,
+        'project_id' => $projectId,
+        'amount' => 1000,
+        'status' => $status,
+        'monthly' => false,
+    ]);
+
+    $donation->forceFill(['created_at' => $createdAt])->save();
+}
+
+it('shows the three most recent donors with a paid donation, each once', function () {
+    $projectId = createHomeProject();
+
+    $oldest = User::factory()->create(['name' => 'Oldest', 'surname' => 'Donor']);
+    $repeat = User::factory()->create(['name' => 'Repeat', 'surname' => 'Donor']);
+    $middle = User::factory()->create(['name' => 'Middle', 'surname' => 'Donor']);
+    $unpaid = User::factory()->create(['name' => 'Unpaid', 'surname' => 'Donor']);
+
+    donateAt($oldest, $projectId, Donate::STATUS_FULFILLED, '2026-01-01 10:00:00');
+    donateAt($repeat, $projectId, Donate::STATUS_FULFILLED, '2026-01-02 10:00:00');
+    donateAt($middle, $projectId, Donate::STATUS_FULFILLED, '2026-01-03 10:00:00');
+    donateAt($repeat, $projectId, Donate::STATUS_FULFILLED, '2026-01-04 10:00:00');
+    donateAt($unpaid, $projectId, Donate::STATUS_PENDING, '2026-01-05 10:00:00');
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder(['Repeat Donor', 'Middle Donor', 'Oldest Donor'])
+        ->assertDontSee('Unpaid Donor');
+});
+
+it('invites visitors to donate when nobody has donated yet', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Be the first to donate!');
+});

@@ -31,22 +31,44 @@
                 </div>
             </section>
 
-            <form class="donation__checkout-form overflow-hidden rounded-sm border border-slate-300/80 bg-[#f7f7f8] shadow-2xl" method="POST" action="{{ route('donate.store') }}">
+            @php
+                $selectedFrequency = old('frequency', $formDefaults['frequency']);
+                $selectedCurrency = old('currency', $formDefaults['currency']);
+                $selectedAmount = (string) old('amount', $formDefaults['amount']);
+                $isPresetAmount = in_array((float) $selectedAmount, [5.0, 10.0, 25.0], true);
+            @endphp
+
+            <form
+                class="donation__checkout-form overflow-hidden rounded-sm border border-slate-300/80 bg-[#f7f7f8] shadow-2xl"
+                method="POST"
+                action="{{ route('donate.store') }}"
+                data-monthly-requires-account="{{ auth()->guest() ? 'true' : 'false' }}"
+            >
                 @csrf
 
                 <h2 class="sr-only">Donation details</h2>
+
+                @if ($errors->any())
+                    <div class="border-b border-red-300 bg-red-50 px-5 py-4 text-sm text-red-800 sm:px-8" role="alert">
+                        <ul class="list-disc space-y-1 pl-5">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
                 <fieldset class="min-w-0 border-0 p-0">
                     <legend class="sr-only">Frequency</legend>
                     <div class="grid grid-cols-2 border-b border-[#003b55]/25">
                         <label class="cursor-pointer">
-                            <input class="peer sr-only" type="radio" name="frequency" value="one_time" checked>
+                            <input class="peer sr-only" type="radio" name="frequency" value="one_time" @checked($selectedFrequency === 'one_time')>
                             <span class="flex min-h-16 items-center justify-center border-r border-[#003b55]/25 bg-white px-4 font-mono text-base font-semibold text-[#003b55] transition peer-checked:bg-[#003b55] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-cyan-400">
                                 One time
                             </span>
                         </label>
                         <label class="cursor-pointer">
-                            <input class="peer sr-only" type="radio" name="frequency" value="monthly">
+                            <input class="peer sr-only" type="radio" name="frequency" value="monthly" @checked($selectedFrequency === 'monthly')>
                             <span class="flex min-h-16 items-center justify-center bg-white px-4 font-mono text-base font-semibold text-[#003b55] transition peer-checked:bg-[#003b55] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-inset peer-focus-visible:ring-cyan-400">
                                 Monthly
                             </span>
@@ -56,54 +78,100 @@
 
                 <div class="space-y-6 p-5 sm:p-8">
                     <div>
-                        <p class="mb-3 text-sm leading-5 text-slate-700">
-                            Choose a project, or select a country to narrow the project list.
-                        </p>
-                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            <label class="grid min-w-0 gap-2 text-sm font-semibold text-[#003b55]" for="donation-country">
-                                Country
-                                <select class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-country" name="country">
-                                    <option value="" @selected(! old('country'))>Select a country</option>
-                                    @foreach ($projectsByCountry as $country => $projects)
-                                        <option value="{{ $country }}" @selected(old('country') === $country)>
-                                            {{ $country }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </label>
+                        <div class="grid gap-2">
+                            <span class="text-sm font-semibold text-[#003b55]" id="donation-project-picker-label">
+                                Country and project <span class="text-red-700" aria-hidden="true">*</span>
+                            </span>
+                            <div class="relative" id="donation-project-picker">
+                                <button
+                                    class="flex min-h-11 w-full items-center justify-between gap-3 rounded-sm border border-slate-400 bg-white px-3 text-left text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30"
+                                    id="donation-project-picker-toggle"
+                                    type="button"
+                                    aria-expanded="false"
+                                    aria-controls="donation-project-menu"
+                                    aria-required="true"
+                                    aria-describedby="donation-project-error"
+                                >
+                                    <span id="donation-project-picker-value">Select a country</span>
+                                    <svg class="h-4 w-4 shrink-0 text-slate-600 transition-transform" data-picker-chevron aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.09 1.032l-4.25 4.51a.75.75 0 0 1-1.09 0l-4.25-4.51a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                                    </svg>
+                                </button>
+                                <input type="hidden" id="donation-country" name="country" value="{{ old('country', $formDefaults['country']) }}">
+                                <input type="hidden" id="donation-project" name="project_id" value="{{ old('project_id', $formDefaults['project_id']) }}">
 
-                            <label class="grid min-w-0 gap-2 text-sm font-semibold text-[#003b55]" for="donation-project">
-                                Project
-                                <select class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-project" name="project_id">
-                                    <option value="">Select a project</option>
-                                    @foreach ($projectsByCountry as $country => $projects)
-                                        <optgroup label="{{ $country }}" data-country="{{ $country }}">
-                                            @foreach ($projects as $project)
-                                                <option
-                                                    value="{{ $project->id }}"
-                                                    @selected((string) old('project_id') === (string) $project->id)
-                                                >
-                                                    {{ $project->name }}
-                                                </option>
-                                            @endforeach
-                                        </optgroup>
-                                    @endforeach
-                                </select>
-                            </label>
+                                <div
+                                    class="absolute left-0 right-0 top-full z-20 mt-2 rounded-sm border border-slate-300 bg-white p-3 shadow-xl"
+                                    id="donation-project-menu"
+                                    aria-labelledby="donation-project-picker-label"
+                                    hidden
+                                >
+                                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                                        <section class="min-w-0">
+                                            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Countries</h3>
+                                            <div class="grid gap-1">
+                                                @foreach ($projectsByCountry as $country => $projects)
+                                                    <button
+                                                        class="flex min-h-11 w-full items-center justify-between gap-3 rounded-sm px-3 text-left text-sm text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600 aria-[pressed=true]:bg-cyan-100 aria-[pressed=true]:font-semibold"
+                                                        type="button"
+                                                        data-country-option
+                                                        data-country="{{ $country }}"
+                                                        aria-pressed="false"
+                                                    >
+                                                        <span>{{ $country }}</span>
+                                                        <svg class="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                                                            <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.032-1.09l4.51 4.25a.75.75 0 0 1 0 1.09l-4.51 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
+                                                        </svg>
+                                                    </button>
+                                                @endforeach
+                                            </div>
+                                        </section>
+
+                                        <section class="min-w-0 border-t border-slate-200 pt-3 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
+                                            <h3 class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500" id="donation-project-list-heading" aria-live="polite">
+                                                Projects
+                                            </h3>
+                                            <p class="py-2 text-sm text-slate-500" id="donation-project-list-prompt">
+                                                Select a country to see its projects.
+                                            </p>
+                                            <div class="grid gap-1" id="donation-project-list">
+                                                @foreach ($projectsByCountry as $country => $projects)
+                                                    @foreach ($projects as $project)
+                                                        <button
+                                                            class="min-h-11 w-full rounded-sm px-3 text-left text-sm text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600 aria-[pressed=true]:bg-cyan-100 aria-[pressed=true]:font-semibold"
+                                                            type="button"
+                                                            data-project-option
+                                                            data-project-id="{{ $project->id }}"
+                                                            data-country="{{ $country }}"
+                                                            aria-pressed="false"
+                                                            hidden
+                                                        >
+                                                            {{ $project->name }}
+                                                        </button>
+                                                    @endforeach
+                                                @endforeach
+                                            </div>
+                                        </section>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-sm text-red-700" id="donation-project-error" role="alert" hidden>
+                                Please select a project for your donation.
+                            </p>
                         </div>
                     </div>
 
                     <div>
                         <p class="mb-3 text-sm font-semibold text-[#003b55]">Select an amount to donate</p>
-                        <input type="hidden" id="donation-amount" name="amount" value="10">
+                        <input type="hidden" id="donation-amount" name="amount" value="{{ $selectedAmount }}">
                         <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Suggested donation amounts">
-                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="5" aria-pressed="false">€5</button>
-                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="10" aria-pressed="true">€10</button>
-                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="25" aria-pressed="false">€25</button>
+                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="5" aria-pressed="{{ (float) $selectedAmount === 5.0 ? 'true' : 'false' }}">€5</button>
+                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="10" aria-pressed="{{ (float) $selectedAmount === 10.0 ? 'true' : 'false' }}">€10</button>
+                            <button class="min-h-12 border border-[#003b55]/30 bg-white px-2 font-mono text-sm font-bold text-[#003b55] transition hover:border-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 aria-[pressed=true]:border-[#003b55] aria-[pressed=true]:bg-[#003b55] aria-[pressed=true]:text-white" type="button" data-amount="25" aria-pressed="{{ (float) $selectedAmount === 25.0 ? 'true' : 'false' }}">€25</button>
                         </div>
                         <label class="mt-3 grid gap-2 text-sm font-semibold text-[#003b55]" for="donation-custom-amount">
                             Or enter a custom amount
-                            <input class="min-h-12 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-custom-amount" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" data-minimum-amount="0.50" data-maximum-amount="99999" placeholder="0.50–99,999" aria-label="Custom donation amount (up to 5 whole-number digits)">
+                            <input class="min-h-12 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm placeholder:text-slate-500 focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-custom-amount" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" data-minimum-amount="0.50" data-maximum-amount="99999" value="{{ $isPresetAmount ? '' : $selectedAmount }}" placeholder="0.50–99,999" aria-label="Custom donation amount (up to 5 whole-number digits)">
                         </label>
                     </div>
 
@@ -111,11 +179,11 @@
                         <legend class="mb-2 text-sm font-semibold text-[#003b55]">Currency</legend>
                         <div class="inline-flex border border-[#003b55]/30 bg-white p-1">
                             <label class="cursor-pointer">
-                                <input class="peer sr-only" type="radio" name="currency" value="EUR" checked>
+                                <input class="peer sr-only" type="radio" name="currency" value="EUR" @checked($selectedCurrency === 'EUR')>
                                 <span class="block px-4 py-2 font-mono text-xs font-semibold text-[#003b55] transition peer-checked:bg-[#003b55] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cyan-500">EUR €</span>
                             </label>
                             <label class="cursor-pointer">
-                                <input class="peer sr-only" type="radio" name="currency" value="USD">
+                                <input class="peer sr-only" type="radio" name="currency" value="USD" @checked($selectedCurrency === 'USD')>
                                 <span class="block px-4 py-2 font-mono text-xs font-semibold text-[#003b55] transition peer-checked:bg-[#003b55] peer-checked:text-white peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cyan-500">USD $</span>
                             </label>
                         </div>

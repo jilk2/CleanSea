@@ -11,16 +11,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
     /**
-     * Display the registration view.
+     * Show the register tab of the login/register modal on the page the visitor came from.
      */
-    public function create(): View
+    public function create(Request $request): RedirectResponse
     {
-        return view('auth.register');
+        return $this->redirectToAuthModal($request, 'register');
     }
 
     /**
@@ -32,25 +31,22 @@ class RegisteredUserController extends Controller
     {
         $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'surname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         $user = User::create([
             'name' => $request->name,
+            'surname' => $request->surname,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
 
         event(new Registered($user));
 
-        if ($request->session()->pull('donation.require_manual_login')) {
-            return redirect()->route('login')
-                ->with('status', __('Your account has been created. Please log in to continue your donation.'));
-        }
-
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        return redirect()->intended($this->urlAfterAuthentication($request));
     }
 }

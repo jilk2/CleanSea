@@ -30,12 +30,6 @@ Route::get('/donate/thank-you', [DonateController::class, 'thankYou'])
 
 Route::get('/updates', [ProjectController::class, 'index'])->name('updates.index');
 Route::get('/updates/{article}', [ProjectController::class, 'show'])->name('updates.show');
-Route::get('/updates', function () {
-    return view('updates.index');
-})->name('updates.index');
-Route::get('/updatedetails', function () {
-    return view('updates.show');
-});
 
 Route::middleware('auth')->prefix('account/donations')->name('account.donations.')->group(function () {
     Route::get('/', [DonationHistoryController::class, 'index'])->name('history');

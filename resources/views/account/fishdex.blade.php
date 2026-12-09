@@ -5,7 +5,7 @@
             {{--left--}}
             <div class="flex flex-col items-center">
                 <div class="mb-3 flex items-center gap-4">
-                    <span>Naam</span>
+                    <span>{{ $user->name }}</span>
                     <span class="bg-[#0026FF] px-5 py-1 text-black">Tag</span>
                 </div>
 
@@ -22,7 +22,7 @@
                     <div class="h-10 w-10 rounded-full bg-gray-400"></div>
                 </div>
 
-                <p class="mt-8">Lid sinds..</p>
+                <p class="mt-8">Member since {{ $user->created_at->format('d-m-Y') }}</p>
 
                 <button class="rounded bg-[#003755] px-3 py-1 text-[#f4f4f6]">
                     Edit profile

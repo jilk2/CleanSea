@@ -5,6 +5,7 @@ use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\FishController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\DB;
 
 Route::get('/', function () {
     return view('welcome');
@@ -15,7 +16,25 @@ Route::get('/account', function () {
         return redirect()->route('register');
     }
 
-    return view('account.info');
+    $user = auth()->user();
+
+    $totalDonations = DB::table('donations')
+        ->where('user_id', $user->id)
+        ->where('status', 'Fulfilled')
+        ->count();
+
+    $latestDonation = DB::table('donations')
+        ->where('user_id', $user->id)
+        ->where('status', 'Fulfilled')
+        ->orderBy('created_at', 'desc')
+        ->first();
+
+    $totalImpact = DB::table('donations')
+            ->where('user_id', $user->id)
+            ->where('status', 'Fulfilled')
+            ->sum('amount') / 100 * 53.1;
+
+    return view('account.info', compact('user', 'totalDonations', 'latestDonation', 'totalImpact'));
 })->name('account');
 
 Route::get('/account/fishdex', [FishController::class, 'index'])

@@ -1,12 +1,12 @@
-<x-layout lang="en">
+<x-settings-layout title="Donation history">
 
-<div class="flex flex-col items-center bg-[#F4F4F6] min-h-[calc(100vh-4rem)] pt-12">
-    <header class="lg:mb-20">
+<div class="flex flex-col items-center">
+    <header class="mb-8">
         <section class="bg-[#003755] px-10 py-2 lg:rounded-[10px]">
             <p class="text-white">You have donated {{ $donations->count() }} {{ $donations->count() === 1 ? 'time' : 'times' }}, thank you for your help</p>
         </section>
     </header>
-    <div class="flex flex-col gap-2">
+    <div class="flex w-full flex-col gap-2 overflow-x-auto">
         @if (count($years) > 0)
             <button type="button" x-data x-on:click="$dispatch('open-modal', 'download-year')"
                 class="self-end rounded-md border border-[#001D58] bg-[#003755] px-5 py-1 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#004766]">
@@ -14,7 +14,7 @@
             </button>
         @endif
 
-        <table class="border-2 border-solid justify-center lg:w-[76vw]">
+        <table class="w-full border-2 border-solid">
             <thead>
                 <tr class="border-2 border-solid">
                     <th>Date</th>
@@ -81,4 +81,4 @@
         </div>
     </form>
 </x-modal>
-</x-layout>
+</x-settings-layout>

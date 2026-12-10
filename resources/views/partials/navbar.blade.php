@@ -1,4 +1,4 @@
-<nav class="relative border-b border-blue-950 bg-white" x-data="{ open: false }">
+<nav class="sticky top-0 z-40 border-b border-blue-950 bg-white" x-data="{ open: false }">
     <div class="flex h-16 items-center justify-between px-2">
 
         <!-- Logo en Updates -->
@@ -48,14 +48,6 @@
                         <a href="{{ url('/account/fishdex') }}"
                            class="block border-b border-blue-950/20 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
                             Fishdex
-                        </a>
-                        <a href="{{ route('account.donations.history') }}"
-                           class="block border-b border-blue-950/20 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
-                            Donation history
-                        </a>
-                        <a href="{{ route('account.donations.monthly') }}"
-                           class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
-                            Manage donations
                         </a>
                         <a href="{{ route('profile.edit') }}"
                            class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
@@ -116,14 +108,6 @@
             <a href="{{ url('/account/fishdex') }}"
                class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
                 Fishdex
-            </a>
-            <a href="{{ route('account.donations.history') }}"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                Donation history
-            </a>
-            <a href="{{ route('account.donations.monthly') }}"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                Manage donations
             </a>
             <a href="{{ route('profile.edit') }}"
                class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">

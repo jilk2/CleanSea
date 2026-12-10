@@ -64,7 +64,7 @@
                         Back to Updates
                     </a>
 
-                    <a href="/donate" class="inline-flex items-center gap-8 rounded-sm bg-[#00d4e8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00b8cc]">
+                    <a href="{{ route('donate.create', ['project' => $article->project_id, 'article' => $article->id]) }}" class="inline-flex items-center gap-8 rounded-sm bg-[#00d4e8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00b8cc]">
                         Donate to this location
                     </a>
 
@@ -78,7 +78,7 @@
 
             <div class="mt-16 text-center">
 
-                <a href="/donate" class="inline-flex items-center gap-6 rounded-sm bg-[#00d4e8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00b8cc]">
+                <a href="{{ route('donate.create', ['project' => $article->project_id, 'article' => $article->id]) }}" class="inline-flex items-center gap-6 rounded-sm bg-[#00d4e8] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#00b8cc]">
                     Donate to this location
                 </a>
 

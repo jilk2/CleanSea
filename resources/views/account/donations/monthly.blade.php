@@ -5,6 +5,11 @@
                 class="inline-flex items-center justify-center self-end rounded-md border border-[#001D58] bg-[#003755] px-5 py-1 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#004766] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003755]">
                 History
             </a>
+            @if (session('status'))
+                <p class="rounded-md border border-[#003755] bg-white px-3 py-2 text-sm text-[#1E1720]" role="status">
+                    {{ session('status') }}
+                </p>
+            @endif
             @forelse ($donations as $donation)
 
 
@@ -20,6 +25,11 @@
                         <button class="rounded-md border border-[#001D58] bg-[#003755] px-3 py-0.5 font-sans text-sm font-semibold text-white shadow"
                             type="submit">{{ $donation->paused_at ? 'resume' : 'pause' }}</button>
                     </form>
+
+                    <button class="rounded-md border border-red-700 bg-white px-3 py-0.5 font-sans text-sm font-semibold text-red-700 shadow"
+                        type="button" x-data x-on:click="$dispatch('open-modal', 'confirm-stop-donation-{{ $donation->id }}')">cancel</button>
+
+                    <x-account.stop-donation-modal :donation="$donation" />
 
                 </x-account.donation-management-card>
             @empty

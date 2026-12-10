@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\MonthlyDonationStarted;
+use App\Models\Article;
 use App\Models\Donate;
 use App\Models\Project;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -37,14 +41,22 @@ class DonateController extends Controller
             ...$request->session()->get('pending_donation', []),
         ];
 
-        $projectsByCountry = Project::query()
+        // Donating from an article preselects that article's project.
+        $linkedProject = $this->findProject($request->integer('project') ?: null);
+
+        if ($linkedProject !== null) {
+            $formDefaults['country'] = $linkedProject->country;
+            $formDefaults['project_id'] = $linkedProject->id;
+        }
+
+        $projects = Project::query()
             ->orderBy('country')
             ->orderBy('name')
-            ->get(['id', 'name', 'country'])
-            ->groupBy('country');
+            ->get(['id', 'name', 'country']);
 
         return view('donate', [
-            'projectsByCountry' => $projectsByCountry,
+            'projectsByCountry' => $projects->groupBy('country'),
+            'projectArticles' => $this->articlesForProjects($projects, $request->integer('article') ?: null),
             'formDefaults' => $formDefaults,
             'initialImpactEstimate' => $this->formatImpactEstimate(
                 (float) $formDefaults['amount'],
@@ -128,7 +140,7 @@ class DonateController extends Controller
             'step' => $this->isReadyForPayment($request, $unpaidDonation) && $request->query('step') !== 'details' ? 'payment' : 'details',
             'details' => match (true) {
                 $unpaidDonation !== null => $request->session()->get('pending_payment.details'),
-                $isMonthly => $user->only(['name', 'surname', 'email']),
+                $user !== null => $user->only(['name', 'surname', 'email']),
                 default => ['name' => '', 'surname' => '', 'email' => ''],
             },
             'projectName' => $this->findProject($donation['project_id'] ?? null)?->name,
@@ -136,6 +148,17 @@ class DonateController extends Controller
                 (float) $donation['amount'],
                 $donation['frequency'],
             ),
+        ]);
+    }
+
+    /**
+     * The terms and conditions a donor agrees to before starting a monthly donation.
+     */
+    public function terms(): View
+    {
+        return view('donation_terms', [
+            'organisation' => config('donations.organisation'),
+            'termsVersion' => config('donations.terms_version'),
         ]);
     }
 
@@ -154,13 +177,19 @@ class DonateController extends Controller
             return redirect()->route('donate.confirmation');
         }
 
+        $isMonthly = $donation['frequency'] === 'monthly';
+
         $contact = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'surname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'is_business' => ['nullable', 'boolean'],
             'company_name' => ['required_if:is_business,1', 'nullable', 'string', 'max:255'],
+            'accept_terms' => $isMonthly ? ['accepted'] : ['exclude'],
+        ], [
+            'accept_terms.accepted' => __('Please agree to the terms of your monthly donation.'),
         ]);
+        unset($contact['accept_terms']);
 
         $project = $this->findProject($donation['project_id'] ?? null);
 
@@ -174,7 +203,7 @@ class DonateController extends Controller
 
         $unpaidDonation = $this->findUnpaidDonation($request);
 
-        $savedDonation = DB::transaction(function () use ($request, $donation, $contact, $project, $unpaidDonation): Donate {
+        $savedDonation = DB::transaction(function () use ($request, $donation, $contact, $project, $unpaidDonation, $isMonthly): Donate {
             $donor = $request->user() ?? User::query()->firstOrCreate(
                 ['email' => Str::lower($contact['email'])],
                 [
@@ -190,7 +219,10 @@ class DonateController extends Controller
                 'amount' => $this->toCents($donation['amount']),
                 'next_payment' => null,
                 'status' => Donate::STATUS_PENDING,
-                'monthly' => $donation['frequency'] === 'monthly',
+                'monthly' => $isMonthly,
+                // Proof of which monthly donation terms the donor agreed to, and when.
+                'terms_accepted_at' => $isMonthly ? now() : null,
+                'terms_version' => $isMonthly ? config('donations.terms_version') : null,
             ];
 
             // Coming back from the payment page updates the unpaid donation instead of adding a duplicate.
@@ -237,6 +269,11 @@ class DonateController extends Controller
 
         $unpaidDonation->markAsPaid();
 
+        if ($unpaidDonation->monthly) {
+            Mail::to($unpaidDonation->user)->send(new MonthlyDonationStarted($unpaidDonation));
+            $unpaidDonation->update(['confirmation_sent_at' => now()]);
+        }
+
         $details = $request->session()->get('pending_payment.details');
 
         $request->session()->put('completed_donation', [
@@ -247,6 +284,8 @@ class DonateController extends Controller
                 'companyName' => $details['company_name'] ?? null,
             ],
             'projectName' => $unpaidDonation->project?->name,
+            'nextPaymentDate' => $unpaidDonation->next_payment?->format('d/m/Y'),
+            'accountEmail' => $unpaidDonation->user?->email,
         ]);
         $request->session()->forget(['pending_donation', 'pending_payment']);
 
@@ -302,6 +341,26 @@ class DonateController extends Controller
         }
 
         return Project::query()->find($projectId, ['id', 'name', 'country']);
+    }
+
+    /**
+     * The article shown for each project on the donate page: the linked article for its own project, otherwise the latest one.
+     *
+     * @param  Collection<int, Project>  $projects
+     * @return Collection<int, Article>
+     */
+    private function articlesForProjects(Collection $projects, ?int $linkedArticleId): Collection
+    {
+        $articles = Article::query()
+            ->whereIn('project_id', $projects->pluck('id'))
+            ->latest()
+            ->latest('id')
+            ->get(['id', 'project_id', 'title', 'summary', 'created_at']);
+
+        return $articles
+            ->sortByDesc(fn (Article $article): bool => $article->id === $linkedArticleId)
+            ->unique('project_id')
+            ->keyBy('project_id');
     }
 
     /**

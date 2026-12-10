@@ -2,18 +2,18 @@
 
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
+use App\Http\Controllers\FishController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MonthlyDonationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\FishController;
 use App\Http\Controllers\ProjectController;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/account', function () {
-    if (!auth()->check()) {
+    if (! auth()->check()) {
         return redirect()->route('register');
     }
 
@@ -31,9 +31,9 @@ Route::get('/account', function () {
         ->first();
 
     $totalImpact = DB::table('donations')
-            ->where('user_id', $user->id)
-            ->where('status', 'Fulfilled')
-            ->sum('amount') / 100 * 53.1;
+        ->where('user_id', $user->id)
+        ->where('status', 'Fulfilled')
+        ->sum('amount') / 100 * 53.1;
 
     return view('account.info', compact('user', 'totalDonations', 'latestDonation', 'totalImpact'));
 })->name('account');
@@ -47,6 +47,7 @@ Route::get('/account/fishdex', [FishController::class, 'index'])
 Route::get('/donate', [DonateController::class, 'create'])->name('donate.create');
 Route::post('/donate', [DonateController::class, 'store'])->name('donate.store');
 Route::get('/donate/impact', [DonateController::class, 'impact'])->name('donate.impact');
+Route::get('/donate/terms', [DonateController::class, 'terms'])->name('donate.terms');
 Route::get('/donate/confirm', [DonateController::class, 'confirmation'])
     ->name('donate.confirmation');
 Route::post('/donate/confirm', [DonateController::class, 'submitConfirmation'])

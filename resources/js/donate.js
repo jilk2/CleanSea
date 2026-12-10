@@ -28,6 +28,9 @@ if (form) {
     const projectListPrompt = form.querySelector('#donation-project-list-prompt');
     const projectErrorElement = form.querySelector('#donation-project-error');
     const impactElement = document.querySelector('#donation-impact-calculation');
+    const projectArticles = [...document.querySelectorAll('[data-project-article]')];
+    const projectArticleEmpty = document.querySelector('[data-project-article-empty]');
+    const projectArticleMissing = document.querySelector('[data-project-article-missing]');
     let activeCountry = countryInput.value;
     let impactUpdateTimeout;
     let impactRequestController;
@@ -109,6 +112,27 @@ if (form) {
         projectPickerChevron.classList.toggle('rotate-180', isOpen);
     };
 
+    /**
+     * Show the article about the selected project in the section below the form.
+     */
+    const updateProjectArticle = () => {
+        const selectedProjectId = projectInput.value;
+        let hasArticle = false;
+
+        projectArticles.forEach((article) => {
+            article.hidden = article.dataset.projectId !== selectedProjectId;
+            hasArticle ||= !article.hidden;
+        });
+
+        if (projectArticleEmpty) {
+            projectArticleEmpty.hidden = selectedProjectId !== '';
+        }
+
+        if (projectArticleMissing) {
+            projectArticleMissing.hidden = selectedProjectId === '' || hasArticle;
+        }
+    };
+
     const updateProjectPicker = () => {
         let selectedProject = projectOptions.find((option) => option.dataset.projectId === projectInput.value);
 
@@ -143,6 +167,7 @@ if (form) {
             : activeCountry
                 ? `${activeCountry} > Select a project`
                 : 'Select a country';
+        updateProjectArticle();
     };
 
     const setSelectedAmount = (selectedButton) => {
@@ -183,6 +208,10 @@ if (form) {
 
     projectPickerToggle.addEventListener('click', () => {
         setProjectPickerOpen(projectPickerMenu.hidden);
+    });
+    form.querySelector('#donation-project-info-toggle').addEventListener('click', () => {
+        setProjectPickerOpen(false);
+        window.dispatchEvent(new CustomEvent('open-modal', { detail: 'donation-project-article' }));
     });
     projectPicker.addEventListener('click', (event) => {
         const countryOption = event.target.closest('[data-country-option]');

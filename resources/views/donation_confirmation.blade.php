@@ -72,6 +72,10 @@
                         </label>
                     </fieldset>
 
+                    @if ($donation['frequency'] === 'monthly')
+                        @include('partials.monthly-donation-terms')
+                    @endif
+
                     <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-2">
                         <button class="min-h-12 bg-[#003b55] px-4 font-mono text-sm font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="submit">
                             Continue to payment
@@ -132,7 +136,11 @@
 
                     <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-3">
                         <button class="min-h-12 bg-[#003b55] px-4 font-mono text-sm font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 sm:col-span-1" type="submit">
-                            Pay {{ $donation['currency'] }} {{ number_format((float) $donation['amount'], 2) }}
+                            @if ($donation['frequency'] === 'monthly')
+                                Pay {{ $donation['currency'] }} {{ number_format((float) $donation['amount'], 2) }} now and every month
+                            @else
+                                Pay {{ $donation['currency'] }} {{ number_format((float) $donation['amount'], 2) }}
+                            @endif
                         </button>
                         <a class="flex min-h-12 items-center justify-center border border-[#003b55] px-4 text-center font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" href="{{ route('donate.confirmation', ['step' => 'details']) }}">
                             Go back

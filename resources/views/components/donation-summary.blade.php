@@ -10,7 +10,7 @@
         </p>
     </div>
 
-    <div class="flex items-center justify-between gap-4 border border-[#087d98]/20 bg-cyan-50 px-4 py-4">
+    <div class="flex items-center justify-between gap-4 border border-[#087d98]/20 bg-[#F4F4F6] px-4 py-4">
         <span>
             <span class="block text-xs font-semibold uppercase tracking-wide text-slate-600">Your donation</span>
             <span class="mt-1 block text-sm text-[#003b55]">

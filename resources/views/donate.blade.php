@@ -91,10 +91,21 @@
                                     aria-required="true"
                                     aria-describedby="donation-project-error"
                                 >
-                                    <span id="donation-project-picker-value">Select a country</span>
+                                    <span class="min-w-0 truncate" id="donation-project-picker-value">Select a country</span>
+                                    <span class="ml-auto h-6 w-6 shrink-0" aria-hidden="true"></span>
                                     <svg class="h-4 w-4 shrink-0 text-slate-600 transition-transform" data-picker-chevron aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.09 1.032l-4.25 4.51a.75.75 0 0 1-1.09 0l-4.25-4.51a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
                                     </svg>
+                                </button>
+                                <button
+                                    class="absolute right-10 top-[1.375rem] flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border border-[#003b55]/40 bg-white font-mono text-xs font-bold text-[#003b55] transition hover:border-[#003b55] hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600"
+                                    id="donation-project-info-toggle"
+                                    type="button"
+                                    aria-label="About the selected project"
+                                    aria-haspopup="dialog"
+                                    title="About the selected project"
+                                >
+                                    ?
                                 </button>
                                 <input type="hidden" id="donation-country" name="country" value="{{ old('country', $formDefaults['country']) }}">
                                 <input type="hidden" id="donation-project" name="project_id" value="{{ old('project_id', $formDefaults['project_id']) }}">
@@ -203,5 +214,37 @@
                 </div>
             </form>
         </div>
+
+        <x-modal name="donation-project-article" maxWidth="lg" focusable>
+            <div class="bg-[#f7f7f8] p-6 sm:p-8" aria-live="polite">
+                <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#087d98]">
+                    About this project
+                </p>
+
+                <p class="mt-3 text-sm leading-6 text-slate-700" data-project-article-empty>
+                    Select a project to read the latest update about it.
+                </p>
+
+                @foreach ($projectArticles as $projectId => $article)
+                    <article class="mt-3" data-project-article data-project-id="{{ $projectId }}" hidden>
+                        <h2 class="font-mono text-xl font-bold leading-tight text-[#003b55]">
+                            {{ $article->title }}
+                        </h2>
+                        <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $article->summary }}</p>
+                        <a class="mt-4 inline-block font-mono text-sm font-semibold text-[#087d98] underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" href="{{ route('updates.show', $article) }}">
+                            Read the full article
+                        </a>
+                    </article>
+                @endforeach
+
+                <p class="mt-3 text-sm leading-6 text-slate-700" data-project-article-missing hidden>
+                    There are no articles about this project yet.
+                </p>
+
+                <button class="mt-6 min-h-12 w-full border border-[#003b55] px-4 font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="button" x-on:click="$dispatch('close')">
+                    Close
+                </button>
+            </div>
+        </x-modal>
     </x-donation-page>
 </x-dlayout>

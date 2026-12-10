@@ -1,8 +1,10 @@
 <?php
 
+use App\Mail\MonthlyDonationStarted;
 use App\Models\Donate;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 
 function createDonationProject(string $name = 'Bangkok River Cleanup', string $country = 'Thailand'): int
 {
@@ -112,6 +114,7 @@ it('saves a monthly donation for the logged in user', function () {
             'name' => 'Someone',
             'surname' => 'Else',
             'email' => 'someone-else@example.com',
+            'accept_terms' => '1',
         ])
         ->assertRedirect(route('donate.confirmation'));
 
@@ -384,6 +387,7 @@ it('schedules the next payment 30 days after a monthly donation is made', functi
             'name' => 'Alex',
             'surname' => 'Morgan',
             'email' => 'alex@example.com',
+            'accept_terms' => '1',
         ]);
 
     $this->assertDatabaseHas('donations', ['status' => 'Pending', 'next_payment' => null]);
@@ -466,4 +470,182 @@ it('renders seeded countries and project choices in the nested selector', functi
         ->toContain('Bangkok River Cleanup')
         ->toContain('Philippines Mangrove Restoration')
         ->toContain('Montego Bay Coastal Cleanup');
+});
+
+/**
+ * @param  array<string, mixed>  $overrides
+ */
+function createProjectArticle(int $projectId, array $overrides = []): int
+{
+    return DB::table('articles')->insertGetId([
+        'user_id' => User::factory()->create()->id,
+        'project_id' => $projectId,
+        'title' => 'River barriers installed',
+        'summary' => 'New barriers catch plastic before it reaches the sea.',
+        'text' => 'Full article text.',
+        'image_path' => 'images/article.jpg',
+        'created_at' => now(),
+        'updated_at' => now(),
+        ...$overrides,
+    ]);
+}
+
+it('preselects the project of the article the donor came from', function () {
+    createDonationProject();
+    $projectId = createDonationProject('Manila Bay Cleanup', 'Philippines');
+
+    $this->get(route('donate.create', ['project' => $projectId]))
+        ->assertOk()
+        ->assertSee('id="donation-country" name="country" value="Philippines"', false)
+        ->assertSee('id="donation-project" name="project_id" value="'.$projectId.'"', false);
+});
+
+it('ignores an unknown linked project', function () {
+    $this->get(route('donate.create', ['project' => 999]))
+        ->assertOk()
+        ->assertSee('id="donation-project" name="project_id" value=""', false);
+});
+
+it('shows the linked article for its project and the latest article for other projects', function () {
+    $projectId = createDonationProject();
+    $otherProjectId = createDonationProject('Manila Bay Cleanup', 'Philippines');
+    $linkedArticleId = createProjectArticle($projectId, ['title' => 'Linked update', 'created_at' => now()->subWeek()]);
+    createProjectArticle($projectId, ['title' => 'Newest update']);
+    createProjectArticle($otherProjectId, ['title' => 'Older Manila update', 'created_at' => now()->subWeek()]);
+    createProjectArticle($otherProjectId, ['title' => 'Latest Manila update']);
+
+    $this->get(route('donate.create', ['project' => $projectId, 'article' => $linkedArticleId]))
+        ->assertOk()
+        ->assertSee('Linked update')
+        ->assertDontSee('Newest update')
+        ->assertSee('Latest Manila update')
+        ->assertDontSee('Older Manila update')
+        ->assertSee('New barriers catch plastic before it reaches the sea.');
+});
+
+it('fills in the details of a logged in donor making a one-time donation', function () {
+    $projectId = createDonationProject();
+    $user = User::factory()->create(['name' => 'Alex', 'surname' => 'Morgan', 'email' => 'alex@example.com']);
+
+    $this
+        ->actingAs($user)
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->get(route('donate.confirmation'))
+        ->assertOk()
+        ->assertViewHas('details', ['name' => 'Alex', 'surname' => 'Morgan', 'email' => 'alex@example.com'])
+        ->assertDontSee('name="accept_terms"', false);
+});
+
+it('asks the donor to agree to the terms and conditions before a monthly donation is confirmed', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->actingAs(User::factory()->create())
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['frequency' => 'monthly'])])
+        ->get(route('donate.confirmation'))
+        ->assertOk()
+        ->assertSee('name="accept_terms"', false)
+        ->assertSee('href="'.route('donate.terms').'"', false)
+        ->assertSee('now and every month');
+});
+
+it('shows the monthly donation terms and conditions page', function () {
+    $this->get(route('donate.terms'))
+        ->assertOk()
+        ->assertSee('Terms and conditions')
+        ->assertSee('every 30 days')
+        ->assertSee('no minimum term')
+        ->assertSee(config('donations.organisation.name'))
+        ->assertSee(config('donations.organisation.chamber_of_commerce_number'))
+        ->assertSee(config('donations.terms_version'));
+});
+
+it('requires the donor to agree to the monthly donation terms', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->actingAs(User::factory()->create())
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['frequency' => 'monthly'])])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ])
+        ->assertSessionHasErrors('accept_terms');
+
+    expect(Donate::query()->count())->toBe(0);
+});
+
+it('records when and which terms the donor agreed to for a monthly donation only', function (string $frequency, bool $isMonthly) {
+    $this->freezeTime();
+    $projectId = createDonationProject();
+
+    $this
+        ->actingAs(User::factory()->create())
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['frequency' => $frequency])])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+            'accept_terms' => '1',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $donation = Donate::query()->sole();
+
+    expect($donation->terms_accepted_at?->toDateTimeString())->toBe($isMonthly ? now()->toDateTimeString() : null)
+        ->and($donation->terms_version)->toBe($isMonthly ? config('donations.terms_version') : null);
+})->with([
+    'monthly' => ['monthly', true],
+    'one-time' => ['one_time', false],
+]);
+
+it('emails the terms to the donor after the first monthly payment', function () {
+    Mail::fake();
+    $projectId = createDonationProject();
+    $user = User::factory()->create();
+
+    $this
+        ->actingAs($user)
+        ->withSession(['pending_donation' => pendingDonation($projectId, ['frequency' => 'monthly'])])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+            'accept_terms' => '1',
+        ]);
+
+    $this->post(route('donate.payment.store'), mockCardDetails());
+
+    Mail::assertSent(MonthlyDonationStarted::class, fn (MonthlyDonationStarted $mail): bool => $mail->hasTo($user->email));
+    $donation = Donate::query()->sole();
+    expect($donation->confirmation_sent_at)->not->toBeNull();
+
+    (new MonthlyDonationStarted($donation))
+        ->assertSeeInHtml('€25,00 per month')
+        ->assertSeeInHtml($donation->next_payment->format('d/m/Y'))
+        ->assertSeeInHtml(config('donations.terms_version'))
+        ->assertSeeInHtml(route('account.donations.monthly'));
+
+    $this
+        ->get(route('donate.thank-you'))
+        ->assertSee('emailed a confirmation of your monthly donation')
+        ->assertSee(route('account.donations.monthly'));
+});
+
+it('does not email subscription terms for a one-time donation', function () {
+    Mail::fake();
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ]);
+
+    $this->post(route('donate.payment.store'), mockCardDetails());
+
+    Mail::assertNothingSent();
 });

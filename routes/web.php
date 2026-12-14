@@ -5,6 +5,8 @@ use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MonthlyDonationController;
+use App\Http\Controllers\NewsletterSubscriptionController;
+use App\Http\Controllers\PrivacySettingsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +59,10 @@ Route::post('/donate/payment', [DonateController::class, 'pay'])->name('donate.p
 Route::get('/donate/thank-you', [DonateController::class, 'thankYou'])
     ->name('donate.thank-you');
 
+Route::post('/newsletter', [NewsletterSubscriptionController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('newsletter.subscribe');
+
 Route::get('/updates', [ProjectController::class, 'index'])->name('updates.index');
 Route::get('/updates/{article}', [ProjectController::class, 'show'])->name('updates.show');
 
@@ -83,7 +89,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    Route::view('/settings/privacy', 'settings.privacy')->name('settings.privacy');
+    Route::get('/settings/privacy', [PrivacySettingsController::class, 'edit'])->name('settings.privacy');
+    Route::post('/settings/privacy/newsletter', [PrivacySettingsController::class, 'subscribeToNewsletter'])->name('settings.newsletter.subscribe');
+    Route::delete('/settings/privacy/newsletter', [PrivacySettingsController::class, 'unsubscribeFromNewsletter'])->name('settings.newsletter.unsubscribe');
 });
 
 require __DIR__.'/auth.php';

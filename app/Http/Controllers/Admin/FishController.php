@@ -2,87 +2,121 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\FishCriterion;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\FishRequest;
+use App\Models\Fish;
+use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
-use stdClass;
 
 /**
- * Lets administrators manage the fish of the fishdex.
- *
- * The fishdex is still being built: there is no Fish model yet, so the pages read the fish table
- * directly and saving, updating and deleting are left for the fishdex team to implement.
+ * Lets administrators manage the fish users can collect in their fishdex.
  */
 class FishController extends Controller
 {
     /**
-     * The columns of the fish table the admin forms fill in.
-     *
-     * @var list<string>
+     * Icons and images uploaded through the admin dashboard. Like the seeded fish, their paths are
+     * relative to the public disk, which the fishdex serves from public/storage.
      */
-    private const array FISH_COLUMNS = ['id', 'name', 'region', 'description', 'criteria', 'icon_path', 'image_path'];
+    private const string UPLOAD_DIRECTORY = 'images/fish/uploads';
 
     public function index(): View
     {
         return view('admin.fish.index', [
-            'fish' => DB::table('fish')->orderBy('name')->paginate(15),
+            'fish' => Fish::query()->withCount('users')->orderBy('name')->paginate(15),
         ]);
     }
 
     public function create(): View
     {
         return view('admin.fish.create', [
-            'fish' => (object) array_fill_keys(self::FISH_COLUMNS, null),
+            'fish' => new Fish(['criteria' => FishCriterion::Registered]),
+            'countries' => $this->countryOptions(),
         ]);
     }
 
     public function store(FishRequest $request): RedirectResponse
     {
-        // TODO (fishdex): store the uploaded icon and image, then create the fish.
+        $fish = new Fish($request->fishAttributes());
+        $fish->icon_path = $this->storeImage($request->file('icon'));
+        $fish->image_path = $this->storeImage($request->file('image'));
+        $fish->save();
 
         return redirect()
             ->route('admin.fish.index')
-            ->with('status', __('Adding fish is not available yet.'));
+            ->with('status', __('The fish ":name" has been added to the fishdex.', ['name' => $fish->name]));
     }
 
-    public function edit(int $fish): View
+    public function edit(Fish $fish): View
     {
-        return view('admin.fish.edit', ['fish' => $this->findFish($fish)]);
-    }
-
-    public function update(FishRequest $request, int $fish): RedirectResponse
-    {
-        $this->findFish($fish);
-
-        // TODO (fishdex): replace the icon and image when new ones are uploaded, then update the fish.
-
-        return redirect()
-            ->route('admin.fish.index')
-            ->with('status', __('Updating fish is not available yet.'));
-    }
-
-    public function destroy(int $fish): RedirectResponse
-    {
-        $this->findFish($fish);
-
-        // TODO (fishdex): delete the fish and its uploaded icon and image.
-
-        return redirect()
-            ->route('admin.fish.index')
-            ->with('status', __('Deleting fish is not available yet.'));
+        return view('admin.fish.edit', [
+            'fish' => $fish,
+            'countries' => $this->countryOptions(),
+        ]);
     }
 
     /**
-     * Replace with route model binding once the Fish model exists.
+     * Update the fish. A newly uploaded icon or image replaces the previous one.
      */
-    private function findFish(int $fishId): stdClass
+    public function update(FishRequest $request, Fish $fish): RedirectResponse
     {
-        $fish = DB::table('fish')->find($fishId, self::FISH_COLUMNS);
+        $fish->fill($request->fishAttributes());
 
-        abort_if($fish === null, 404);
+        foreach (['icon' => 'icon_path', 'image' => 'image_path'] as $field => $column) {
+            if ($request->hasFile($field)) {
+                $this->deleteUploadedImage($fish->{$column});
+                $fish->{$column} = $this->storeImage($request->file($field));
+            }
+        }
 
-        return $fish;
+        $fish->save();
+
+        return redirect()
+            ->route('admin.fish.index')
+            ->with('status', __('The fish ":name" has been updated.', ['name' => $fish->name]));
+    }
+
+    /**
+     * Delete the fish. It also disappears from the fishdex of every user who collected it.
+     */
+    public function destroy(Fish $fish): RedirectResponse
+    {
+        $fish->delete();
+        $this->deleteUploadedImage($fish->icon_path);
+        $this->deleteUploadedImage($fish->image_path);
+
+        return redirect()
+            ->route('admin.fish.index')
+            ->with('status', __('The fish ":name" has been deleted from the fishdex.', ['name' => $fish->name]));
+    }
+
+    /**
+     * The countries a "donated to a country" fish can point to: those that have a project.
+     *
+     * @return Collection<string, string>
+     */
+    private function countryOptions(): Collection
+    {
+        return Project::query()->distinct()->orderBy('country')->pluck('country', 'country');
+    }
+
+    private function storeImage(UploadedFile $image): string
+    {
+        return $image->store(self::UPLOAD_DIRECTORY, 'public');
+    }
+
+    /**
+     * Delete an image uploaded through the admin dashboard. The images of the seeded fish are left alone.
+     */
+    private function deleteUploadedImage(?string $imagePath): void
+    {
+        if ($imagePath !== null && Str::startsWith($imagePath, self::UPLOAD_DIRECTORY.'/')) {
+            Storage::disk('public')->delete($imagePath);
+        }
     }
 }

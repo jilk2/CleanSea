@@ -66,6 +66,19 @@ it('requires a topic, a question and an answer', function () {
     expect(Faq::query()->count())->toBe(0);
 });
 
+it('shows the validation errors next to the fields of the form', function () {
+    $this
+        ->actingAs($this->admin)
+        ->from(route('admin.faqs.create'))
+        ->followingRedirects()
+        ->post(route('admin.faqs.store'), ['topic' => Faq::TOPIC_ABOUT, 'answer' => 'An answer.'])
+        ->assertOk()
+        ->assertSee('One field needs your attention.')
+        ->assertSee('id="question-error"', false)
+        ->assertSee('The question field is required.')
+        ->assertSee('An answer.');
+});
+
 it('rejects a topic the FAQ page does not have', function () {
     $this
         ->actingAs($this->admin)

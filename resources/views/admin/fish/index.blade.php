@@ -14,30 +14,32 @@
                         <th scope="col" class="px-4 py-3"><span class="sr-only">Icon</span></th>
                         <th scope="col" class="px-4 py-3">Name</th>
                         <th scope="col" class="px-4 py-3">Region</th>
-                        <th scope="col" class="px-4 py-3">Unlock criteria</th>
+                        <th scope="col" class="px-4 py-3">How to unlock</th>
+                        <th scope="col" class="px-4 py-3">Collected by</th>
                         <th scope="col" class="px-4 py-3"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-ocean/15">
-                    @foreach ($fish as $singleFish)
+                    @foreach ($fish as $fishItem)
                         <tr>
                             <td class="px-4 py-3">
-                                <img src="{{ asset($singleFish->icon_path) }}" alt="" class="h-10 w-10 object-contain">
+                                <img src="{{ asset('storage/'.$fishItem->icon_path) }}" alt="" class="h-10 w-10 rounded object-cover">
                             </td>
-                            <td class="px-4 py-3 font-semibold">{{ $singleFish->name }}</td>
-                            <td class="px-4 py-3">{{ $singleFish->region }}</td>
-                            <td class="px-4 py-3">{{ $singleFish->criteria }}</td>
+                            <td class="px-4 py-3 font-semibold">{{ $fishItem->name }}</td>
+                            <td class="px-4 py-3">{{ $fishItem->region }}</td>
+                            <td class="px-4 py-3">{{ $fishItem->requirement() }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ $fishItem->users_count }} {{ Str::plural('user', $fishItem->users_count) }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex justify-end gap-2">
-                                    <a href="{{ route('admin.fish.edit', $singleFish->id) }}" class="btn-outline btn-sm">
-                                        Edit<span class="sr-only"> {{ $singleFish->name }}</span>
+                                    <a href="{{ route('admin.fish.edit', $fishItem) }}" class="btn-outline btn-sm">
+                                        Edit<span class="sr-only"> {{ $fishItem->name }}</span>
                                     </a>
-                                    <form method="POST" action="{{ route('admin.fish.destroy', $singleFish->id) }}"
-                                          x-data x-on:submit="if (! confirm(@js('Delete the fish "'.$singleFish->name.'" from the fishdex?'))) $event.preventDefault()">
+                                    <form method="POST" action="{{ route('admin.fish.destroy', $fishItem) }}"
+                                          x-data x-on:submit="if (! confirm(@js('Delete the fish "'.$fishItem->name.'"? It also disappears from the fishdex of the '.$fishItem->users_count.' '.Str::plural('user', $fishItem->users_count).' who collected it.'))) $event.preventDefault()">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn-danger-outline btn-sm">
-                                            Delete<span class="sr-only"> {{ $singleFish->name }}</span>
+                                            Delete<span class="sr-only"> {{ $fishItem->name }}</span>
                                         </button>
                                     </form>
                                 </div>

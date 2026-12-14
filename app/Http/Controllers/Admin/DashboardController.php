@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\Faq;
+use App\Models\Fish;
 use App\Models\Project;
-use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -23,7 +23,7 @@ class DashboardController extends Controller
             'archivedFaqCount' => Faq::query()->whereNotNull('archived_at')->count(),
             'activeProjectCount' => Project::query()->where('status', Project::STATUS_IN_PROGRESS)->count(),
             'completedProjectCount' => Project::query()->where('status', Project::STATUS_COMPLETED)->count(),
-            'fishCount' => DB::table('fish')->count(),
+            'fishCount' => Fish::query()->count(),
             'latestArticles' => Article::query()->latest()->limit(5)->get(),
         ]);
     }

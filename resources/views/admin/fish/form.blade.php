@@ -1,64 +1,62 @@
+@use('App\Enums\FishCriterion')
+
 {{-- The fields shared by the create and edit fish forms. --}}
-<div class="grid gap-6">
-    <div class="grid gap-6 sm:grid-cols-2">
-        <label class="form-label">
-            Name
-            <input class="form-input" type="text" name="name" value="{{ old('name', $fish->name) }}" required maxlength="255">
-            @error('name') <span class="form-error">{{ $message }}</span> @enderror
-        </label>
+@php
+    $criterion = FishCriterion::tryFrom((string) old('criteria', $fish->criteria?->value)) ?? FishCriterion::Registered;
+    $savedValueFor = fn (FishCriterion $savedCriterion): ?string => $fish->criteria === $savedCriterion ? $fish->criteria_value : null;
+    $savedDonationTotal = $savedValueFor(FishCriterion::DonationTotal);
+@endphp
 
-        <label class="form-label">
-            Region
-            <input class="form-input" type="text" name="region" value="{{ old('region', $fish->region) }}" required maxlength="255">
-            <span class="text-sm font-normal text-ink-muted">Where the fish lives, for example North Sea.</span>
-            @error('region') <span class="form-error">{{ $message }}</span> @enderror
-        </label>
+<x-admin.form-section title="Details">
+    <div class="grid gap-6 sm:grid-cols-2">
+        <x-admin.field name="name" label="Name" :value="$fish->name" maxlength="255" />
+
+        <x-admin.field name="region" label="Region" :value="$fish->region" maxlength="255"
+            hint="Where the fish lives, for example North Sea." />
     </div>
 
-    <label class="form-label">
-        Description
-        <textarea class="form-input py-2" name="description" rows="4" required>{{ old('description', $fish->description) }}</textarea>
-        @error('description') <span class="form-error">{{ $message }}</span> @enderror
-    </label>
+    <x-admin.field name="description" label="Description" as="textarea" :value="$fish->description" rows="4" />
+</x-admin.form-section>
 
-    <label class="form-label">
-        Unlock criteria
-        <input class="form-input" type="text" name="criteria" value="{{ old('criteria', $fish->criteria) }}" required maxlength="255">
-        <span class="text-sm font-normal text-ink-muted">What a user has to do to add this fish to their fishdex, for example "Make your first donation."</span>
-        @error('criteria') <span class="form-error">{{ $message }}</span> @enderror
-    </label>
+<x-admin.form-section title="Unlocking" description="Users collect the fish in their fishdex as soon as they meet this requirement.">
+    {{-- Only the value field of the chosen criterion is shown. The others start hidden, so the page is right before Alpine starts. --}}
+    <div class="grid gap-6 sm:grid-cols-2" x-data="{ criterion: {{ Js::from($criterion->value) }} }">
+        <x-admin.field name="criteria" label="Unlock criterion" as="select" :value="$criterion->value" x-model="criterion"
+            :options="collect(FishCriterion::cases())->mapWithKeys(fn (FishCriterion $case) => [$case->value => $case->typeLabel()])" />
 
-    <div class="grid gap-6 sm:grid-cols-2">
-        <div class="grid content-start gap-3">
-            @if ($fish->icon_path)
-                <figure class="grid gap-2">
-                    <img src="{{ asset($fish->icon_path) }}" alt="" class="h-20 w-20 rounded object-contain">
-                    <figcaption class="text-sm text-ink-muted">Current icon. Upload a new one to replace it.</figcaption>
-                </figure>
-            @endif
-
-            <label class="form-label">
-                Icon
-                <input class="form-input py-2" type="file" name="icon" accept="image/jpeg,image/png,image/webp" @required(! $fish->id)>
-                <span class="text-sm font-normal text-ink-muted">JPG, PNG or WebP, at most 2 MB.</span>
-                @error('icon') <span class="form-error">{{ $message }}</span> @enderror
-            </label>
+        <div x-show="criterion === @js(FishCriterion::DonationCount->value)"
+             @if ($criterion !== FishCriterion::DonationCount) style="display: none" @endif>
+            <x-admin.field name="donation_count" label="Number of donations" type="number" min="1" step="1"
+                :value="$savedValueFor(FishCriterion::DonationCount)"
+                hint="Paid donations the user needs to have made." />
         </div>
 
-        <div class="grid content-start gap-3">
-            @if ($fish->image_path)
-                <figure class="grid gap-2">
-                    <img src="{{ asset($fish->image_path) }}" alt="" class="h-20 w-full rounded object-contain">
-                    <figcaption class="text-sm text-ink-muted">Current image. Upload a new one to replace it.</figcaption>
-                </figure>
-            @endif
+        <div x-show="criterion === @js(FishCriterion::DonationTotal->value)"
+             @if ($criterion !== FishCriterion::DonationTotal) style="display: none" @endif>
+            <x-admin.field name="donation_total" label="Total donated (€)" type="number" min="0.01" step="0.01"
+                :value="$savedDonationTotal === null ? null : number_format((int) $savedDonationTotal / 100, 2, '.', '')"
+                hint="The amount the user needs to have donated in total." />
+        </div>
 
-            <label class="form-label">
-                Image
-                <input class="form-input py-2" type="file" name="image" accept="image/jpeg,image/png,image/webp" @required(! $fish->id)>
-                <span class="text-sm font-normal text-ink-muted">JPG, PNG or WebP, at most 4 MB.</span>
-                @error('image') <span class="form-error">{{ $message }}</span> @enderror
-            </label>
+        <div x-show="criterion === @js(FishCriterion::DonatedToCountry->value)"
+             @if ($criterion !== FishCriterion::DonatedToCountry) style="display: none" @endif>
+            <x-admin.field name="country" label="Country" as="select" placeholder="Choose a country"
+                :value="$savedValueFor(FishCriterion::DonatedToCountry)" :options="$countries"
+                hint="The user needs to have donated to a project in this country." />
         </div>
     </div>
-</div>
+</x-admin.form-section>
+
+<x-admin.form-section title="Images">
+    <div class="grid gap-6 sm:grid-cols-2">
+        <x-admin.field name="icon" label="Icon" as="image"
+            :current-image="$fish->icon_path ? asset('storage/'.$fish->icon_path) : null"
+            :optional="$fish->exists"
+            hint="Shown in the admin overview. JPG, PNG or WebP, at most 2 MB." />
+
+        <x-admin.field name="image" label="Image" as="image"
+            :current-image="$fish->image_path ? asset('storage/'.$fish->image_path) : null"
+            :optional="$fish->exists"
+            hint="Shown in the fishdex once collected. JPG, PNG or WebP, at most 4 MB." />
+    </div>
+</x-admin.form-section>

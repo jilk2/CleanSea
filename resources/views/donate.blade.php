@@ -62,13 +62,13 @@
                     <div @class(['grid grid-cols-2 border-b border-ocean/25', 'overflow-hidden rounded-t' => ! $errors->any()])>
                         <label class="cursor-pointer">
                             <input class="peer sr-only" type="radio" name="frequency" value="one_time" @checked($selectedFrequency === 'one_time')>
-                            <span class="flex min-h-16 items-center justify-center border-r border-ocean/25 bg-white px-4 font-mono text-lg font-bold text-ocean transition peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">
+                            <span class="flex min-h-16 items-center justify-center border-r border-ocean/25 bg-white px-4 font-mono text-lg font-bold text-ink transition hover:bg-ink hover:text-mist peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">
                                 One time
                             </span>
                         </label>
                         <label class="cursor-pointer">
                             <input class="peer sr-only" type="radio" name="frequency" value="monthly" @checked($selectedFrequency === 'monthly')>
-                            <span class="flex min-h-16 items-center justify-center bg-white px-4 font-mono text-lg font-bold text-ocean transition peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">
+                            <span class="flex min-h-16 items-center justify-center bg-white px-4 font-mono text-lg font-bold text-ink transition hover:bg-ink hover:text-mist peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">
                                 Monthly
                             </span>
                         </label>
@@ -98,7 +98,7 @@
                                     </svg>
                                 </button>
                                 <button
-                                    class="absolute right-10 top-[1.5rem] flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ocean bg-white font-mono text-xs font-bold text-ocean transition hover:border-ocean hover:bg-mist"
+                                    class="absolute right-10 top-[1.5rem] flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full border-2 border-ocean bg-white font-mono text-xs font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-mist"
                                     id="donation-project-info-toggle"
                                     type="button"
                                     aria-label="About the selected project"
@@ -176,7 +176,7 @@
                         <input type="hidden" id="donation-amount" name="amount" value="{{ $selectedAmount }}">
                         <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Suggested donation amounts">
                             @foreach ($presetAmounts as $presetAmount)
-                                <button class="min-h-12 rounded border-2 border-ocean/40 bg-white px-2 font-mono text-base font-bold text-ocean transition hover:border-ocean aria-[pressed=true]:border-ocean aria-[pressed=true]:bg-ocean aria-[pressed=true]:text-mist" type="button" data-amount="{{ $presetAmount }}" aria-pressed="{{ (float) $selectedAmount === (float) $presetAmount ? 'true' : 'false' }}">€{{ $presetAmount }}</button>
+                                <button class="min-h-12 rounded border-2 border-ocean/40 bg-white px-2 font-mono text-base font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-mist aria-[pressed=true]:border-ocean aria-[pressed=true]:bg-ocean aria-[pressed=true]:text-mist" type="button" data-amount="{{ $presetAmount }}" aria-pressed="{{ (float) $selectedAmount === (float) $presetAmount ? 'true' : 'false' }}">€{{ $presetAmount }}</button>
                             @endforeach
                         </div>
                         <label class="form-label mt-3" for="donation-custom-amount">
@@ -190,11 +190,11 @@
                         <div class="inline-flex gap-1 rounded border border-ocean/40 bg-white p-1">
                             <label class="cursor-pointer">
                                 <input class="peer sr-only" type="radio" name="currency" value="EUR" @checked($selectedCurrency === 'EUR')>
-                                <span class="block rounded px-4 py-2 font-mono text-sm font-bold text-ocean transition peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">EUR €</span>
+                                <span class="block rounded px-4 py-2 font-mono text-sm font-bold text-ink transition hover:bg-ink hover:text-mist peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">EUR €</span>
                             </label>
                             <label class="cursor-pointer">
                                 <input class="peer sr-only" type="radio" name="currency" value="USD" @checked($selectedCurrency === 'USD')>
-                                <span class="block rounded px-4 py-2 font-mono text-sm font-bold text-ocean transition peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">USD $</span>
+                                <span class="block rounded px-4 py-2 font-mono text-sm font-bold text-ink transition hover:bg-ink hover:text-mist peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">USD $</span>
                             </label>
                         </div>
                     </fieldset>

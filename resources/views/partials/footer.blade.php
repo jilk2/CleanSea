@@ -24,7 +24,7 @@
                 ] as $name => [$icon, $url])
                     <li>
                         <a href="{{ $url }}" aria-label="{{ $name }}" target="_blank" rel="noopener"
-                           class="flex size-12 items-center justify-center rounded-full bg-white text-2xl text-[#003755] hover:bg-[#00cbe1]">
+                           class="flex size-12 items-center justify-center rounded-full bg-white text-2xl text-ink transition-colors hover:bg-ink hover:text-mist">
                             <i class="fa-brands {{ $icon }}" aria-hidden="true"></i>
                         </a>
                     </li>

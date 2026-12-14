@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use App\Mail\DonationConfirmed;
 
 class DonateController extends Controller
 {
@@ -274,6 +275,9 @@ class DonateController extends Controller
 
         if ($unpaidDonation->monthly) {
             Mail::to($unpaidDonation->user)->send(new MonthlyDonationStarted($unpaidDonation));
+            $unpaidDonation->update(['confirmation_sent_at' => now()]);
+        } else {
+            Mail::to($unpaidDonation->user)->send(new DonationConfirmed($unpaidDonation));
             $unpaidDonation->update(['confirmation_sent_at' => now()]);
         }
 

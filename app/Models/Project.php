@@ -2,10 +2,30 @@
 
 namespace App\Models;
 
+use Database\Factories\ProjectFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Project extends Model
 {
+    /** @use HasFactory<ProjectFactory> */
+    use HasFactory;
+
+    public const string STATUS_IN_PROGRESS = 'In Progress';
+
+    public const string STATUS_COMPLETED = 'Completed';
+
+    /**
+     * Every status a project can have, as the projects table allows them.
+     *
+     * @var list<string>
+     */
+    public const array STATUSES = [
+        self::STATUS_IN_PROGRESS,
+        self::STATUS_COMPLETED,
+    ];
+
     protected $fillable = [
         'name',
         'text',
@@ -17,8 +37,19 @@ class Project extends Model
         'status',
     ];
 
-    public function articles()
+    /**
+     * @return HasMany<Article, $this>
+     */
+    public function articles(): HasMany
     {
         return $this->hasMany(Article::class);
+    }
+
+    /**
+     * @return HasMany<Donate, $this>
+     */
+    public function donations(): HasMany
+    {
+        return $this->hasMany(Donate::class);
     }
 }

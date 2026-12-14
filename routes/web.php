@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\ArchivedArticleController as AdminArchivedArticleController;
+use App\Http\Controllers\Admin\ArchivedFaqController as AdminArchivedFaqController;
+use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Admin\FishController as AdminFishController;
+use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
@@ -10,17 +17,21 @@ use App\Http\Controllers\PrivacySettingsController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SupportTicketController;
+use App\Models\Faq;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 Route::get('/faq', function () {
-    return view('faq');
+    return view('faq', [
+        'faqsByTopic' => Faq::query()->unarchived()->oldest('id')->get()->groupBy('topic'),
+    ]);
 })->name('faq');
 
-Route::get('/account', function () {
-    $user = auth()->user();
+Route::get('/account', function (Request $request) {
+    $user = $request->user();
     $user->refreshStreak();
 
     $totalDonations = DB::table('donations')
@@ -83,9 +94,6 @@ Route::get('/dashboard', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
-Route::get('/account/donations', [DonationHistoryController::class, 'index'])->name('account.donations.history');
-Route::get('/account/donations/pdf', [DonationHistoryController::class, 'download'])->name('account.donations.pdf');
-
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -96,6 +104,20 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/privacy', [PrivacySettingsController::class, 'edit'])->name('settings.privacy');
     Route::post('/settings/privacy/newsletter', [PrivacySettingsController::class, 'subscribeToNewsletter'])->name('settings.newsletter.subscribe');
     Route::delete('/settings/privacy/newsletter', [PrivacySettingsController::class, 'unsubscribeFromNewsletter'])->name('settings.newsletter.unsubscribe');
+});
+
+Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::resource('articles', AdminArticleController::class)->except('show');
+    Route::post('articles/{article}/archive', [AdminArchivedArticleController::class, 'store'])->name('articles.archive');
+    Route::delete('articles/{article}/archive', [AdminArchivedArticleController::class, 'destroy'])->name('articles.unarchive');
+
+    Route::resource('faqs', AdminFaqController::class)->except('show');
+    Route::post('faqs/{faq}/archive', [AdminArchivedFaqController::class, 'store'])->name('faqs.archive');
+    Route::delete('faqs/{faq}/archive', [AdminArchivedFaqController::class, 'destroy'])->name('faqs.unarchive');
+
+    Route::resource('projects', AdminProjectController::class)->except('show');
+    Route::resource('fish', AdminFishController::class)->except('show');
 });
 
 require __DIR__.'/auth.php';

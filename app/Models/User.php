@@ -38,4 +38,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Donate::class);
     }
+
+    /**
+     * @return HasMany<SupportTicket, $this>
+     */
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
+    }
 }

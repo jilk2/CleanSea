@@ -2,18 +2,23 @@
 
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
+use App\Http\Controllers\FishController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MonthlyDonationController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\FishController;
 use App\Http\Controllers\ProjectController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SupportTicketController;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+Route::get('/faq', function () {
+    return view('faq');
+})->name('faq');
+
 Route::get('/account', function () {
-    if (!auth()->check()) {
+    if (! auth()->check()) {
         return redirect()->route('register');
     }
 
@@ -31,9 +36,9 @@ Route::get('/account', function () {
         ->first();
 
     $totalImpact = DB::table('donations')
-            ->where('user_id', $user->id)
-            ->where('status', 'Fulfilled')
-            ->sum('amount') / 100 * 53.1;
+        ->where('user_id', $user->id)
+        ->where('status', 'Fulfilled')
+        ->sum('amount') / 100 * 53.1;
 
     return view('account.info', compact('user', 'totalDonations', 'latestDonation', 'totalImpact'));
 })->name('account');
@@ -81,6 +86,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/tickets', [SupportTicketController::class, 'index'])->name('tickets.index');
+    Route::post('/tickets', [SupportTicketController::class, 'store'])->name('tickets.store');
 });
 
 require __DIR__.'/auth.php';

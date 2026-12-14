@@ -1,40 +1,40 @@
-<x-settings-layout title="Manage donations">
-    <div>
-        <div class="mx-auto flex w-full max-w-[556px] flex-col gap-6">
-            <a href="{{ route('account.donations.history') }}"
-                class="inline-flex items-center justify-center self-end rounded-md border border-[#001D58] bg-[#003755] px-5 py-1 text-sm font-semibold text-white shadow-md transition-colors hover:bg-[#004766] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#003755]">
-                History
-            </a>
-            @if (session('status'))
-                <p class="rounded-md border border-[#003755] bg-white px-3 py-2 text-sm text-[#1E1720]" role="status">
-                    {{ session('status') }}
-                </p>
-            @endif
-            @forelse ($donations as $donation)
+<x-settings-layout title="Manage donations | CleanSea">
+    <div class="flex w-full flex-col gap-6">
+        <h1 class="page-title">Manage donations</h1>
 
+        @if (session('status'))
+            <p class="alert-status" role="status">
+                {{ session('status') }}
+            </p>
+        @endif
 
-                <x-account.donation-management-card :amount="'€' . number_format($donation->amount / 100, 2, ',', '.')"
-                    :next-payment="$donation->paused_at ? 'Paused' : ($donation->next_payment?->format('d/m/Y') ?? '-')" :recipient="$donation->project->country . ' - ' . $donation->project->name" :history-url="route('account.donations.history')">
+        @forelse ($donations as $donation)
+            <x-account.donation-management-card :amount="'€' . number_format($donation->amount / 100, 2, ',', '.')"
+                :next-payment="$donation->paused_at ? 'Paused' : ($donation->next_payment?->format('d/m/Y') ?? '-')" :recipient="$donation->project->country . ' - ' . $donation->project->name" :history-url="route('account.donations.history')">
 
-                    <a class="rounded-md border border-[#001D58] bg-[#003755] px-3 py-0.5 font-sans text-sm font-semibold text-white shadow"
-                        href="{{  route('account.donations.monthly.edit', $donation) }}">edit</a>
+                <a class="btn-primary btn-sm" href="{{ route('account.donations.monthly.edit', $donation) }}">
+                    Edit<span class="sr-only"> donation to {{ $donation->project->name }}</span>
+                </a>
 
-                    <form class="ml-auto" method="POST" action="{{ route('account.donations.monthly.pause', $donation) }}">
-                        @csrf
-                        @method('PATCH')
-                        <button class="rounded-md border border-[#001D58] bg-[#003755] px-3 py-0.5 font-sans text-sm font-semibold text-white shadow"
-                            type="submit">{{ $donation->paused_at ? 'resume' : 'pause' }}</button>
-                    </form>
+                <form method="POST" action="{{ route('account.donations.monthly.pause', $donation) }}">
+                    @csrf
+                    @method('PATCH')
+                    <button class="btn-outline btn-sm" type="submit">
+                        {{ $donation->paused_at ? 'Resume' : 'Pause' }}<span class="sr-only"> donation to {{ $donation->project->name }}</span>
+                    </button>
+                </form>
 
-                    <button class="rounded-md border border-red-700 bg-white px-3 py-0.5 font-sans text-sm font-semibold text-red-700 shadow"
-                        type="button" x-data x-on:click="$dispatch('open-modal', 'confirm-stop-donation-{{ $donation->id }}')">cancel</button>
+                <button class="btn-danger-outline btn-sm ml-auto" type="button" x-data x-on:click="$dispatch('open-modal', 'confirm-stop-donation-{{ $donation->id }}')">
+                    Cancel<span class="sr-only"> donation to {{ $donation->project->name }}</span>
+                </button>
 
-                    <x-account.stop-donation-modal :donation="$donation" />
-
-                </x-account.donation-management-card>
-            @empty
-                <p class="text-center text-[#1E1720]">You don't have any monthly donations yet</p>
-            @endforelse
-        </div>
+                <x-account.stop-donation-modal :donation="$donation" />
+            </x-account.donation-management-card>
+        @empty
+            <div class="card text-base">
+                <p>You don't have any monthly donations yet.</p>
+                <x-donate-button :href="route('donate.create')" class="mt-4">Start a monthly donation</x-donate-button>
+            </div>
+        @endforelse
     </div>
 </x-settings-layout>

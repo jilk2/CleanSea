@@ -1,10 +1,10 @@
 <section>
     <header>
-        <h2 class="font-mono text-xl font-bold text-[#003b55]">
+        <h2 class="section-title text-xl">
             {{ __('Profile Information') }}
         </h2>
 
-        <p class="mt-1 text-sm text-slate-700">
+        <p class="mt-3 text-base">
             {{ __("Update your account's profile information and email address.") }}
         </p>
     </header>
@@ -18,34 +18,34 @@
         @method('patch')
 
         <div>
-            <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="name">
+            <label class="form-label" for="name">
                 {{ __('Name') }}
-                <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30"
+                <input class="form-input"
                     id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
             </label>
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
         </div>
 
         <div>
-            <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="email">
+            <label class="form-label" for="email">
                 {{ __('Email') }}
-                <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30"
+                <input class="form-input"
                     id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="username">
             </label>
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
                 <div>
-                    <p class="mt-2 text-sm text-slate-700">
+                    <p class="mt-2 text-base">
                         {{ __('Your email address is unverified.') }}
 
-                        <button form="send-verification" class="text-sm text-[#087d98] underline hover:text-[#003b55]">
+                        <button form="send-verification" class="link">
                             {{ __('Click here to re-send the verification email.') }}
                         </button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')
-                        <p class="mt-2 text-sm font-medium text-green-700">
+                        <p class="mt-2 text-base font-semibold text-green-800" role="status">
                             {{ __('A new verification link has been sent to your email address.') }}
                         </p>
                     @endif
@@ -54,7 +54,7 @@
         </div>
 
         <div class="flex items-center gap-4">
-            <button class="min-h-11 bg-[#003b55] px-6 font-mono text-sm font-semibold uppercase text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600"
+            <button class="btn-primary"
                 type="submit">
                 {{ __('Save') }}
             </button>
@@ -65,7 +65,7 @@
                     x-show="show"
                     x-transition
                     x-init="setTimeout(() => show = false, 2000)"
-                    class="text-sm text-green-700"
+                    class="text-base font-semibold text-green-800" role="status"
                 >{{ __('Saved.') }}</p>
             @endif
         </div>

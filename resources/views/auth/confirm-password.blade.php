@@ -1,5 +1,7 @@
 <x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600 dark:text-gray-400">
+    <h1 class="section-title mb-6">{{ __('Confirm your password') }}</h1>
+
+    <div class="mb-4 text-base text-ink">
         {{ __('This is a secure area of the application. Please confirm your password before continuing.') }}
     </div>
 
@@ -18,7 +20,7 @@
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
 
-        <div class="flex justify-end mt-4">
+        <div class="mt-6 flex justify-end">
             <x-primary-button>
                 {{ __('Confirm') }}
             </x-primary-button>

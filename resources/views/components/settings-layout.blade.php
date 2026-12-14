@@ -9,16 +9,16 @@
         ['label' => 'Manage donations', 'route' => 'account.donations.monthly'],
         ['label' => 'Donation history', 'route' => 'account.donations.history'],
     ];
-    $linkClasses = 'block rounded-sm px-3 py-2 text-sm text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600';
-    $activeLinkClasses = 'bg-[#003b55] font-semibold text-white';
+    $linkClasses = 'block rounded px-3 py-2.5 text-base text-ink transition-colors hover:bg-ocean hover:text-mist';
+    $activeLinkClasses = 'bg-ocean font-semibold text-mist';
 @endphp
 
 {{-- Shell of the settings pages: a sidebar with every settings page on the left, the page itself on the right. --}}
 <x-layout :title="$title">
-    <div class="min-h-[calc(100vh-4rem)] bg-[#F4F4F6] px-4 py-8 sm:px-6 lg:py-12">
+    <div class="page">
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 md:flex-row md:items-start">
-            <aside class="w-full shrink-0 rounded-sm border border-slate-300/80 bg-white p-4 shadow-xl md:sticky md:top-24 md:w-64">
-                <p class="px-3 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#087d98]">
+            <aside class="card w-full shrink-0 p-4 sm:p-4 md:sticky md:top-24 md:w-64">
+                <p class="eyebrow px-3">
                     Settings
                 </p>
 
@@ -31,7 +31,7 @@
                         </a>
                     @endforeach
 
-                    <p class="mt-3 border-t border-slate-200 px-3 pt-3 text-sm font-semibold text-[#003b55]">
+                    <p class="mt-3 border-t border-ocean/15 px-3 pt-3 text-base font-bold text-ink">
                         Billing &amp; Donations
                     </p>
                     @foreach ($billingLinks as $link)

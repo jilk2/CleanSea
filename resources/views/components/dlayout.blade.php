@@ -1,19 +1,6 @@
-@props(['title' => 'CleanSea'])
+@props(['title' => 'Donate | CleanSea'])
 
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Donatiepagina
-    </title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-
-<body>
-    @include('partials.navbar')
-    @include('partials.auth-modal')
+{{-- The donation pages share the site layout, so every page has the same navigation, fonts and colours. --}}
+<x-layout :title="$title">
     {{ $slot }}
-</body>
-</html> 
+</x-layout>

@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Carbon;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 /**
  * @property int $streak Number of consecutive calendar months with at least one donation.
@@ -134,5 +134,25 @@ class User extends Authenticatable
             ->whereNull('stopped_at')
             ->where('created_at', '<=', $month->copy()->endOfMonth())
             ->exists();
+    }
+ /* The fish this user has collected in their fishdex.
+ *
+ * @return BelongsToMany<Fish, $this>
+ */
+        public function fish(): BelongsToMany{
+        return $this->belongsToMany(Fish::class, "fish_users")->withPivot('collected_at');
+    }
+    
+/**
+ * Give this user every fish they have earned.
+ */
+    public function awardFish(): void {
+        foreach (Fish::all() as $fish){
+            $alreadyHasFish = $this->fish->contains($fish);
+
+        if (!$alreadyHasFish && $fish->isEarnedBy($this)) {
+            $this->fish()->attach($fish->id, ['collected_at' => now()]);
+        }
+        }
     }
 }

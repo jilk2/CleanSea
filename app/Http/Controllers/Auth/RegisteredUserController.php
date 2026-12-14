@@ -51,6 +51,7 @@ class RegisteredUserController extends Controller
         }
 
         event(new Registered($user));
+        $user->awardFish();
 
         Auth::login($user);
 

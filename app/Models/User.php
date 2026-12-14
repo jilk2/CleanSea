@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $streak Number of consecutive calendar months with at least one donation.
  * @property Carbon|null $streak_month The first day of the last month that counted towards the streak.
+ * @property bool $admin Whether the user may open the admin dashboard. Never mass assignable.
  */
 #[Fillable(['name', 'surname', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -37,6 +38,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'streak' => 'integer',
             'streak_month' => 'date',
+            'admin' => 'boolean',
         ];
     }
 

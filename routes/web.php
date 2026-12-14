@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
@@ -92,6 +95,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/privacy', [PrivacySettingsController::class, 'edit'])->name('settings.privacy');
     Route::post('/settings/privacy/newsletter', [PrivacySettingsController::class, 'subscribeToNewsletter'])->name('settings.newsletter.subscribe');
     Route::delete('/settings/privacy/newsletter', [PrivacySettingsController::class, 'unsubscribeFromNewsletter'])->name('settings.newsletter.unsubscribe');
+});
+
+Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::resource('articles', AdminArticleController::class)->except('show');
+    Route::resource('faqs', AdminFaqController::class)->except('show');
 });
 
 require __DIR__.'/auth.php';

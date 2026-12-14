@@ -1,0 +1,51 @@
+<x-admin-layout title="Admin dashboard | CleanSea">
+    <h1 class="page-title">
+        Admin dashboard
+    </h1>
+
+    <div class="grid gap-6 sm:grid-cols-2">
+        <section class="card flex flex-col gap-4" aria-labelledby="articles-overview-heading">
+            <h2 class="section-title" id="articles-overview-heading">Articles</h2>
+            <p class="text-base">
+                <span class="font-mono text-4xl font-bold text-ocean">{{ $articleCount }}</span>
+                {{ Str::plural('article', $articleCount) }} published
+            </p>
+            <div class="mt-auto flex flex-wrap gap-3">
+                <a href="{{ route('admin.articles.create') }}" class="btn-primary">New article</a>
+                <a href="{{ route('admin.articles.index') }}" class="btn-outline">Manage articles</a>
+            </div>
+        </section>
+
+        <section class="card flex flex-col gap-4" aria-labelledby="faqs-overview-heading">
+            <h2 class="section-title" id="faqs-overview-heading">FAQ articles</h2>
+            <p class="text-base">
+                <span class="font-mono text-4xl font-bold text-ocean">{{ $faqCount }}</span>
+                {{ Str::plural('question', $faqCount) }} answered
+            </p>
+            <div class="mt-auto flex flex-wrap gap-3">
+                <a href="{{ route('admin.faqs.create') }}" class="btn-primary">New FAQ article</a>
+                <a href="{{ route('admin.faqs.index') }}" class="btn-outline">Manage FAQ articles</a>
+            </div>
+        </section>
+    </div>
+
+    <section class="card" aria-labelledby="latest-articles-heading">
+        <h2 class="section-title" id="latest-articles-heading">Latest articles</h2>
+
+        @if ($latestArticles->isEmpty())
+            <p class="mt-4 text-base">No articles have been published yet.</p>
+        @else
+            <ul class="mt-4 divide-y divide-ocean/15">
+                @foreach ($latestArticles as $article)
+                    <li class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <p class="font-semibold text-ink">{{ $article->title }}</p>
+                            <p class="text-sm text-ink-muted">{{ $article->created_at->format('d F Y') }}</p>
+                        </div>
+                        <a href="{{ route('admin.articles.edit', $article) }}" class="link text-sm">Edit</a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
+    </section>
+</x-admin-layout>

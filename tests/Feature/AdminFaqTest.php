@@ -1,0 +1,91 @@
+<?php
+
+use App\Models\Faq;
+use App\Models\User;
+
+beforeEach(function () {
+    $this->admin = User::factory()->admin()->create();
+});
+
+it('refuses users who are not administrators', function () {
+    $faq = Faq::factory()->create();
+
+    $this
+        ->actingAs(User::factory()->create())
+        ->delete(route('admin.faqs.destroy', $faq))
+        ->assertForbidden();
+
+    $this->assertModelExists($faq);
+});
+
+it('lists every FAQ article', function () {
+    $faqs = Faq::factory()->count(2)->create();
+
+    $this
+        ->actingAs($this->admin)
+        ->get(route('admin.faqs.index'))
+        ->assertOk()
+        ->assertSee($faqs[0]->question)
+        ->assertSee($faqs[1]->question);
+});
+
+it('shows the FAQ forms', function () {
+    $faq = Faq::factory()->create();
+
+    $this->actingAs($this->admin)->get(route('admin.faqs.create'))->assertOk();
+    $this->actingAs($this->admin)->get(route('admin.faqs.edit', $faq))->assertOk()->assertSee($faq->question);
+});
+
+it('adds a FAQ article', function () {
+    $this
+        ->actingAs($this->admin)
+        ->post(route('admin.faqs.store'), [
+            'question' => 'Where does my donation go?',
+            'answer' => 'To the cleanup project you choose.',
+        ])
+        ->assertRedirect(route('admin.faqs.index'))
+        ->assertSessionHas('status', 'The FAQ article has been added.');
+
+    expect(Faq::query()->sole())
+        ->question->toBe('Where does my donation go?')
+        ->answer->toBe('To the cleanup project you choose.');
+});
+
+it('requires a question and an answer', function () {
+    $this
+        ->actingAs($this->admin)
+        ->post(route('admin.faqs.store'), [])
+        ->assertSessionHasErrors([
+            'question' => 'The question field is required.',
+            'answer' => 'The answer field is required.',
+        ]);
+
+    expect(Faq::query()->count())->toBe(0);
+});
+
+it('updates a FAQ article', function () {
+    $faq = Faq::factory()->create();
+
+    $this
+        ->actingAs($this->admin)
+        ->put(route('admin.faqs.update', $faq), [
+            'question' => 'Updated question?',
+            'answer' => 'Updated answer.',
+        ])
+        ->assertRedirect(route('admin.faqs.index'));
+
+    expect($faq->fresh())
+        ->question->toBe('Updated question?')
+        ->answer->toBe('Updated answer.');
+});
+
+it('deletes a FAQ article', function () {
+    $faq = Faq::factory()->create();
+
+    $this
+        ->actingAs($this->admin)
+        ->delete(route('admin.faqs.destroy', $faq))
+        ->assertRedirect(route('admin.faqs.index'));
+
+    $this->assertModelMissing($faq);
+});

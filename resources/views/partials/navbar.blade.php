@@ -41,9 +41,14 @@
                         <a href="{{ route('account.fishdex') }}" class="block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
                             Fishdex
                         </a>
-                        <a href="{{ route('profile.edit') }}" class="block border-b border-ocean/20 px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
+                        <a href="{{ route('profile.edit') }}" @class(['block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist', 'border-b border-ocean/20' => Gate::denies('access-admin')])>
                             Settings
                         </a>
+                        @can('access-admin')
+                            <a href="{{ route('admin.dashboard') }}" class="block border-b border-ocean/20 px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
+                                Admin dashboard
+                            </a>
+                        @endcan
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="block w-full px-4 py-3 text-left text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
@@ -86,6 +91,9 @@
             <a href="{{ route('account') }}" class="btn-primary">Profile</a>
             <a href="{{ route('account.fishdex') }}" class="btn-primary">Fishdex</a>
             <a href="{{ route('profile.edit') }}" class="btn-primary">Settings</a>
+            @can('access-admin')
+                <a href="{{ route('admin.dashboard') }}" class="btn-primary">Admin dashboard</a>
+            @endcan
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn-outline w-full">Log out</button>

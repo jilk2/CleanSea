@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\MonthlyDonationStopped;
 use App\Models\Donate;
 use App\Models\Project;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -143,11 +141,9 @@ class MonthlyDonationController extends Controller
             'next_payment' => null,
         ]);
 
-        Mail::to($request->user())->send(new MonthlyDonationStopped($donation));
-
         return redirect()
             ->route('account.donations.monthly')
-            ->with('status', __('Your monthly donation has been cancelled. No further payments will be taken, and we have emailed you a confirmation.'));
+            ->with('status', __('Your monthly donation has been cancelled. No further payments will be taken.'));
     }
 
     /**

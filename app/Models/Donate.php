@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use Carbon\CarbonInterface;
-use DateTime;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -22,9 +21,14 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $next_payment
  * @property string $status
  * @property bool $monthly
+ * @property Carbon|null $paused_at
+ * @property Carbon|null $stopped_at
+ * @property Carbon|null $terms_accepted_at
+ * @property string|null $terms_version
+ * @property Carbon|null $confirmation_sent_at
  */
 #[Table('donations')]
-#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly', "paused_at", "stopped_at"])]
+#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly', 'paused_at', 'stopped_at', 'terms_accepted_at', 'terms_version', 'confirmation_sent_at'])]
 class Donate extends Model
 {
     /**
@@ -51,6 +55,7 @@ class Donate extends Model
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
+     *
      * @property Carbon|null $paused_at
      */
     protected function casts(): array
@@ -59,8 +64,10 @@ class Donate extends Model
             'amount' => 'integer',
             'next_payment' => 'date',
             'monthly' => 'boolean',
-            "paused_at" => 'datetime',
-            "stopped_at" => 'datetime'
+            'paused_at' => 'datetime',
+            'stopped_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
+            'confirmation_sent_at' => 'datetime',
         ];
     }
 
@@ -101,9 +108,11 @@ class Donate extends Model
     }
 
     /** @return BelongsTo<Project, $this> */
-    public function project(): BelongsTo{
+    public function project(): BelongsTo
+    {
         return $this->belongsTo(Project::class);
     }
+
     /**
      * Only donations that are still waiting for payment.
      *

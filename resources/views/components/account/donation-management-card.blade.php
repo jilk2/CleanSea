@@ -5,17 +5,23 @@
     'historyUrl',
 ])
 
-<div {{ $attributes->merge(['class' => 'flex flex-col items-center text-[#1E1720]']) }}>
-    <section class="w-full max-w-[500px] rounded-md border border-[#003755] px-1.5 py-2 font-mono text-sm">
-        <div class="flex flex-col gap-1 sm:flex-row sm:justify-between">
-            <p><span class="font-bold">Amount:</span> {{ $amount }}</p>
-            <p><span class="font-bold">Next Payment:</span> {{ $nextPayment }}</p>
+<section {{ $attributes->merge(['class' => 'card p-5 sm:p-6']) }}>
+    <dl class="grid gap-2 text-base sm:grid-cols-2">
+        <div>
+            <dt class="inline font-semibold">Amount:</dt>
+            <dd class="inline font-mono">{{ $amount }}</dd>
         </div>
-
-        <p class="mt-2"><span class="font-bold">Donation to:</span> {{ $recipient }}</p>
-
-        <div class="mt-3 flex gap-1.5">
-            {{ $slot }}
+        <div>
+            <dt class="inline font-semibold">Next payment:</dt>
+            <dd class="inline font-mono">{{ $nextPayment }}</dd>
         </div>
-    </section>
-</div>
+        <div class="sm:col-span-2">
+            <dt class="inline font-semibold">Donation to:</dt>
+            <dd class="inline">{{ $recipient }}</dd>
+        </div>
+    </dl>
+
+    <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-ocean/15 pt-4">
+        {{ $slot }}
+    </div>
+</section>

@@ -5,13 +5,13 @@
     $initialTab = old('auth_form', $active) === 'register' ? 'register' : 'login';
     $submittedForm = old('auth_form');
     $returnTo = old('return_to', session('auth_return_to', url()->full()));
-    $fieldClasses = 'grid min-h-12 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 rounded-sm bg-[#f3f3f5] px-3 text-sm font-medium text-slate-900 focus-within:ring-2 focus-within:ring-cyan-400 sm:grid-cols-[9.5rem_minmax(0,1fr)]';
-    $inputClasses = 'w-full min-w-0 rounded-sm border border-[#003b55] bg-white px-2 py-1.5 text-sm font-normal text-slate-900 focus:border-[#003b55] focus:outline-none focus:ring-0';
-    $tabClasses = 'rounded-t-md border-2 border-[#001f2e] bg-[#0c5878] px-5 pb-1 pt-1.5 font-mono text-sm text-white transition aria-selected:relative aria-selected:z-20 aria-selected:border-b-0 aria-selected:bg-[#003b55] aria-selected:pb-[calc(0.25rem+2px)]focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400';
+    $fieldClasses = 'grid min-h-12 grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2 rounded bg-mist px-3 text-sm font-semibold text-ink sm:grid-cols-[9.5rem_minmax(0,1fr)]';
+    $inputClasses = 'w-full min-w-0 rounded border border-ocean bg-white px-2 py-1.5 text-base font-normal text-ink focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean';
+    $tabClasses = 'relative rounded-t border-2 border-ocean-dark bg-ocean-dark px-5 pb-1.5 pt-2 font-mono text-base font-bold text-mist transition-colors hover:bg-ocean aria-selected:z-20 aria-selected:border-b-0 aria-selected:bg-ocean aria-selected:pb-[calc(0.375rem+2px)]';
 @endphp
 
 <div {{ $attributes->merge(['class' => 'w-full']) }} x-data="{ tab: @js($initialTab) }" x-on:auth-tab.window="tab = $event.detail">
-    <div class="relative z-10 -mb-0.5 flex gap-1 pl-3" role="tablist" aria-label="{{ __('Login or register') }}">
+    <div class="on-dark relative z-10 -mb-0.5 flex gap-1 pl-3" role="tablist" aria-label="{{ __('Login or register') }}">
         <button
             id="auth-tab-login"
             type="button"
@@ -38,11 +38,11 @@
         </button>
     </div>
 
-    <div class="rounded-md border-2 border-[#001f2e] bg-[#003b55] p-4 shadow-xl sm:p-5">
+    <div class="on-dark rounded border-2 border-ocean-dark bg-ocean p-4 shadow-xl sm:p-5">
         {{ $slot }}
 
         @if (session('status'))
-            <p class="mb-4 rounded-sm bg-cyan-50 px-3 py-2 text-sm text-[#003b55]">{{ session('status') }}</p>
+            <p class="alert-status mb-4" role="status">{{ session('status') }}</p>
         @endif
 
         <form
@@ -79,12 +79,12 @@
                 @endif
             </div>
 
-            <button class="mt-2 min-h-11 w-full rounded-sm bg-[#00c8e0] px-4 font-mono text-base text-[#003b55] transition hover:bg-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200" type="submit">
+            <button class="btn-light mt-2 w-full" type="submit">
                 {{ __('Login') }}
             </button>
 
             @if (Route::has('password.request'))
-                <a class="justify-self-center text-xs text-cyan-100 underline hover:text-white" href="{{ route('password.request') }}">
+                <a class="justify-self-center text-sm text-mist underline underline-offset-4 hover:text-white" href="{{ route('password.request') }}">
                     {{ __('Forgot your password?') }}
                 </a>
             @endif
@@ -147,7 +147,12 @@
                 </label>
             </div>
 
-            <button class="mt-2 min-h-11 w-full rounded-sm bg-[#00c8e0] px-4 font-mono text-base text-[#003b55] transition hover:bg-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-200" type="submit">
+            <label class="flex cursor-pointer items-start gap-3 text-base text-mist" for="register-newsletter">
+                <input class="mt-0.5 h-5 w-5 shrink-0 rounded border-mist text-aqua focus:ring-aqua focus:ring-offset-ocean" id="register-newsletter" type="checkbox" name="newsletter" value="1" @checked($submittedForm === 'register' && old('newsletter'))>
+                <span>{{ __('Sign me up for the newsletter with this email address.') }}</span>
+            </label>
+
+            <button class="btn-light mt-2 w-full" type="submit">
                 {{ __('Register') }}
             </button>
         </form>

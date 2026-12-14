@@ -13,7 +13,7 @@
 
                 <form
                     @class([
-                        'col-start-1 row-start-1 flex flex-col rounded-sm border border-slate-300/80 bg-[#f7f7f8] p-5 shadow-2xl sm:p-8',
+                        'card col-start-1 row-start-1 flex flex-col',
                         'invisible' => ! $isDetailsStep,
                     ])
                     method="POST"
@@ -22,7 +22,7 @@
                     @if (! $isDetailsStep) inert aria-hidden="true" @endif
                 >
                     @csrf
-                    <h2 class="mb-6 font-mono text-2xl font-bold text-[#003b55] text-center">
+                    <h2 class="section-title mb-6">
                         <strong>Confirm</strong>
                     </h2>
 
@@ -32,7 +32,7 @@
                         @include('partials.donation-form-errors')
                     @endif
 
-                    <label class="mt-6 flex cursor-pointer items-center gap-3 text-sm font-semibold text-[#003b55]" for="donation-business">
+                    <label class="mt-6 flex cursor-pointer items-center gap-3 text-base font-semibold text-ink" for="donation-business">
                         <input
                             class="peer sr-only"
                             id="donation-business"
@@ -44,39 +44,43 @@
                             aria-expanded="false"
                             @checked(old('is_business', $details['is_business'] ?? false))
                         >
-                        <span aria-hidden="true" class="relative h-6 w-11 rounded-full bg-slate-300 transition before:absolute before:left-1 before:top-1 before:h-4 before:w-4 before:rounded-full before:bg-white before:transition before:content-[''] peer-checked:bg-[#003b55] peer-checked:before:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-600"></span>
+                        <span aria-hidden="true" class="relative h-6 w-11 rounded-full bg-ink-muted transition before:absolute before:left-1 before:top-1 before:h-4 before:w-4 before:rounded-full before:bg-white before:transition before:content-[''] peer-checked:bg-ocean peer-checked:before:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-ocean peer-focus-visible:ring-offset-2"></span>
                         <span>Business donation</span>
                     </label>
 
-                    <label class="hidden mt-4 grid gap-2 text-sm font-semibold text-[#003b55]" id="donation-company-field" for="donation-company-name">
+                    <label class="form-label hidden mt-4" id="donation-company-field" for="donation-company-name">
                         Company name
-                        <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-company-name" name="company_name" type="text" value="{{ old('company_name', $details['company_name'] ?? '') }}" autocomplete="organization">
+                        <input class="form-input" id="donation-company-name" name="company_name" type="text" value="{{ old('company_name', $details['company_name'] ?? '') }}" autocomplete="organization">
                     </label>
 
                     <fieldset class="mt-7 grid min-w-0 gap-4 border-0 p-0">
-                        <legend class="text-sm font-bold text-[#003b55]">Your details</legend>
+                        <legend class="font-mono text-lg font-bold text-ink">Your details</legend>
 
-                        <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="donation-name">
+                        <label class="form-label" for="donation-name">
                             Name
-                            <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-name" name="name" type="text" value="{{ old('name', $details['name']) }}" autocomplete="given-name" required>
+                            <input class="form-input" id="donation-name" name="name" type="text" value="{{ old('name', $details['name']) }}" autocomplete="given-name" required>
                         </label>
 
-                        <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="donation-surname">
+                        <label class="form-label" for="donation-surname">
                             Surname
-                            <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-surname" name="surname" type="text" value="{{ old('surname', $details['surname']) }}" autocomplete="family-name" required>
+                            <input class="form-input" id="donation-surname" name="surname" type="text" value="{{ old('surname', $details['surname']) }}" autocomplete="family-name" required>
                         </label>
 
-                        <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="donation-email">
+                        <label class="form-label" for="donation-email">
                             Email
-                            <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="donation-email" name="email" type="email" value="{{ old('email', $details['email']) }}" autocomplete="email" required>
+                            <input class="form-input" id="donation-email" name="email" type="email" value="{{ old('email', $details['email']) }}" autocomplete="email" required>
                         </label>
                     </fieldset>
 
+                    @if ($donation['frequency'] === 'monthly')
+                        @include('partials.monthly-donation-terms')
+                    @endif
+
                     <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-2">
-                        <button class="min-h-12 bg-[#003b55] px-4 font-mono text-sm font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" type="submit">
+                        <button class="btn-primary" type="submit">
                             Continue to payment
                         </button>
-                        <a class="flex min-h-12 items-center justify-center border border-[#003b55] px-4 text-center font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" href="{{ route('donate.create') }}">
+                        <a class="btn-outline" href="{{ route('donate.create') }}">
                             Back to donation page
                         </a>
                     </div>
@@ -84,7 +88,7 @@
 
                 <form
                     @class([
-                        'col-start-1 row-start-1 flex flex-col rounded-sm border border-slate-300/80 bg-[#f7f7f8] p-5 shadow-2xl sm:p-8',
+                        'card col-start-1 row-start-1 flex flex-col',
                         'invisible' => ! $isPaymentStep,
                     ])
                     method="POST"
@@ -94,7 +98,7 @@
                     @if (! $isPaymentStep) inert aria-hidden="true" @endif
                 >
                     @csrf
-                    <h2 class="mb-6 font-mono text-2xl font-bold text-[#003b55] text-center">
+                    <h2 class="section-title mb-6">
                         <strong>Payment</strong>
                     </h2>
 
@@ -105,39 +109,44 @@
                     @endif
 
                     <fieldset class="mt-7 grid min-w-0 gap-4 border-0 p-0">
-                        <legend class="text-sm font-bold text-[#003b55]">Card details</legend>
+                        <legend class="font-mono text-lg font-bold text-ink">Card details</legend>
 
-                        <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="payment-card-number">
+                        <label class="form-label" for="payment-card-number">
                             Card number
-                            <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 font-mono text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="payment-card-number" name="card_number" type="text" inputmode="numeric" pattern="[0-9]{12,19}" minlength="12" maxlength="19" placeholder="1234567812345678" autocomplete="off" required>
+                            <input class="form-input font-mono" id="payment-card-number" name="card_number" type="text" inputmode="numeric" pattern="[0-9]{12,19}" minlength="12" maxlength="19" placeholder="1234567812345678" autocomplete="off" required>
                         </label>
 
                         <div class="grid grid-cols-3 gap-4">
-                            <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="payment-expiry-month">
+                            <label class="form-label" for="payment-expiry-month">
                                 Month
-                                <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 font-mono text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="payment-expiry-month" name="expiry_month" type="text" inputmode="numeric" pattern="(0?[1-9]|1[0-2])" maxlength="2" placeholder="MM" autocomplete="off" required>
+                                <input class="form-input font-mono" id="payment-expiry-month" name="expiry_month" type="text" inputmode="numeric" pattern="(0?[1-9]|1[0-2])" maxlength="2" placeholder="MM" autocomplete="off" required>
                             </label>
 
-                            <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="payment-expiry-year">
+                            <label class="form-label" for="payment-expiry-year">
                                 Year
-                                <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 font-mono text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="payment-expiry-year" name="expiry_year" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" placeholder="YY" autocomplete="off" required>
+                                <input class="form-input font-mono" id="payment-expiry-year" name="expiry_year" type="text" inputmode="numeric" pattern="[0-9]{2}" maxlength="2" placeholder="YY" autocomplete="off" required>
                             </label>
 
-                            <label class="grid gap-2 text-sm font-semibold text-[#003b55]" for="payment-cvc">
+                            <label class="form-label" for="payment-cvc">
                                 CVC
-                                <input class="min-h-11 w-full rounded-sm border border-slate-400 bg-white px-3 font-mono text-sm font-normal text-slate-900 shadow-sm focus:border-[#087d98] focus:outline-none focus:ring-2 focus:ring-cyan-600/30" id="payment-cvc" name="cvc" type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" placeholder="123" autocomplete="off" required>
+                                <input class="form-input font-mono" id="payment-cvc" name="cvc" type="text" inputmode="numeric" pattern="[0-9]{3,4}" maxlength="4" placeholder="123" autocomplete="off" required>
                             </label>
                         </div>
                     </fieldset>
 
-                    <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-3">
-                        <button class="min-h-12 bg-[#003b55] px-4 font-mono text-sm font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600 sm:col-span-1" type="submit">
-                            Pay {{ $donation['currency'] }} {{ number_format((float) $donation['amount'], 2) }}
+                    <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-2">
+                        <button class="btn-donate sm:col-span-2" type="submit">
+                            @if ($donation['frequency'] === 'monthly')
+                                Pay {{ $donation['currency'] }} {{ number_format((float) $donation['amount'], 2) }} now and every month
+                            @else
+                                Pay {{ $donation['currency'] }} {{ number_format((float) $donation['amount'], 2) }}
+                            @endif
+                            <img src="{{ asset('images/icons/arrow-dark.svg') }}" alt="" aria-hidden="true">
                         </button>
-                        <a class="flex min-h-12 items-center justify-center border border-[#003b55] px-4 text-center font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" href="{{ route('donate.confirmation', ['step' => 'details']) }}">
+                        <a class="btn-outline" href="{{ route('donate.confirmation', ['step' => 'details']) }}">
                             Go back
                         </a>
-                        <a class="flex min-h-12 items-center justify-center border border-[#003b55] px-4 text-center font-mono text-sm font-semibold text-[#003b55] transition hover:bg-cyan-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" href="{{ route('donate.create') }}">
+                        <a class="btn-outline" href="{{ route('donate.create') }}">
                             Back to donation page
                         </a>
                     </div>

@@ -1,165 +1,98 @@
 <x-layout>
 
-<!-- HERO -->
-<section class="relative h-96 overflow-hidden md:h-[32rem]">
+    {{-- Hero --}}
+    <section class="relative h-96 overflow-hidden md:h-[32rem]">
+        <img src="{{ asset('images/FishTank.png') }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+        <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/20 to-transparent"></div>
 
-    <img
-        src="images/FishTank.png"
-        alt="Underwater ocean"
-        class="absolute inset-0 h-full w-full object-cover"
-    >
-
-    <div class="absolute inset-0 bg-black/20"></div>
-
-
-
-</section>
-
-
-<!-- LATEST DONORS -->
-<section class="bg-[#003b55] px-4 py-3 text-white">
-
-    <h2 class="mb-2 text-center text-lg font-bold">
-        Latest donors
-    </h2>
-
-    <div class="flex flex-col items-center justify-around gap-2
-                    md:flex-row md:gap-0">
-
-        @forelse ($latestDonors as $donor)
-            <p>● {{ $donor->name }} {{ $donor->surname }}</p>
-        @empty
-            <p>Be the first to donate!</p>
-        @endforelse
-
-    </div>
-
-</section>
-
-
-<!-- ABOUT US -->
-<section class="bg-gray-100 px-5 py-8">
-
-    <h2 class="mb-5 text-center text-xl font-bold">
-        About us
-    </h2>
-
-    <div class="flex flex-col items-center gap-5 md:flex-row">
-
-        <img
-            src="images/about.png"
-            alt="Volunteers cleaning the beach"
-            class="w-full rounded-md object-cover md:w-1/3"
-        >
-
-        <p class="w-full rounded-md bg-[#003b55] p-4 text-sm
-                      leading-relaxed text-white md:w-2/5">
-
-            CleanSea is a non-profit organization dedicated to reducing plastic pollution in oceans and rivers around the world. Founded with the mission of protecting marine ecosystems, CleanSea develops innovative technologies to collect plastic waste before it can cause further damage to the environment. The organization works together with volunteers, researchers and local communities to create cleaner waterways and protect marine wildlife. Its ultimate goal is to build a future where our oceans are free from plastic pollution and marine life can thrive in a healthy environment.
-
-        </p>
-
-        <div class="w-full rounded-md bg-[#003b55] p-5
-                        text-center text-white md:w-1/4">
-
-            <h3 class="mb-2 font-bold">
-                Donate to CleanSea
-            </h3>
-
-            <p class="mb-4 text-sm">
-                Support our projects
-            </p>
-
-            <button class="w-full rounded-sm bg-cyan-400 px-4 py-2
-                               text-sm font-bold text-[#003b55]
-                               hover:bg-cyan-300">
-                DONATE
-            </button>
-
+        <div class="on-dark relative mx-auto flex h-full max-w-6xl flex-col justify-end gap-5 px-5 pb-10">
+            <h1 class="max-w-2xl font-mono text-3xl font-bold leading-tight text-mist sm:text-5xl">
+                Together we clean our oceans of plastic.
+            </h1>
+            <x-donate-button :href="route('donate.create')" class="self-start">Donate to CleanSea</x-donate-button>
         </div>
+    </section>
 
-    </div>
+    {{-- Latest donors --}}
+    <section class="on-dark bg-ocean px-5 py-6 text-mist" aria-labelledby="latest-donors-heading">
+        <h2 id="latest-donors-heading" class="mb-3 text-center font-mono text-xl font-bold">
+            Latest donors
+        </h2>
 
-</section>
+        <ul class="mx-auto flex max-w-5xl flex-col items-center justify-around gap-2 md:flex-row">
+            @forelse ($latestDonors as $donor)
+                <li class="flex items-center gap-2">
+                    <span class="h-2 w-2 rounded-full bg-aqua" aria-hidden="true"></span>
+                    {{ $donor->name }} {{ $donor->surname }}
+                </li>
+            @empty
+                <li>Be the first to donate!</li>
+            @endforelse
+        </ul>
+    </section>
 
+    {{-- About us --}}
+    <section class="bg-mist px-5 py-12" aria-labelledby="about-heading">
+        <div class="mx-auto max-w-6xl">
+            <h2 id="about-heading" class="section-title mb-8">About us</h2>
 
-<!-- ACTIVE COUNTRIES -->
-<section class="bg-[#003b55] px-5 py-8 text-white">
+            <div class="flex flex-col items-stretch gap-6 md:flex-row">
+                <img src="{{ asset('images/about.png') }}" alt="Volunteers cleaning the beach" class="w-full rounded object-cover md:w-1/3">
 
-    <h2 class="mb-6 text-center text-xl font-bold">
-        Active Countries
-    </h2>
+                <p class="card-dark w-full text-base leading-7 md:w-2/5">
+                    CleanSea is a non-profit organization dedicated to reducing plastic pollution in oceans and rivers around the world. Founded with the mission of protecting marine ecosystems, CleanSea develops innovative technologies to collect plastic waste before it can cause further damage to the environment. The organization works together with volunteers, researchers and local communities to create cleaner waterways and protect marine wildlife. Its ultimate goal is to build a future where our oceans are free from plastic pollution and marine life can thrive in a healthy environment.
+                </p>
 
-    <div class="mx-auto flex max-w-5xl flex-col items-center
-                    gap-6 md:flex-row md:justify-around">
-
-        <div class="flex min-h-64 w-full items-center
-                        rounded-md bg-gray-100 p-6 text-gray-900
-                        md:w-2/5">
-
-            <p class="leading-relaxed">
-
-                In Los Angeles, CleanSea works to reduce plastic
-                pollution and keep the rivers and ocean clean.
-                Together with local volunteers, we remove plastic
-                waste and raise awareness about the importance
-                of protecting marine life.
-
-            </p>
-
+                <div class="card-dark flex w-full flex-col justify-center gap-4 text-center md:w-1/4">
+                    <h3 class="font-mono text-xl font-bold">Donate to CleanSea</h3>
+                    <p class="text-base">Support our projects</p>
+                    <x-donate-button :href="route('donate.create')" class="w-full">Donate</x-donate-button>
+                </div>
+            </div>
         </div>
+    </section>
 
-        <img
-            src="images/country.png"
-            alt="CleanSea ocean cleanup"
-            class="h-64 w-full rounded-md object-cover md:w-2/5"
-        >
+    {{-- Active countries --}}
+    <section class="on-dark bg-ocean px-5 py-12 text-mist" aria-labelledby="countries-heading">
+        <div class="mx-auto max-w-6xl">
+            <h2 id="countries-heading" class="mb-8 border-b-[3px] border-mist pb-2 font-mono text-2xl font-bold">
+                Active countries
+            </h2>
 
-    </div>
+            <div class="flex flex-col items-center gap-6 md:flex-row md:justify-around">
+                <div class="flex min-h-64 w-full items-center rounded bg-mist p-6 text-ink md:w-2/5">
+                    <p class="text-base leading-7">
+                        In Los Angeles, CleanSea works to reduce plastic
+                        pollution and keep the rivers and ocean clean.
+                        Together with local volunteers, we remove plastic
+                        waste and raise awareness about the importance
+                        of protecting marine life.
+                    </p>
+                </div>
 
-    <div class="mt-5 flex justify-center gap-4">
+                <img src="{{ asset('images/country.png') }}" alt="CleanSea ocean cleanup" class="h-64 w-full rounded object-cover md:w-2/5">
+            </div>
 
-        <button class="h-3 w-3 rounded-full bg-white"></button>
-        <button class="h-3 w-3 rounded-full bg-gray-500"></button>
+            <div class="mt-8 flex justify-center">
+                <a href="{{ route('updates.index') }}" class="btn-light">
+                    Read more
+                    <img src="{{ asset('images/icons/arrow-dark.svg') }}" alt="" aria-hidden="true">
+                </a>
+            </div>
+        </div>
+    </section>
 
-    </div>
-
-    <div class="mt-4 flex justify-center">
-
-        <button class="bg-cyan-400 px-5 py-2 text-xs font-bold
-                           uppercase text-[#003b55] hover:bg-cyan-300">
-            Read more →
-        </button>
-
-    </div>
-
-</section>
-
-
-<!-- TESTIMONIAL -->
-<section class="flex flex-col items-center justify-center gap-6
-                    bg-gray-100 px-5 py-10 md:flex-row">
-
-    <img
-        src="images/maria.png"
-        alt="Maria"
-        class="h-32 w-32 rounded-md object-cover"
-    >
-
-    <blockquote class="max-w-2xl text-center text-sm leading-relaxed">
-
-        "Seeing so much plastic waste on our beautiful rivers
-        was heartbreaking. It made me realize how badly our ocean
-        needs help and how important it is to take action."
-
-        <br>
-
-        <span class="font-bold">
-                - Maria, 23
-            </span>
-
-    </blockquote>
-
-</section>
+    {{-- Testimonial --}}
+    <section class="bg-mist px-5 py-12" aria-label="Testimonial">
+        <figure class="mx-auto grid max-w-4xl justify-items-center gap-x-6 gap-y-3 text-center md:grid-cols-[8rem_1fr] md:justify-items-start md:text-left">
+            <img src="{{ asset('images/maria.png') }}" alt="Maria" class="h-32 w-32 rounded object-cover md:row-span-2">
+            <blockquote class="self-end text-lg leading-8">
+                "Seeing so much plastic waste on our beautiful rivers
+                was heartbreaking. It made me realize how badly our ocean
+                needs help and how important it is to take action."
+            </blockquote>
+            <figcaption class="font-bold">- Maria, 23</figcaption>
+        </figure>
+    </section>
 
 </x-layout>

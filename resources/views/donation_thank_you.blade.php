@@ -1,34 +1,48 @@
 <x-dlayout>
-    <x-donation-page :decorated="false">
-        <section class="relative mx-auto flex w-full max-w-2xl flex-col gap-6 rounded-sm border border-white/70 bg-white/95 p-6 shadow-2xl sm:p-10">
+    <x-donation-page>
+        <section class="card mx-auto flex w-full max-w-2xl flex-col gap-6 sm:p-10">
             <div>
-                <p class="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#087d98]">
+                <p class="eyebrow">
                     Donation received
                 </p>
-                <h1 class="mt-3 font-mono text-3xl font-bold leading-tight text-[#003b55] sm:text-4xl">
+                <h1 class="page-title mt-3">
                     Thank you, {{ $contact['name'] }}!
                 </h1>
-                <p class="mt-4 leading-7 text-slate-700">
+                <p class="mt-4 text-lg leading-8">
                     Thank you for supporting CleanSea.
                 </p>
             </div>
 
-            <div class="grid gap-3 border border-[#087d98]/20 bg-cyan-50 p-5 text-sm text-slate-700 sm:grid-cols-2">
-                <p><span class="font-semibold text-[#003b55]">Donation:</span> {{ $donation['currency'] }} {{ number_format((float) $donation['amount'], 2) }}</p>
-                <p><span class="font-semibold text-[#003b55]">Frequency:</span> {{ $donation['frequency'] === 'monthly' ? 'Monthly' : 'One-time' }}</p>
+            <div class="panel grid gap-3 text-base sm:grid-cols-2">
+                <p><span class="font-semibold">Donation:</span> {{ $donation['currency'] }} {{ number_format((float) $donation['amount'], 2) }}</p>
+                <p><span class="font-semibold">Frequency:</span> {{ $donation['frequency'] === 'monthly' ? 'Monthly' : 'One-time' }}</p>
                 @if (! empty($donation['country']))
-                    <p><span class="font-semibold text-[#003b55]">Country:</span> {{ $donation['country'] }}</p>
+                    <p><span class="font-semibold">Country:</span> {{ $donation['country'] }}</p>
                 @endif
                 @if ($projectName)
-                    <p><span class="font-semibold text-[#003b55]">Project:</span> {{ $projectName }}</p>
+                    <p><span class="font-semibold">Project:</span> {{ $projectName }}</p>
                 @endif
-                <p><span class="font-semibold text-[#003b55]">Email:</span> {{ $contact['email'] }}</p>
+                <p><span class="font-semibold">Email:</span> {{ $contact['email'] }}</p>
                 @if ($contact['companyName'])
-                    <p><span class="font-semibold text-[#003b55]">Company:</span> {{ $contact['companyName'] }}</p>
+                    <p><span class="font-semibold">Company:</span> {{ $contact['companyName'] }}</p>
                 @endif
             </div>
 
-            <a class="inline-flex min-h-12 items-center justify-center bg-[#003b55] px-5 font-mono text-sm font-semibold text-white transition hover:bg-[#07516c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-600" href="{{ url('/') }}">
+            @if ($donation['frequency'] === 'monthly')
+                <div class="panel text-base leading-7">
+                    <p>
+                        Your next payment is on <span class="font-semibold">{{ $nextPaymentDate ?? '-' }}</span>, and then every 30 days.
+                        We have emailed a confirmation of your monthly donation and its terms to {{ $accountEmail ?? $contact['email'] }}.
+                    </p>
+                    <p class="mt-2">
+                        You can pause or cancel at any time, free of charge, under
+                        <a class="link" href="{{ route('account.donations.monthly') }}">Monthly donations</a>
+                        in your account.
+                    </p>
+                </div>
+            @endif
+
+            <a class="btn-primary" href="{{ url('/') }}">
                 Back to home
             </a>
         </section>

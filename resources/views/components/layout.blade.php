@@ -1,22 +1,22 @@
 @props([
-    'title' => 'CleanSea'
+    'title' => 'CleanSea',
 ])
 
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport"
-          content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title> {{ $title }} </title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('partials.head', ['title' => $title])
 </head>
-<body>
+<body class="min-h-screen">
+    <a href="#main-content" class="btn-primary sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60]">
+        Skip to content
+    </a>
+
     @include('partials.navbar')
     @include('partials.auth-modal')
-<main>
-    {{ $slot }}
-</main>
+
+    <main id="main-content" tabindex="-1" class="focus:outline-none">
+        {{ $slot }}
+    </main>
 </body>
 </html>

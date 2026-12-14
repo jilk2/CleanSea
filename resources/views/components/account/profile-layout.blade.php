@@ -1,0 +1,57 @@
+@props(['user', 'active' => 'info', 'title' => 'Profile | CleanSea'])
+
+@php
+    $tabs = [
+        'info' => ['label' => 'Info', 'route' => 'account'],
+        'fishdex' => ['label' => 'Fishdex', 'route' => 'account.fishdex'],
+    ];
+@endphp
+
+{{-- The profile pages: the member's details on the left, and the Info and Fishdex tabs on the right. --}}
+<x-layout :title="$title">
+    <div class="page">
+        <div class="mx-auto flex max-w-5xl flex-col gap-8 md:flex-row md:gap-12">
+            <aside class="flex flex-col items-center gap-4 md:w-56 md:shrink-0" aria-label="Your profile">
+                <div class="flex items-center gap-3">
+                    <h1 class="font-mono text-2xl font-bold">{{ $user->name }}</h1>
+                    <span class="rounded bg-ocean px-3 py-1 text-sm font-semibold text-mist">Tag</span>
+                </div>
+
+                <img src="{{ asset('storage/images/profile-placeholder.png') }}"
+                     alt=""
+                     class="h-44 w-44 rounded-full border-[3px] border-ink object-cover">
+
+                {{-- Places for badges later. --}}
+                <div class="flex gap-3" aria-hidden="true">
+                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
+                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
+                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
+                </div>
+
+                <p class="text-base">Member since {{ $user->created_at->format('d-m-Y') }}</p>
+
+                <a href="{{ route('profile.edit') }}" class="btn-primary">Edit profile</a>
+            </aside>
+
+            <div class="min-w-0 flex-1">
+                <nav class="on-dark relative z-10 -mb-0.5 flex gap-1" aria-label="Profile sections">
+                    @foreach ($tabs as $key => $tab)
+                        <a href="{{ route($tab['route']) }}"
+                           @class([
+                               'relative rounded-t border-2 border-ink px-8 py-2 font-mono text-base font-bold text-mist transition-colors',
+                               'z-20 border-b-0 bg-ocean pb-[calc(0.5rem+2px)]' => $active === $key,
+                               'bg-ocean-dark hover:bg-ocean' => $active !== $key,
+                           ])
+                           @if ($active === $key) aria-current="page" @endif>
+                            {{ $tab['label'] }}
+                        </a>
+                    @endforeach
+                </nav>
+
+                <section class="on-dark rounded rounded-tl-none border-2 border-ink bg-ocean p-6 text-base text-mist">
+                    {{ $slot }}
+                </section>
+            </div>
+        </div>
+    </div>
+</x-layout>

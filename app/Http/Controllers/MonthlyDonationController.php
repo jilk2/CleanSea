@@ -1,13 +1,15 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
-use Illuminate\View\View;
+
+use App\Mail\MonthlyDonationStopped;
 use App\Models\Donate;
 use App\Models\Project;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class MonthlyDonationController extends Controller
 {
@@ -17,14 +19,15 @@ class MonthlyDonationController extends Controller
     public function index(Request $request): View
     {
         $donations = Donate::query()
-        ->where('user_id', $request->user()->id)
-        ->where("monthly", true)
-        ->where('status', Donate::STATUS_FULFILLED)
-        ->whereNull('stopped_at')
-        ->with('project')
-        ->orderBy('next_payment')
-        ->get();
-        return view("account.donations.monthly", compact('donations'));
+            ->where('user_id', $request->user()->id)
+            ->where('monthly', true)
+            ->where('status', Donate::STATUS_FULFILLED)
+            ->whereNull('stopped_at')
+            ->with('project')
+            ->orderBy('next_payment')
+            ->get();
+
+        return view('account.donations.monthly', compact('donations'));
     }
 
     /**
@@ -46,28 +49,26 @@ class MonthlyDonationController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show()
-    {
-    }
+    public function show() {}
 
     /**
      * Show the form for editing the specified resource.
      */
     public function edit(Request $request, string $donation): View
     {
-       $donation = Donate::query()
-        ->where('user_id', $request->user()->id)
-        ->where('monthly', true)
-        ->where('status', Donate::STATUS_FULFILLED)
-        ->whereNull('stopped_at')
-        ->with('project')
-        ->findOrFail($donation);
+        $donation = Donate::query()
+            ->where('user_id', $request->user()->id)
+            ->where('monthly', true)
+            ->where('status', Donate::STATUS_FULFILLED)
+            ->whereNull('stopped_at')
+            ->with('project')
+            ->findOrFail($donation);
 
         $projectsByCountry = Project::query()
-        ->orderBy('country')
-        ->orderBy('name')
-        ->get()
-        ->groupBy('country');
+            ->orderBy('country')
+            ->orderBy('name')
+            ->get()
+            ->groupBy('country');
 
         return view('account.donations.edit', compact('donation', 'projectsByCountry'));
 
@@ -79,11 +80,11 @@ class MonthlyDonationController extends Controller
     public function update(Request $request, string $donation): RedirectResponse
     {
         $donation = Donate::query()
-        ->where('user_id', $request->user()->id)
-        ->where('monthly', true)
-        ->where('status', Donate::STATUS_FULFILLED)
-        ->whereNull('stopped_at')
-        ->findOrFail($donation);
+            ->where('user_id', $request->user()->id)
+            ->where('monthly', true)
+            ->where('status', Donate::STATUS_FULFILLED)
+            ->whereNull('stopped_at')
+            ->findOrFail($donation);
 
         $validated = $request->validate([
             'amount' => ['required', 'numeric', 'min:0.5', 'max:99999'],
@@ -105,11 +106,11 @@ class MonthlyDonationController extends Controller
     public function pause(Request $request, string $donation): RedirectResponse
     {
         $donation = Donate::query()
-        ->where('user_id', $request->user()->id)
-        ->where('monthly', true)
-        ->where('status', Donate::STATUS_FULFILLED)
-        ->whereNull('stopped_at')
-        ->findOrFail($donation);
+            ->where('user_id', $request->user()->id)
+            ->where('monthly', true)
+            ->where('status', Donate::STATUS_FULFILLED)
+            ->whereNull('stopped_at')
+            ->findOrFail($donation);
 
         if ($donation->paused_at) {
             $donation->update([
@@ -131,18 +132,22 @@ class MonthlyDonationController extends Controller
     public function stop(Request $request, string $donation): RedirectResponse
     {
         $donation = Donate::query()
-        ->where('user_id', $request->user()->id)
-        ->where('monthly', true)
-        ->where('status', Donate::STATUS_FULFILLED)
-        ->whereNull('stopped_at')
-        ->findOrFail($donation);
+            ->where('user_id', $request->user()->id)
+            ->where('monthly', true)
+            ->where('status', Donate::STATUS_FULFILLED)
+            ->whereNull('stopped_at')
+            ->findOrFail($donation);
 
         $donation->update([
             'stopped_at' => now(),
             'next_payment' => null,
         ]);
 
-        return redirect()->route('account.donations.monthly');
+        Mail::to($request->user())->send(new MonthlyDonationStopped($donation));
+
+        return redirect()
+            ->route('account.donations.monthly')
+            ->with('status', __('Your monthly donation has been cancelled. No further payments will be taken, and we have emailed you a confirmation.'));
     }
 
     /**

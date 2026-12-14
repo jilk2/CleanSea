@@ -1,110 +1,101 @@
-<x-layout title="Updates">
-    <main class="min-h-screen bg-[#f4f4f4] px-4 py-6 font-mono text-[#003a5c]">
-        <form action="{{ url()->current() }}" method="GET"
-              class="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[150px_1fr]">
+<x-layout title="Updates | CleanSea">
+    <div class="page">
+        <div class="mx-auto max-w-6xl">
+            <h1 class="page-title">Updates</h1>
 
-            <aside class="space-y-5 text-xs lg:pt-28">
-                <div>
-                    <h2 class="border-b-2 border-[#003a5c] pb-1 text-sm font-bold">Countries</h2>
-                    <ul class="mt-2 space-y-1">
-                        @foreach ($countries as $country => $total)
-                            <li>
-                                <a href="{{ request()->fullUrlWithQuery(['country' => request('country') === $country ? null : $country, 'page' => null]) }}"
-                                   class="underline hover:text-[#00a5b8] {{ request('country') === $country ? 'font-bold text-[#00a5b8]' : '' }}">
-                                    {{ $country }} ({{ $total }})
-                                </a>
-                            </li>
-                        @endforeach
-                    </ul>
-                    <input type="hidden" name="country" value="{{ request('country') }}">
-                </div>
+            <form action="{{ url()->current() }}" method="GET" class="mt-8 grid gap-8 lg:grid-cols-[13rem_1fr]">
 
-                @foreach (['region' => ['Region', $regions], 'status' => ['Status', $statuses]] as $field => [$label, $options])
-                    <details open class="group">
-                        <summary class="flex cursor-pointer list-none justify-between border-b-2 border-[#003a5c] pb-1 text-sm font-bold">
-                            {{ $label }}
-                            <span class="rotate-180 group-open:rotate-0">^</span>
-                        </summary>
-
-                        <div class="mt-3 space-y-3">
-                            @foreach ($options as $option)
-                                <label class="flex cursor-pointer items-center gap-2">
-                                    <input type="checkbox" name="{{ $field }}[]" value="{{ $option }}"
-                                           @checked(in_array($option, (array) request($field)))
-                                           onchange="this.form.submit()"
-                                           class="h-4 w-4 rounded border-[#003a5c] accent-[#003a5c]">
-                                    {{ $option }}
-                                </label>
+                <aside class="space-y-6" aria-label="Filters">
+                    <div>
+                        <h2 class="border-b-[3px] border-ink pb-1 font-mono text-lg font-bold">Countries</h2>
+                        <ul class="mt-3 space-y-2">
+                            @foreach ($countries as $country => $total)
+                                @php($isActiveCountry = request('country') === $country)
+                                <li>
+                                    <a href="{{ request()->fullUrlWithQuery(['country' => $isActiveCountry ? null : $country, 'page' => null]) }}"
+                                       @class(['text-base underline underline-offset-4 hover:text-ocean-dark', 'font-bold text-ocean' => $isActiveCountry, 'text-ink' => ! $isActiveCountry])
+                                       @if ($isActiveCountry) aria-current="true" @endif>
+                                        {{ $country }} ({{ $total }})
+                                    </a>
+                                </li>
                             @endforeach
-                        </div>
-                    </details>
-                @endforeach
+                        </ul>
+                        <input type="hidden" name="country" value="{{ request('country') }}">
+                    </div>
 
-                <a href="{{ url()->current() }}" class="inline-block underline">Clear filters</a>
-            </aside>
+                    @foreach (['region' => ['Region', $regions], 'status' => ['Status', $statuses]] as $field => [$label, $options])
+                        <details open class="group">
+                            <summary class="flex cursor-pointer list-none items-center justify-between border-b-[3px] border-ink pb-1 font-mono text-lg font-bold">
+                                {{ $label }}
+                                <svg class="h-5 w-5 transition-transform group-open:rotate-180" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.09 1.032l-4.25 4.51a.75.75 0 0 1-1.09 0l-4.25-4.51a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                                </svg>
+                            </summary>
 
-            <div>
-                <h1 class="text-4xl font-bold uppercase md:text-5xl">Updates</h1>
+                            <div class="mt-3 space-y-3">
+                                @foreach ($options as $option)
+                                    <label class="flex cursor-pointer items-center gap-3 text-base">
+                                        <input type="checkbox" name="{{ $field }}[]" value="{{ $option }}"
+                                               @checked(in_array($option, (array) request($field)))
+                                               onchange="this.form.submit()"
+                                               class="h-5 w-5 rounded border-ink/60 text-ocean focus:ring-ocean">
+                                        {{ $option }}
+                                    </label>
+                                @endforeach
+                            </div>
+                        </details>
+                    @endforeach
 
-                <div class="relative mt-4 max-w-56">
-                    <label for="search" class="sr-only">Search updates</label>
-                    <input type="search" id="search" name="search" value="{{ request('search') }}"
-                           placeholder="Search..."
-                           class="w-full rounded-xl bg-[#ece6f0] py-3 pl-4 pr-11 text-xs focus:outline-none focus:ring-1 focus:ring-[#003a5c]">
-                    <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2" aria-label="Search">⌕</button>
-                </div>
+                    <a href="{{ url()->current() }}" class="link inline-block">Clear filters</a>
+                </aside>
 
-                <section class="mt-2 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 lg:gap-12">
-                    @forelse ($articles as $article)
+                <div>
+                    <div class="relative max-w-sm">
+                        <label for="search" class="sr-only">Search updates</label>
+                        <input type="search" id="search" name="search" value="{{ request('search') }}"
+                               placeholder="Search updates..."
+                               class="form-input pr-12">
+                        <button type="submit" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r text-ocean hover:text-ocean-dark" aria-label="Search">
+                            <svg class="h-5 w-5" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    </div>
 
-                        <article class="flex flex-col rounded-sm bg-[#003a5c] p-3 pb-5 text-white shadow-md">
-
-                            <header>
+                    <section class="mt-6 grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3" aria-label="Articles">
+                        @forelse ($articles as $article)
+                            <article class="card-dark flex flex-col p-4 sm:p-4">
                                 <img
                                     src="{{ asset($article->image_path) }}"
-                                    alt="{{ $article->title }}"
-                                    class="h-44 w-full rounded-sm object-cover"
+                                    alt=""
+                                    class="h-44 w-full rounded object-cover"
                                 />
 
-                                <h2 class="mt-4 px-1 text-base font-bold leading-snug">
+                                <h2 class="mt-4 font-mono text-lg font-bold leading-snug">
                                     {{ $article->title }}
                                 </h2>
-                            </header>
 
-                            <hr class="mx-1 my-4 border-white/60">
+                                <hr class="my-4 border-mist/60">
 
-                            <p class="flex-1 px-1 text-xs leading-relaxed text-white/90">
-                                {{ Str::limit($article->summary, 180) }}
-                            </p>
+                                <p class="flex-1 text-base leading-relaxed">
+                                    {{ Str::limit($article->summary, 180) }}
+                                </p>
 
-                            <a
-                                href="{{ route('updates.show', $article->id) }}"
-                                class="button mx-1 mt-5 inline-flex items-center justify-between gap-6 rounded-sm bg-[#00d4e8] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#00b8cc]"
-                            >
-                                More details
+                                <a href="{{ route('updates.show', $article->id) }}" class="btn-light mt-5 justify-between">
+                                    More details<span class="sr-only">: {{ $article->title }}</span>
+                                    <img src="{{ asset('images/icons/arrow-dark.svg') }}" alt="" aria-hidden="true">
+                                </a>
+                            </article>
+                        @empty
+                            <p class="col-span-full text-base">No projects found.</p>
+                        @endforelse
+                    </section>
 
-                                <svg xmlns="http://www.w3.org/2000/svg"
-                                     class="h-4 w-4"
-                                     fill="none"
-                                     viewBox="0 0 24 24"
-                                     stroke="currentColor"
-                                     stroke-width="2">
-                                    <path stroke-linecap="round"
-                                          stroke-linejoin="round"
-                                          d="M5 12h14m-6-7 7 7-7 7" />
-                                </svg>
-                            </a>
-
-                        </article>
-                    @empty
-                        <p class="col-span-full text-sm">No projects found.</p>
-                    @endforelse
-                </section>
-
-                <div class="mt-10">
-                    {{ $articles->links() }}
+                    <div class="mt-10">
+                        {{ $articles->links() }}
+                    </div>
                 </div>
-            </div>
-        </form>
-    </main>
+            </form>
+        </div>
+    </div>
 </x-layout>

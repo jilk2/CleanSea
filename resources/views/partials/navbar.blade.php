@@ -1,17 +1,13 @@
-<nav class="relative border-b border-blue-950 bg-white" x-data="{ open: false }">
-    <div class="flex h-16 items-center justify-between px-2">
+<nav class="sticky top-0 z-40 border-b border-ocean/20 bg-white shadow-sm" x-data="{ open: false }" aria-label="Main">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
 
-        <!-- Logo en Updates -->
-        <div class="flex h-full items-center">
-
-            <!-- Logo met verticale streep -->
-            <a href="/" class="flex h-full items-center border-r border-blue-950 pr-2">
-                <img src="{{ asset('images/logo.png') }}" alt="CleanSea logo" class="h-10 w-auto sm:h-12">
+        <div class="flex h-full items-center gap-4">
+            <a href="{{ route('home') }}" class="flex h-full items-center border-r border-ocean/20 pr-4">
+                <img src="{{ asset('images/logo.png') }}" alt="CleanSea home" class="h-10 w-auto sm:h-12">
             </a>
 
-            <!-- Updates direct rechts van de streep -->
-            <a href="{{ route('updates.index') }}"
-               class="ml-3 hidden rounded bg-[#003b55] px-8 py-2 text-[16px] uppercase text-white md:block">
+            <a href="{{ route('updates.index') }}" @class(['btn-primary hidden md:inline-flex', 'bg-ocean-dark' => request()->routeIs('updates.*')])
+               @if (request()->routeIs('updates.*')) aria-current="page" @endif>
                 Updates
             </a>
             <a href="{{ route('faq') }}"
@@ -21,54 +17,41 @@
 
         </div>
 
-        <!-- Donate en Profile (desktop) -->
-        <div class="hidden items-center gap-2 md:flex">
-
-            <a href="{{ route('donate.create') }}"
-               class="rounded bg-[#003b55] px-6 py-2 text-[16px] uppercase text-white">
-                Donate Now
-            </a>
+        <div class="hidden items-center gap-3 md:flex">
+            <x-donate-button :href="route('donate.create')">Donate now</x-donate-button>
 
             @auth
                 <div class="relative" x-data="{ profileOpen: false }" x-on:click.outside="profileOpen = false" x-on:keydown.escape="profileOpen = false">
                     <button type="button"
-                            class="rounded bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white"
+                            class="btn-primary"
                             x-on:click="profileOpen = ! profileOpen"
                             x-bind:aria-expanded="profileOpen.toString()"
+                            aria-expanded="false"
                             aria-controls="profile-menu">
-                        Profile <span class="inline-block transition-transform duration-150" x-bind:class="profileOpen ? 'rotate-180' : ''">▾</span>
+                        Profile
+                        <svg class="h-4 w-4 transition-transform duration-150" x-bind:class="profileOpen ? 'rotate-180' : ''" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.09 1.032l-4.25 4.51a.75.75 0 0 1-1.09 0l-4.25-4.51a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                        </svg>
                     </button>
 
                     <div id="profile-menu"
-                         class="absolute right-0 top-full z-30 mt-2 w-60 overflow-hidden rounded border border-blue-950 bg-white shadow-lg"
+                         class="absolute right-0 top-full z-30 mt-2 w-60 overflow-hidden rounded border border-ocean/20 bg-white py-1 shadow-lg"
                          x-show="profileOpen" x-cloak
                          x-transition:enter="transition ease-out duration-150"
                          x-transition:enter-start="opacity-0 -translate-y-1"
                          x-transition:enter-end="opacity-100 translate-y-0">
-                        <a href="{{ route('account') }}"
-                           class="block border-b border-blue-950/20 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
-                             Profile
+                        <a href="{{ route('account') }}" class="block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
+                            Profile
                         </a>
-                        <a href="{{ url('/account/fishdex') }}"
-                           class="block border-b border-blue-950/20 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
+                        <a href="{{ route('account.fishdex') }}" class="block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
                             Fishdex
                         </a>
-                        <a href="{{ route('account.donations.history') }}"
-                           class="block border-b border-blue-950/20 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
-                            Donation history
-                        </a>
-                        <a href="{{ route('account.donations.monthly') }}"
-                           class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
-                            Manage donations
-                        </a>
-                        <a href="{{ route('profile.edit') }}"
-                           class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
+                        <a href="{{ route('profile.edit') }}" class="block border-b border-ocean/20 px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
                             Settings
                         </a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit"
-                                    class="block w-full px-4 py-3 text-left text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
+                            <button type="submit" class="block w-full px-4 py-3 text-left text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
                                 Log out
                             </button>
                         </form>
@@ -78,7 +61,7 @@
                 {{-- Guests log in or register in a modal on the current page; the link is the no-JavaScript fallback. --}}
                 <a href="{{ route('login') }}"
                    x-on:click.prevent="$dispatch('auth-tab', 'login'); $dispatch('open-modal', 'auth')"
-                   class="rounded bg-[#003b55] px-4 py-2 text-[16px] uppercase text-white">
+                   class="btn-primary">
                     Login
                 </a>
             @endauth
@@ -87,16 +70,14 @@
 
         <!-- Donate Now + menu toggle (mobile) -->
         <div class="flex items-center gap-2 md:hidden">
-            <a href="{{ route('donate.create') }}"
-               class="rounded bg-[#003b55] px-3 py-2 text-sm uppercase text-white">
-                Donate
-            </a>
+            <x-donate-button :href="route('donate.create')" class="btn-sm">Donate</x-donate-button>
             <button type="button"
-                    class="rounded p-2 text-[#003b55] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-600"
+                    class="btn-primary btn-sm px-2"
                     x-on:click="open = ! open"
                     x-bind:aria-expanded="open.toString()"
+                    aria-expanded="false"
                     aria-controls="mobile-menu"
-                    aria-label="Toggle menu">
+                    aria-label="Menu">
                 <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path x-show="! open" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                     <path x-show="open" x-cloak stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
@@ -117,38 +98,18 @@
         </a>
 
         @auth
-            <a href="{{ route('account') }}"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-             Profile
-            </a>
-            <a href="{{ url('/account/fishdex') }}"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                Fishdex
-            </a>
-            <a href="{{ route('account.donations.history') }}"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                Donation history
-            </a>
-            <a href="{{ route('account.donations.monthly') }}"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                Manage donations
-            </a>
-            <a href="{{ route('profile.edit') }}"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                Settings
-            </a>
+            <a href="{{ route('account') }}" class="btn-primary">Profile</a>
+            <a href="{{ route('account.fishdex') }}" class="btn-primary">Fishdex</a>
+            <a href="{{ route('profile.edit') }}" class="btn-primary">Settings</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button type="submit"
-                        class="w-full rounded border border-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-[#003b55]">
-                    Log out
-                </button>
+                <button type="submit" class="btn-outline w-full">Log out</button>
             </form>
         @else
             <a href="{{ route('login') }}"
                x-on:click.prevent="open = false; $dispatch('auth-tab', 'login'); $dispatch('open-modal', 'auth')"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-             Login
+               class="btn-primary">
+                Login
             </a>
         @endauth
     </div>

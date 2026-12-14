@@ -38,7 +38,7 @@
             @endphp
 
             <form
-                class="donation__checkout-form overflow-hidden rounded border border-ocean/15 bg-white shadow-md"
+                class="donation__checkout-form rounded border border-ocean/15 bg-white shadow-md"
                 method="POST"
                 action="{{ route('donate.store') }}"
                 data-monthly-requires-account="{{ auth()->guest() ? 'true' : 'false' }}"
@@ -48,7 +48,7 @@
                 <h2 class="sr-only">Donation details</h2>
 
                 @if ($errors->any())
-                    <div class="border-b border-red-700 bg-red-50 px-5 py-4 text-sm text-red-800 sm:px-8" role="alert">
+                    <div class="rounded-t border-b border-red-700 bg-red-50 px-5 py-4 text-sm text-red-800 sm:px-8" role="alert">
                         <ul class="list-disc space-y-1 pl-5">
                             @foreach ($errors->all() as $error)
                                 <li>{{ $error }}</li>
@@ -59,7 +59,7 @@
 
                 <fieldset class="min-w-0 border-0 p-0">
                     <legend class="sr-only">Frequency</legend>
-                    <div class="grid grid-cols-2 border-b border-ocean/25">
+                    <div @class(['grid grid-cols-2 border-b border-ocean/25', 'overflow-hidden rounded-t' => ! $errors->any()])>
                         <label class="cursor-pointer">
                             <input class="peer sr-only" type="radio" name="frequency" value="one_time" @checked($selectedFrequency === 'one_time')>
                             <span class="flex min-h-16 items-center justify-center border-r border-ocean/25 bg-white px-4 font-mono text-lg font-bold text-ocean transition peer-checked:bg-ocean peer-checked:text-mist peer-focus-visible:ring-4 peer-focus-visible:ring-inset peer-focus-visible:ring-ocean peer-checked:peer-focus-visible:ring-aqua">
@@ -111,7 +111,7 @@
                                 <input type="hidden" id="donation-project" name="project_id" value="{{ old('project_id', $formDefaults['project_id']) }}">
 
                                 <div
-                                    class="absolute left-0 right-0 top-full z-20 mt-2 rounded border border-ocean/15 bg-white p-3 shadow-md"
+                                    class="absolute left-0 right-0 top-full z-20 mt-2 max-h-[min(28rem,70vh)] overflow-y-auto overscroll-contain rounded border border-ocean/15 bg-white p-3 shadow-md sm:overflow-visible"
                                     id="donation-project-menu"
                                     aria-labelledby="donation-project-picker-label"
                                     hidden
@@ -119,7 +119,7 @@
                                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         <section class="min-w-0">
                                             <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted">Countries</h3>
-                                            <div class="grid gap-1">
+                                            <div class="grid gap-1 sm:max-h-72 sm:overflow-y-auto sm:overscroll-contain sm:pr-1">
                                                 @foreach ($projectsByCountry as $country => $projects)
                                                     <button
                                                         class="flex min-h-11 w-full items-center justify-between gap-3 rounded px-3 text-left text-base text-ink transition hover:bg-mist aria-[pressed=true]:bg-ocean aria-[pressed=true]:text-mist aria-[pressed=true]:font-semibold"
@@ -144,7 +144,7 @@
                                             <p class="py-2 text-sm text-ink-muted" id="donation-project-list-prompt">
                                                 Select a country to see its projects.
                                             </p>
-                                            <div class="grid gap-1" id="donation-project-list">
+                                            <div class="grid gap-1 sm:max-h-72 sm:overflow-y-auto sm:overscroll-contain sm:pr-1" id="donation-project-list">
                                                 @foreach ($projectsByCountry as $country => $projects)
                                                     @foreach ($projects as $project)
                                                         <button

@@ -54,7 +54,7 @@ enum FishCriterion: string
         return match ($this) {
             self::Registered => 'Has an account',
             self::DonationCount => 'Number of donations',
-            self::DonationTotal => 'Total donated (in cents)',
+            self::DonationTotal => 'Total amount donated',
             self::DonatedToCountry => 'Donated to a country',
         };
     }

@@ -67,8 +67,11 @@
         <section class="mx-auto mt-10 max-w-3xl px-4" aria-label="Article">
             <p class="whitespace-pre-line text-base leading-8">{{ $article->text }}</p>
 
-            <div class="mt-12 text-center">
+            <div class="mt-12 flex flex-col items-center">
                 <x-donate-button :href="$donateUrl">Donate to this location</x-donate-button>
+
+                <h2 class="mt-10 mb-4 font-mono text-xl font-bold text-ink">Share this project</h2>
+                <x-share-buttons :url="route('updates.show', $article)" :title="$article->title" />
             </div>
         </section>
     </article>

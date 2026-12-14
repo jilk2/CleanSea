@@ -109,7 +109,20 @@
     }
 
     .form-input {
-        @apply min-h-11 w-full rounded border border-ink/50 bg-white px-3 text-base font-normal text-ink placeholder:text-ink-muted focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean;
+        @apply min-h-11 w-full rounded border border-ink/50 bg-white px-3 text-base font-normal text-ink placeholder:text-ink-muted focus:border-ocean focus:outline-none focus:ring-2 focus:ring-ocean aria-[invalid=true]:border-red-700;
+    }
+
+    .form-textarea {
+        @apply form-input py-2.5 leading-relaxed;
+    }
+
+    /* The browse button of a file input looks like a small outline button. */
+    .form-file {
+        @apply form-input py-1.5 file:mr-4 file:min-h-8 file:cursor-pointer file:rounded file:border-2 file:border-solid file:border-ocean file:bg-white file:px-3 file:text-sm file:font-bold file:text-ocean hover:file:bg-ocean hover:file:text-mist;
+    }
+
+    .form-hint {
+        @apply text-sm font-normal text-ink-muted;
     }
 
     .form-error {

@@ -2,18 +2,40 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Archivable;
+use Database\Factories\ArticleFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Article extends Model
 {
+    /** @use HasFactory<ArticleFactory> */
+    use Archivable, HasFactory;
+
     protected $fillable = [
+        'project_id',
         'title',
+        'summary',
         'text',
         'image_path',
     ];
 
-    public function project()
+    /**
+     * @return BelongsTo<Project, $this>
+     */
+    public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class);
+    }
+
+    /**
+     * The administrator who wrote the article.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
     }
 }

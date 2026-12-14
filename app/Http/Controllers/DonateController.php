@@ -352,6 +352,7 @@ class DonateController extends Controller
     private function articlesForProjects(Collection $projects, ?int $linkedArticleId): Collection
     {
         $articles = Article::query()
+            ->unarchived()
             ->whereIn('project_id', $projects->pluck('id'))
             ->latest()
             ->latest('id')

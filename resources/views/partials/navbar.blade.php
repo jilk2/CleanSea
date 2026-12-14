@@ -10,8 +10,8 @@
                @if (request()->routeIs('updates.*')) aria-current="page" @endif>
                 Updates
             </a>
-            <a href="{{ route('faq') }}"
-               class="ml-3 hidden rounded bg-[#003b55] px-8 py-2 text-[16px] uppercase text-white md:block">
+            <a href="{{ route('faq') }}" @class(['btn-primary hidden md:inline-flex', 'bg-ocean-dark' => request()->routeIs('faq')])
+               @if (request()->routeIs('faq')) aria-current="page" @endif>
                 Support
             </a>
 
@@ -96,14 +96,8 @@
 
     <!-- Mobile menu -->
     <div id="mobile-menu" class="absolute inset-x-0 top-full z-30 grid gap-2 border-b border-blue-950 bg-white p-3 shadow-lg md:hidden" x-show="open" x-cloak>
-        <a href="{{ route('updates.index') }}"
-           class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-            Updates
-        </a>
-        <a href="{{ route('faq') }}"
-           class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-            Support
-        </a>
+        <a href="{{ route('updates.index') }}" class="btn-primary">Updates</a>
+        <a href="{{ route('faq') }}" class="btn-primary">Support</a>
 
         @auth
             @can('access-admin')

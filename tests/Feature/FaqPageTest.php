@@ -6,5 +6,6 @@ it('renders the FAQ page', function () {
         ->assertSee('Frequently asked questions')
         ->assertSee('About CleanSea')
         ->assertSee('Donations')
-        ->assertSee('Account');
+        ->assertSee('Account')
+        ->assertSee('Still have a question?');
 });

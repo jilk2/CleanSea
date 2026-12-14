@@ -40,6 +40,8 @@ it('only shows a user their own support tickets', function () {
     $this->actingAs($owner)
         ->get(route('tickets.index'))
         ->assertOk()
+        ->assertSee('Support')
+        ->assertSee('Create ticket')
         ->assertSee('My ticket')
         ->assertDontSee('Other ticket');
 });

@@ -16,7 +16,7 @@
             </a>
             <a href="{{ route('faq') }}"
                class="ml-3 hidden rounded bg-[#003b55] px-8 py-2 text-[16px] uppercase text-white md:block">
-                FAQ
+                Support
             </a>
 
         </div>
@@ -60,10 +60,6 @@
                         <a href="{{ route('account.donations.monthly') }}"
                            class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
                             Manage donations
-                        </a>
-                        <a href="{{ route('tickets.index') }}"
-                           class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
-                            Support tickets
                         </a>
                         <a href="{{ route('profile.edit') }}"
                            class="block border-b border-blue-950 px-4 py-3 text-[14px] uppercase text-[#003b55] transition-colors hover:bg-[#003b55] hover:text-white">
@@ -117,7 +113,7 @@
         </a>
         <a href="{{ route('faq') }}"
            class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-            FAQ
+            Support
         </a>
 
         @auth
@@ -136,10 +132,6 @@
             <a href="{{ route('account.donations.monthly') }}"
                class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
                 Manage donations
-            </a>
-            <a href="{{ route('tickets.index') }}"
-               class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
-                Support tickets
             </a>
             <a href="{{ route('profile.edit') }}"
                class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">

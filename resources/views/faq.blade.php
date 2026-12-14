@@ -1,5 +1,7 @@
 <x-layout title="FAQ">
-    <main class="min-h-screen bg-[#f4f4f4] font-mono text-[#003a5c]">
+    <main
+        class="min-h-screen bg-[#f4f4f4] font-mono text-[#003a5c]"
+    >
         <section class="bg-[#003b55] px-5 py-12 text-white sm:py-16">
             <div class="mx-auto max-w-5xl">
                 <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-300">
@@ -147,7 +149,7 @@
                         @auth
                             <a href="{{ route('tickets.index') }}"
                                class="mt-5 inline-block rounded-sm bg-cyan-400 px-5 py-2 text-xs font-bold uppercase text-[#003b55] hover:bg-cyan-300">
-                                Submit a ticket
+                                Go to tickets
                             </a>
                         @else
                             <a href="{{ route('login') }}"
@@ -160,5 +162,6 @@
                 </div>
             </div>
         </section>
+
     </main>
 </x-layout>

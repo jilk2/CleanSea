@@ -102,9 +102,6 @@ Route::middleware('auth')->group(function () {
     Route::get('/settings/privacy', [PrivacySettingsController::class, 'edit'])->name('settings.privacy');
     Route::post('/settings/privacy/newsletter', [PrivacySettingsController::class, 'subscribeToNewsletter'])->name('settings.newsletter.subscribe');
     Route::delete('/settings/privacy/newsletter', [PrivacySettingsController::class, 'unsubscribeFromNewsletter'])->name('settings.newsletter.unsubscribe');
-
-    Route::get('/tickets', [SupportTicketController::class, 'index'])->name('tickets.index');
-    Route::post('/tickets', [SupportTicketController::class, 'store'])->name('tickets.store');
 });
 
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {

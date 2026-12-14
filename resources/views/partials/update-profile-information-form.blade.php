@@ -21,16 +21,34 @@
             <label class="form-label" for="name">
                 {{ __('Name') }}
                 <input class="form-input"
-                    id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
+                       id="name" name="name" type="text" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
             </label>
             <x-input-error class="mt-2" :messages="$errors->get('name')" />
+        </div>
+
+        <div>
+            <label class="form-label" for="surname">
+                {{ __('Surname') }}
+                <input class="form-input"
+                       id="surname" name="surname" type="text" value="{{ old('surname', $user->surname) }}" required autocomplete="family-name">
+            </label>
+            <x-input-error class="mt-2" :messages="$errors->get('surname')" />
+        </div>
+
+        <div>
+            <label class="form-label" for="display_name">
+                {{ __('Display name') }}
+                <input class="form-input"
+                       id="display_name" name="display_name" type="text" value="{{ old('display_name', $user->display_name) }}">
+            </label>
+            <x-input-error class="mt-2" :messages="$errors->get('display_name')" />
         </div>
 
         <div>
             <label class="form-label" for="email">
                 {{ __('Email') }}
                 <input class="form-input"
-                    id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="username">
+                       id="email" name="email" type="email" value="{{ old('email', $user->email) }}" required autocomplete="username">
             </label>
             <x-input-error class="mt-2" :messages="$errors->get('email')" />
 

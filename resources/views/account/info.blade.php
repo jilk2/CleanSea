@@ -16,7 +16,7 @@
         </div>
     </dl>
 
-    <img src="{{ asset('storage/images/bottles.jpg') }}"
+    <img src="{{ asset('images/bottles.jpg') }}"
          alt=""
          class="mt-2 h-32 w-40 rounded object-contain object-left">
 

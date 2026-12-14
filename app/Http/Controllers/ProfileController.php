@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -35,6 +36,38 @@ class ProfileController extends Controller
         $request->user()->save();
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
+    }
+
+    public function updatePhoto(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'profile_image' => [
+                'required',
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:2048',
+                'dimensions:max_width=2048,max_height=2048',
+            ],
+        ]);
+
+        $user = $request->user();
+        $previousProfileImagePath = $user->image_path;
+        $newProfileImagePath = $validated['profile_image']->store('profile-images', 'public');
+
+        if ($newProfileImagePath === false) {
+            return back()->withErrors([
+                'profile_image' => 'The profile picture could not be saved.',
+            ]);
+        }
+
+        $user->image_path = $newProfileImagePath;
+        $user->save();
+
+        if ($previousProfileImagePath !== null) {
+            Storage::disk('public')->delete($previousProfileImagePath);
+        }
+
+        return back();
     }
 
     /**

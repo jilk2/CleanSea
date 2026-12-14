@@ -13,13 +13,32 @@
         <div class="mx-auto flex max-w-5xl flex-col gap-8 md:flex-row md:gap-12">
             <aside class="flex flex-col items-center gap-4 md:w-56 md:shrink-0" aria-label="Your profile">
                 <div class="flex items-center gap-3">
-                    <h1 class="font-mono text-2xl font-bold">{{ $user->name }}</h1>
-                    <span class="rounded bg-ocean px-3 py-1 text-sm font-semibold text-mist">Tag</span>
+                    <h1 class="font-mono text-2xl font-bold">{{ $user->display_name ?: $user->name }}</h1>
                 </div>
 
-                <img src="{{ asset('storage/images/profile-placeholder.png') }}"
-                     alt=""
-                     class="h-44 w-44 rounded-full border-[3px] border-ink object-cover">
+                <form method="POST" action="{{ route('profile.photo.update') }}" enctype="multipart/form-data">
+                    @csrf
+                    <label for="profile_image" class="group relative block cursor-pointer">
+                        <img src="{{ $user->image_path
+            ? asset('storage/' . $user->image_path)
+            : asset('images/profile-placeholder.png') }}"
+                             alt="{{ $user->display_name ?: $user->name }} profile picture"
+                             class="h-44 w-44 rounded-full border-[3px] border-ink object-cover">
+
+                        <span class="pointer-events-none absolute inset-0 flex items-center justify-center rounded-full bg-ink/75 px-4 text-center text-sm font-semibold text-mist opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+            Click to choose a new profile picture
+        </span>
+
+                        <input id="profile_image"
+                               name="profile_image"
+                               type="file"
+                               accept="image/jpeg,image/png,image/webp"
+                               aria-label="Choose a new profile picture"
+                               class="sr-only"
+                               onchange="this.form.submit()">
+                    </label>
+                    <x-input-error class="mt-2" :messages="$errors->get('profile_image')" />
+                </form>
 
                 {{-- Places for badges later. --}}
                 <div class="flex gap-3" aria-hidden="true">
@@ -30,7 +49,7 @@
 
                 <p class="text-base">Member since {{ $user->created_at->format('d-m-Y') }}</p>
 
-                <a href="{{ route('profile.edit') }}" class="btn-primary">Edit profile</a>
+                <a href="{{ route('profile.edit') }}" class="btn-primary">Edit profile information</a>
             </aside>
 
             <div class="min-w-0 flex-1">

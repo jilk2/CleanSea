@@ -40,7 +40,7 @@ enum FishCriterion: string
     {
         return match ($this) {
             self::Registered => 'Make an account.',
-            self::DonationCount => $value === 1 ? 'Make your first donation.' : "Make {$value} donations.",
+            self::DonationCount => $value === '1' ? 'Make your first donation.' : "Make {$value} donations.",
             self::DonationTotal => 'Donate €'.number_format((int) $value / 100, 2).' in total.',
             self::DonatedToCountry => "Make a donation to {$value}.",
         };

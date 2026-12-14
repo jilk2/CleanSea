@@ -4,8 +4,9 @@
             <img src="{{ asset('images/logo-without-name.png') }}" alt="CleanSea home" class="h-10 w-auto sm:h-32">
             <nav aria-label="Footer">
                 <ul class="space-y-3 text-lg">
-                    <li><a href="{{ url('/about') }}" class="underline underline-offset-4 hover:text-[#00cbe1]">About us</a></li>
-                    <li><a href="{{ url('/faq') }}" class="underline underline-offset-4 hover:text-[#00cbe1]">FAQ</a></li>
+                    <li><a href="{{ url('/') }}" class="underline underline-offset-4 hover:text-[#00cbe1]">About us</a></li>
+                    <li><a href="{{ url('/updates') }}" class="underline underline-offset-4 hover:text-[#00cbe1]">Updates</a></li>
+                    <li><a href="{{ url('/faq') }}" class="underline underline-offset-4 hover:text-[#00cbe1]">Support</a></li>
                 </ul>
             </nav>
         </div>

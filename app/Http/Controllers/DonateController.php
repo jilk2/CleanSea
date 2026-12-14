@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Mail\MonthlyDonationStarted;
+use App\Mail\DonationConfirmed;
 use App\Models\Article;
 use App\Models\Donate;
 use App\Models\Project;
@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use App\Mail\DonationConfirmed;
 
 class DonateController extends Controller
 {
@@ -271,15 +270,9 @@ class DonateController extends Controller
         $unpaidDonation->markAsPaid();
         $unpaidDonation->user?->recordDonationForStreak();
         $unpaidDonation->user->awardFish();
-        
 
-        if ($unpaidDonation->monthly) {
-            Mail::to($unpaidDonation->user)->send(new MonthlyDonationStarted($unpaidDonation));
-            $unpaidDonation->update(['confirmation_sent_at' => now()]);
-        } else {
-            Mail::to($unpaidDonation->user)->send(new DonationConfirmed($unpaidDonation));
-            $unpaidDonation->update(['confirmation_sent_at' => now()]);
-        }
+        Mail::to($unpaidDonation->user)->send(new DonationConfirmed($unpaidDonation));
+        $unpaidDonation->update(['confirmation_sent_at' => now()]);
 
         $details = $request->session()->get('pending_payment.details');
 

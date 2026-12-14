@@ -209,7 +209,8 @@ if (form) {
     projectPickerToggle.addEventListener('click', () => {
         setProjectPickerOpen(projectPickerMenu.hidden);
     });
-    form.querySelector('#donation-project-info-toggle').addEventListener('click', () => {
+    // The article "?" button only exists on the donate page, not on the edit page.
+    form.querySelector('#donation-project-info-toggle')?.addEventListener('click', () => {
         setProjectPickerOpen(false);
         window.dispatchEvent(new CustomEvent('open-modal', { detail: 'donation-project-article' }));
     });

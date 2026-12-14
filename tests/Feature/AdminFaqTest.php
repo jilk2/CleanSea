@@ -40,6 +40,7 @@ it('adds a FAQ article', function () {
     $this
         ->actingAs($this->admin)
         ->post(route('admin.faqs.store'), [
+            'topic' => Faq::TOPIC_DONATIONS,
             'question' => 'Where does my donation go?',
             'answer' => 'To the cleanup project you choose.',
         ])
@@ -47,15 +48,17 @@ it('adds a FAQ article', function () {
         ->assertSessionHas('status', 'The FAQ article has been added.');
 
     expect(Faq::query()->sole())
+        ->topic->toBe(Faq::TOPIC_DONATIONS)
         ->question->toBe('Where does my donation go?')
         ->answer->toBe('To the cleanup project you choose.');
 });
 
-it('requires a question and an answer', function () {
+it('requires a topic, a question and an answer', function () {
     $this
         ->actingAs($this->admin)
         ->post(route('admin.faqs.store'), [])
         ->assertSessionHasErrors([
+            'topic' => 'The topic field is required.',
             'question' => 'The question field is required.',
             'answer' => 'The answer field is required.',
         ]);
@@ -63,18 +66,33 @@ it('requires a question and an answer', function () {
     expect(Faq::query()->count())->toBe(0);
 });
 
+it('rejects a topic the FAQ page does not have', function () {
+    $this
+        ->actingAs($this->admin)
+        ->post(route('admin.faqs.store'), [
+            'topic' => 'shipping',
+            'question' => 'Question?',
+            'answer' => 'Answer.',
+        ])
+        ->assertSessionHasErrors(['topic' => 'The selected topic is invalid.']);
+
+    expect(Faq::query()->count())->toBe(0);
+});
+
 it('updates a FAQ article', function () {
-    $faq = Faq::factory()->create();
+    $faq = Faq::factory()->create(['topic' => Faq::TOPIC_ABOUT]);
 
     $this
         ->actingAs($this->admin)
         ->put(route('admin.faqs.update', $faq), [
+            'topic' => Faq::TOPIC_ACCOUNT,
             'question' => 'Updated question?',
             'answer' => 'Updated answer.',
         ])
         ->assertRedirect(route('admin.faqs.index'));
 
     expect($faq->fresh())
+        ->topic->toBe(Faq::TOPIC_ACCOUNT)
         ->question->toBe('Updated question?')
         ->answer->toBe('Updated answer.');
 });

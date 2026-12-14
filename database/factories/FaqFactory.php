@@ -18,8 +18,19 @@ class FaqFactory extends Factory
     public function definition(): array
     {
         return [
+            'topic' => fake()->randomElement(array_keys(Faq::TOPICS)),
             'question' => rtrim(fake()->sentence(), '.').'?',
             'answer' => fake()->paragraph(),
         ];
+    }
+
+    /**
+     * Indicate that the FAQ article is archived and hidden from visitors.
+     */
+    public function archived(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'archived_at' => now(),
+        ]);
     }
 }

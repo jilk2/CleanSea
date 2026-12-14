@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Models\Faq;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class FaqRequest extends FormRequest
 {
@@ -21,6 +23,7 @@ class FaqRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'topic' => ['required', 'string', Rule::in(array_keys(Faq::TOPICS))],
             'question' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string'],
         ];

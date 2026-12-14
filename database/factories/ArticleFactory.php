@@ -28,4 +28,14 @@ class ArticleFactory extends Factory
             'image_path' => 'images/update-header1.png',
         ];
     }
+
+    /**
+     * Indicate that the article is archived and hidden from visitors.
+     */
+    public function archived(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'archived_at' => now(),
+        ]);
+    }
 }

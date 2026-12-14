@@ -15,8 +15,10 @@ class DashboardController extends Controller
     public function index(): View
     {
         return view('admin.dashboard', [
-            'articleCount' => Article::query()->count(),
-            'faqCount' => Faq::query()->count(),
+            'articleCount' => Article::query()->unarchived()->count(),
+            'archivedArticleCount' => Article::query()->whereNotNull('archived_at')->count(),
+            'faqCount' => Faq::query()->unarchived()->count(),
+            'archivedFaqCount' => Faq::query()->whereNotNull('archived_at')->count(),
             'latestArticles' => Article::query()->latest()->limit(5)->get(),
         ]);
     }

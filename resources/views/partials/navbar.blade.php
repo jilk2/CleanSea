@@ -101,12 +101,15 @@
         </a>
 
         @auth
+            @can('access-admin')
+                <a href="{{ route('admin.dashboard') }}" class="btn-primary">Dashboard</a>
+            @endcan
+            @cannot('access-admin')
             <a href="{{ route('account') }}" class="btn-primary">Profile</a>
+            @endcannot
             <a href="{{ route('account.fishdex') }}" class="btn-primary">Fishdex</a>
             <a href="{{ route('profile.edit') }}" class="btn-primary">Settings</a>
-            @can('access-admin')
-                <a href="{{ route('admin.dashboard') }}" class="btn-primary">Admin dashboard</a>
-            @endcan
+
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn-outline w-full">Log out</button>

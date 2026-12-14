@@ -10,6 +10,7 @@
                 <span class="font-mono text-4xl font-bold text-ocean">{{ $articleCount }}</span>
                 {{ Str::plural('article', $articleCount) }} published
             </p>
+            <p class="text-sm text-ink-muted">{{ $archivedArticleCount }} archived</p>
             <div class="mt-auto flex flex-wrap gap-3">
                 <a href="{{ route('admin.articles.create') }}" class="btn-primary">New article</a>
                 <a href="{{ route('admin.articles.index') }}" class="btn-outline">Manage articles</a>
@@ -22,6 +23,7 @@
                 <span class="font-mono text-4xl font-bold text-ocean">{{ $faqCount }}</span>
                 {{ Str::plural('question', $faqCount) }} answered
             </p>
+            <p class="text-sm text-ink-muted">{{ $archivedFaqCount }} archived</p>
             <div class="mt-auto flex flex-wrap gap-3">
                 <a href="{{ route('admin.faqs.create') }}" class="btn-primary">New FAQ article</a>
                 <a href="{{ route('admin.faqs.index') }}" class="btn-outline">Manage FAQ articles</a>
@@ -39,7 +41,12 @@
                 @foreach ($latestArticles as $article)
                     <li class="flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <p class="font-semibold text-ink">{{ $article->title }}</p>
+                            <p class="font-semibold text-ink">
+                                {{ $article->title }}
+                                @if ($article->isArchived())
+                                    <x-admin.archive-status :archived="true" class="ml-2 align-middle" />
+                                @endif
+                            </p>
                             <p class="text-sm text-ink-muted">{{ $article->created_at->format('d F Y') }}</p>
                         </div>
                         <a href="{{ route('admin.articles.edit', $article) }}" class="link text-sm">Edit</a>

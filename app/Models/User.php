@@ -19,7 +19,6 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  * @property Carbon|null $streak_month The first day of the last month that counted towards the streak.
  * @property bool $admin Whether the user may open the admin dashboard. Never mass assignable.
  */
-#[Fillable(['name', 'surname', 'email', 'password'])]
 #[Fillable(['name', 'surname', 'display_name', 'email', 'password', 'image_path'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable

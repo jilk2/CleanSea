@@ -10,7 +10,7 @@
         <header>
             <img
                 src="{{ asset($article->image_path) }}"
-                alt=""
+                alt="{{ asset($article->title) }}"
                 class="h-56 w-full object-cover md:h-72"
             />
 

@@ -8,9 +8,8 @@ use App\Http\Controllers\MonthlyDonationController;
 use App\Http\Controllers\NewsletterSubscriptionController;
 use App\Http\Controllers\PrivacySettingsController;
 use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\FishController;
 use App\Http\Controllers\ProjectController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\SupportTicketController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -21,10 +20,6 @@ Route::get('/faq', function () {
 })->name('faq');
 
 Route::get('/account', function () {
-    if (! auth()->check()) {
-        return redirect()->route('register');
-    }
-
     $user = auth()->user();
     $user->refreshStreak();
 
@@ -45,7 +40,7 @@ Route::get('/account', function () {
         ->sum('amount') / 100 * 53.1;
 
     return view('account.info', compact('user', 'totalDonations', 'latestDonation', 'totalImpact'));
-})->name('account');
+})->middleware('auth')->name('account');
 
 Route::get('/account/fishdex', [FishController::class, 'index'])
     ->middleware('auth')

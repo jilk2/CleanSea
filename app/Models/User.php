@@ -49,6 +49,14 @@ class User extends Authenticatable
     }
 
     /**
+     * @return HasMany<SupportTicket, $this>
+     */
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class);
+    }
+
+    /**
      * @return HasOne<NewsletterSubscriber, $this>
      */
     public function newsletterSubscription(): HasOne

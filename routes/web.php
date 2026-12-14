@@ -96,6 +96,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/tickets', [SupportTicketController::class, 'index'])->name('tickets.index');
+    Route::post('/tickets', [SupportTicketController::class, 'store'])->name('tickets.store');
     Route::get('/settings/privacy', [PrivacySettingsController::class, 'edit'])->name('settings.privacy');
     Route::post('/settings/privacy/newsletter', [PrivacySettingsController::class, 'subscribeToNewsletter'])->name('settings.newsletter.subscribe');
     Route::delete('/settings/privacy/newsletter', [PrivacySettingsController::class, 'unsubscribeFromNewsletter'])->name('settings.newsletter.unsubscribe');

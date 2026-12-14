@@ -73,8 +73,10 @@
                     Login
                 </a>
             @endauth
+
         </div>
 
+        <!-- Donate Now + menu toggle (mobile) -->
         <div class="flex items-center gap-2 md:hidden">
             <x-donate-button :href="route('donate.create')" class="btn-sm">Donate</x-donate-button>
             <button type="button"

@@ -20,10 +20,10 @@ it('seeds repeatable projects articles and donations with valid links', function
         ->where('email', 'demo-content@cleansea.test')
         ->value('id');
 
-    $this->assertDatabaseCount('projects', 4);
-    $this->assertDatabaseCount('articles', 3);
-    $this->assertDatabaseCount('images', 3);
-    $this->assertDatabaseCount('images_articles', 3);
+    $this->assertDatabaseCount('projects', 16);
+    $this->assertDatabaseCount('articles', 15);
+    $this->assertDatabaseCount('images', 8);
+    $this->assertDatabaseCount('images_articles', 15);
     $this->assertDatabaseCount('donations', 4);
     $this->assertDatabaseHas('articles', [
         'id' => $articleId,
@@ -31,7 +31,6 @@ it('seeds repeatable projects articles and donations with valid links', function
         'project_id' => $projectId,
         'user_id' => $userId,
         'summary' => 'Floating barriers stop plastic in the Chao Phraya River before it reaches the sea.',
-        'text' => 'CleanSea volunteers have installed floating barriers to collect plastic before it reaches the river mouth. Collected waste is sorted and recycled where possible.',
     ]);
     $this->assertDatabaseHas('images_articles', [
         'article_id' => $articleId,

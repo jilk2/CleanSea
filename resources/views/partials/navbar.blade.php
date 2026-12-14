@@ -10,6 +10,11 @@
                @if (request()->routeIs('updates.*')) aria-current="page" @endif>
                 Updates
             </a>
+            <a href="{{ route('faq') }}"
+               class="ml-3 hidden rounded bg-[#003b55] px-8 py-2 text-[16px] uppercase text-white md:block">
+                Support
+            </a>
+
         </div>
 
         <div class="hidden items-center gap-3 md:flex">
@@ -35,15 +40,23 @@
                          x-transition:enter="transition ease-out duration-150"
                          x-transition:enter-start="opacity-0 -translate-y-1"
                          x-transition:enter-end="opacity-100 translate-y-0">
+                        @can('access-admin')
+                            <a href="{{ route('admin.dashboard') }}" class="block border-b border-ocean/20 px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
+                                Dashboard
+                            </a>
+                        @endcan
+                        @cannot('access-admin') 
                         <a href="{{ route('account') }}" class="block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
                             Profile
                         </a>
+                        @endcannot
                         <a href="{{ route('account.fishdex') }}" class="block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
                             Fishdex
                         </a>
-                        <a href="{{ route('profile.edit') }}" class="block border-b border-ocean/20 px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
+                        <a href="{{ route('profile.edit') }}" @class(['block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist', 'border-b border-ocean/20' => Gate::denies('access-admin')])>
                             Settings
                         </a>
+
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button type="submit" class="block w-full px-4 py-3 text-left text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
@@ -60,8 +73,10 @@
                     Login
                 </a>
             @endauth
+
         </div>
 
+        <!-- Donate Now + menu toggle (mobile) -->
         <div class="flex items-center gap-2 md:hidden">
             <x-donate-button :href="route('donate.create')" class="btn-sm">Donate</x-donate-button>
             <button type="button"
@@ -79,13 +94,27 @@
         </div>
     </div>
 
-    <div id="mobile-menu" class="absolute inset-x-0 top-full z-30 grid gap-2 border-b border-ocean/20 bg-white p-4 shadow-lg md:hidden" x-show="open" x-cloak>
-        <a href="{{ route('updates.index') }}" class="btn-primary">Updates</a>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="absolute inset-x-0 top-full z-30 grid gap-2 border-b border-blue-950 bg-white p-3 shadow-lg md:hidden" x-show="open" x-cloak>
+        <a href="{{ route('updates.index') }}"
+           class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
+            Updates
+        </a>
+        <a href="{{ route('faq') }}"
+           class="rounded bg-[#003b55] px-4 py-3 text-center text-[16px] uppercase text-white">
+            Support
+        </a>
 
         @auth
+            @can('access-admin')
+                <a href="{{ route('admin.dashboard') }}" class="btn-primary">Dashboard</a>
+            @endcan
+            @cannot('access-admin')
             <a href="{{ route('account') }}" class="btn-primary">Profile</a>
+            @endcannot
             <a href="{{ route('account.fishdex') }}" class="btn-primary">Fishdex</a>
             <a href="{{ route('profile.edit') }}" class="btn-primary">Settings</a>
+
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn-outline w-full">Log out</button>

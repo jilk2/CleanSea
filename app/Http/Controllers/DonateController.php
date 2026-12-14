@@ -268,6 +268,9 @@ class DonateController extends Controller
         ]);
 
         $unpaidDonation->markAsPaid();
+        $unpaidDonation->user?->recordDonationForStreak();
+        $unpaidDonation->user->awardFish();
+        
 
         if ($unpaidDonation->monthly) {
             Mail::to($unpaidDonation->user)->send(new MonthlyDonationStarted($unpaidDonation));
@@ -352,6 +355,7 @@ class DonateController extends Controller
     private function articlesForProjects(Collection $projects, ?int $linkedArticleId): Collection
     {
         $articles = Article::query()
+            ->unarchived()
             ->whereIn('project_id', $projects->pluck('id'))
             ->latest()
             ->latest('id')

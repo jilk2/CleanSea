@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\NewsletterSubscriber;
 use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -34,6 +35,7 @@ class RegisteredUserController extends Controller
             'surname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'newsletter' => ['nullable', 'boolean'],
         ]);
 
         $user = User::create([
@@ -43,7 +45,13 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // A subscription made earlier in the footer with this email is linked to the new account as well.
+        if ($request->boolean('newsletter') || NewsletterSubscriber::query()->where('email', $user->email)->exists()) {
+            NewsletterSubscriber::subscribe($user->email, $user);
+        }
+
         event(new Registered($user));
+        $user->awardFish();
 
         Auth::login($user);
 

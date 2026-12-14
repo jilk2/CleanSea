@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -10,7 +11,12 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $streak Number of consecutive calendar months with at least one donation.
+ * @property Carbon|null $streak_month The first day of the last month that counted towards the streak.
+ */
 #[Fillable(['name', 'surname', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -28,6 +34,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'streak' => 'integer',
+            'streak_month' => 'date',
         ];
     }
 
@@ -37,5 +45,77 @@ class User extends Authenticatable
     public function donations(): HasMany
     {
         return $this->hasMany(Donate::class);
+    }
+
+    /**
+     * Count a paid donation towards the streak. Donating at least once in every calendar month
+     * grows the streak by one per month; a second donation in the same month changes nothing.
+     */
+    public function recordDonationForStreak(): void
+    {
+        $this->refreshStreak();
+
+        $currentMonth = now()->startOfMonth();
+
+        if ($this->streak_month?->equalTo($currentMonth)) {
+            return;
+        }
+
+        $continuesStreak = $this->streak_month?->equalTo($currentMonth->copy()->subMonthNoOverflow()) ?? false;
+
+        $this->forceFill([
+            'streak' => $continuesStreak ? (int) $this->streak + 1 : 1,
+            'streak_month' => $currentMonth,
+        ])->save();
+    }
+
+    /**
+     * Check whether the streak is still valid. A running monthly donation that was already active in the
+     * last counted month keeps the streak going for every month since. Otherwise the streak survives only
+     * while the last donation was this month or last month, so there is still time to donate this month.
+     */
+    public function refreshStreak(): void
+    {
+        if ($this->streak_month === null) {
+            if ((int) $this->streak !== 0) {
+                $this->forceFill(['streak' => 0])->save();
+            }
+
+            return;
+        }
+
+        $currentMonth = now()->startOfMonth();
+        $monthsSinceLastDonation = (int) $this->streak_month->diffInMonths($currentMonth);
+
+        if ($monthsSinceLastDonation <= 0) {
+            return;
+        }
+
+        if ($this->hasMonthlyDonationRunningSince($this->streak_month)) {
+            $this->forceFill([
+                'streak' => (int) $this->streak + $monthsSinceLastDonation,
+                'streak_month' => $currentMonth,
+            ])->save();
+
+            return;
+        }
+
+        if ($monthsSinceLastDonation > 1) {
+            $this->forceFill(['streak' => 0, 'streak_month' => null])->save();
+        }
+    }
+
+    /**
+     * Whether a paid monthly donation that is not paused or stopped was already running in the given month.
+     */
+    private function hasMonthlyDonationRunningSince(CarbonInterface $month): bool
+    {
+        return $this->donations()
+            ->where('monthly', true)
+            ->where('status', Donate::STATUS_FULFILLED)
+            ->whereNull('paused_at')
+            ->whereNull('stopped_at')
+            ->where('created_at', '<=', $month->copy()->endOfMonth())
+            ->exists();
     }
 }

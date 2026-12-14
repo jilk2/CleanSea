@@ -268,6 +268,7 @@ class DonateController extends Controller
         ]);
 
         $unpaidDonation->markAsPaid();
+        $unpaidDonation->user?->recordDonationForStreak();
 
         if ($unpaidDonation->monthly) {
             Mail::to($unpaidDonation->user)->send(new MonthlyDonationStarted($unpaidDonation));

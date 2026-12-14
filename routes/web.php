@@ -18,6 +18,7 @@ Route::get('/account', function () {
     }
 
     $user = auth()->user();
+    $user->refreshStreak();
 
     $totalDonations = DB::table('donations')
         ->where('user_id', $user->id)

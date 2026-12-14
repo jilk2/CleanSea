@@ -4,7 +4,7 @@
     <dl class="grid gap-4">
         <div>
             <dt class="inline font-semibold">Current streak:</dt>
-            <dd class="inline">1</dd>
+            <dd class="inline">{{ trans_choice(':count month|:count months', (int) $user->streak) }}</dd>
         </div>
         <div>
             <dt class="inline font-semibold">Total donations:</dt>

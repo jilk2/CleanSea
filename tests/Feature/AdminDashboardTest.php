@@ -2,6 +2,7 @@
 
 use App\Models\Article;
 use App\Models\Faq;
+use App\Models\Project;
 use App\Models\User;
 
 it('sends guests to the login page', function () {
@@ -24,6 +25,17 @@ it('shows administrators how many articles and FAQ articles there are', function
         ->get(route('admin.dashboard'))
         ->assertOk()
         ->assertSeeInOrder(['2', 'articles published', '3', 'questions answered']);
+});
+
+it('shows administrators how many projects are in progress and completed', function () {
+    Project::factory()->count(2)->create(['status' => Project::STATUS_IN_PROGRESS]);
+    Project::factory()->create(['status' => Project::STATUS_COMPLETED]);
+
+    $this
+        ->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSeeInOrder(['2', 'projects in progress', '1 completed']);
 });
 
 it('links to the admin dashboard from the navigation only for administrators', function (bool $isAdmin) {

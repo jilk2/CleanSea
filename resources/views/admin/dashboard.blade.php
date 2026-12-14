@@ -29,6 +29,31 @@
                 <a href="{{ route('admin.faqs.index') }}" class="btn-outline">Manage FAQ articles</a>
             </div>
         </section>
+
+        <section class="card flex flex-col gap-4" aria-labelledby="projects-overview-heading">
+            <h2 class="section-title" id="projects-overview-heading">Projects</h2>
+            <p class="text-base">
+                <span class="font-mono text-4xl font-bold text-ocean">{{ $activeProjectCount }}</span>
+                {{ Str::plural('project', $activeProjectCount) }} in progress
+            </p>
+            <p class="text-sm text-ink-muted">{{ $completedProjectCount }} completed</p>
+            <div class="mt-auto flex flex-wrap gap-3">
+                <a href="{{ route('admin.projects.create') }}" class="btn-primary">New project</a>
+                <a href="{{ route('admin.projects.index') }}" class="btn-outline">Manage projects</a>
+            </div>
+        </section>
+
+        <section class="card flex flex-col gap-4" aria-labelledby="fish-overview-heading">
+            <h2 class="section-title" id="fish-overview-heading">Fishdex</h2>
+            <p class="text-base">
+                <span class="font-mono text-4xl font-bold text-ocean">{{ $fishCount }}</span>
+                fish to collect
+            </p>
+            <div class="mt-auto flex flex-wrap gap-3">
+                <a href="{{ route('admin.fish.create') }}" class="btn-primary">New fish</a>
+                <a href="{{ route('admin.fish.index') }}" class="btn-outline">Manage fishdex</a>
+            </div>
+        </section>
     </div>
 
     <section class="card" aria-labelledby="latest-articles-heading">

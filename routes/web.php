@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\ArchivedFaqController as AdminArchivedFaqControll
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
+use App\Http\Controllers\Admin\FishController as AdminFishController;
+use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
@@ -113,6 +115,9 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::resource('faqs', AdminFaqController::class)->except('show');
     Route::post('faqs/{faq}/archive', [AdminArchivedFaqController::class, 'store'])->name('faqs.archive');
     Route::delete('faqs/{faq}/archive', [AdminArchivedFaqController::class, 'destroy'])->name('faqs.unarchive');
+
+    Route::resource('projects', AdminProjectController::class)->except('show');
+    Route::resource('fish', AdminFishController::class)->except('show');
 });
 
 require __DIR__.'/auth.php';

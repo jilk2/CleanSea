@@ -47,6 +47,6 @@ class Article extends Model
      */
     public function favoritedBy(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'articles_users');
+        return $this->belongsToMany(User::class, 'article_user');
     }
 }

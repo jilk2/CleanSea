@@ -46,6 +46,20 @@
                         </details>
                     @endforeach
 
+                    @auth
+                        <div>
+                            <h2 class="border-b-[3px] border-ink pb-1 font-mono text-lg font-bold">Favorites</h2>
+
+                            <label class="mt-3 flex cursor-pointer items-center gap-3 text-base">
+                                <input type="checkbox" name="favorites" value="1"
+                                       @checked(request()->boolean('favorites'))
+                                       onchange="this.form.submit()"
+                                       class="h-5 w-5 rounded border-ink/60 text-ocean focus:ring-ocean">
+                                Only my favorites
+                            </label>
+                        </div>
+                    @endauth
+
                     <a href="{{ url()->current() }}" class="link inline-block">Clear filters</a>
                 </aside>
 

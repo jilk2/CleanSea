@@ -53,12 +53,38 @@
                     <h1 class="mt-6 page-title text-2xl sm:text-3xl">{{ $article->title }}</h1>
                     <p class="mt-4 whitespace-pre-line text-lg leading-8">{{ $article->summary }}</p>
 
-                    <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:items-end sm:justify-between">
                         <a href="{{ route('updates.index') }}" class="btn-primary">
                             Back to updates
                         </a>
 
-                        <x-donate-button :href="$donateUrl">Donate to this location</x-donate-button>
+                        <div class="flex flex-col gap-3">
+                            @auth
+                                <form method="POST"
+                                      action="{{ $isFavorite ? route('updates.favorite.destroy', $article) : route('updates.favorite.store', $article) }}">
+                                    @csrf
+                                    @if ($isFavorite)
+                                        @method('DELETE')
+                                    @endif
+
+                                    <button type="submit"
+                                            class="btn-primary inline-flex w-full items-center justify-center gap-2"
+                                            aria-pressed="{{ $isFavorite ? 'true' : 'false' }}">
+                                        <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true"
+                                             fill="{{ $isFavorite ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2">
+                                            <path d="M11.48 3.5a.56.56 0 0 1 1.04 0l2.13 5.11 5.52.44c.5.04.7.66.32.99l-4.2 3.6 1.28 5.38a.56.56 0 0 1-.84.61L12 16.8l-4.73 2.83a.56.56 0 0 1-.84-.61l1.28-5.38-4.2-3.6a.56.56 0 0 1 .32-.99l5.52-.44 2.13-5.11Z"/>
+                                        </svg>
+                                        {{ $isFavorite ? 'Remove from favorites' : 'Add to favorites' }}
+                                    </button>
+                                </form>
+                            @else
+                                <p class="text-sm">
+                                    <a href="{{ route('login') }}" class="link">Log in</a> to save this update as a favorite.
+                                </p>
+                            @endauth
+
+                            <x-donate-button :href="$donateUrl">Donate to this location</x-donate-button>
+                        </div>
                     </div>
                 </div>
             </div>

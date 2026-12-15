@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -154,7 +155,7 @@ class User extends Authenticatable
     */
     public function fish(): BelongsToMany
     {
-        return $this->belongsToMany(Fish::class, 'fish_users')->withPivot('collected_at');
+        return $this->belongsToMany(Fish::class, 'fish_users')->withPivot('collected_at', 'badge_slot');
     }
 
     /**

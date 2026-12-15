@@ -8,10 +8,25 @@
         @foreach ($fish as $fishItem)
             <li class="aspect-square overflow-hidden rounded bg-aqua">
                 @if ($fishItem->collected)
-                    <img src="{{ asset('storage/' . $fishItem->image_path) }}"
-                         alt="{{ $fishItem->name }}"
-                         title="{{ $fishItem->name }}"
-                         class="h-full w-full object-cover">
+                    <form method="POST"
+                          action="{{ route('account.fishdex.badge', $fishItem) }}"
+                          data-badge-fish-form
+                          class="h-full">
+                        @csrf
+                        <input type="hidden" name="badge_slot" value="" data-badge-slot-input>
+
+                        <button type="submit"
+                                disabled
+                                title="{{ $fishItem->name }}"
+                                aria-label="Equip {{ $fishItem->name }} in the selected badge slot"
+                                class="h-full w-full disabled:cursor-not-allowed">
+                            <img src="{{ asset('storage/' . $fishItem->image_path) }}"
+                                 alt="{{ $fishItem->name }}"
+                                 data-still
+                                 data-unflip-on-error
+                                 class="h-full w-full object-contain -scale-x-100">
+                        </button>
+                    </form>
                 @else
                     <img src="{{ asset('images/fish/fish-question.png') }}"
                          alt="Undiscovered fish"

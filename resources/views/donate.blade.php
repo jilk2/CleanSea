@@ -185,6 +185,7 @@
                         </label>
                     </div>
 
+                    <div class="flex flex-wrap items-start justify-between gap-4">
                     <fieldset class="min-w-0 border-0 p-0">
                         <legend class="mb-2 text-base font-semibold text-ink">Currency</legend>
                         <div class="inline-flex gap-1 rounded border border-ocean/40 bg-white p-1">
@@ -198,6 +199,37 @@
                             </label>
                         </div>
                     </fieldset>
+
+                    {{-- The fish a donation to the selected country unlocks. donate.js shows the group of the selected country. --}}
+                    @foreach ($unlockableFishByCountry as $country => $unlockableFish)
+                        <div class="w-fit max-w-56 rounded bg-mist p-3"
+                             data-unlockable-fish
+                             data-country="{{ $country }}"
+                             @if ($country !== old('country', $formDefaults['country'])) hidden @endif>
+                            <p class="text-xs font-semibold uppercase tracking-wide text-ocean">Unlockable fish</p>
+
+                            <ul class="mt-2 flex flex-wrap gap-2">
+                                @foreach ($unlockableFish as $fish)
+                                    <li class="group relative" tabindex="0">
+                                        @if ($collectedFishIds->contains($fish->id))
+                                            <img src="{{ asset('storage/' . $fish->image_path) }}"
+                                                 alt="{{ $fish->name }}"
+                                                 class="h-[30px] w-[30px] rounded object-cover">
+                                        @else
+                                            <img src="{{ asset('images/fish/fish-question.png') }}"
+                                                 alt="Undiscovered fish: {{ $fish->requirement() }}"
+                                                 class="h-[30px] w-[30px] rounded bg-white object-contain p-0.5">
+                                        @endif
+
+                                        <span class="pointer-events-none absolute bottom-full right-0 z-20 mb-1 whitespace-nowrap rounded bg-ink px-2 py-1 text-xs font-semibold text-mist opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus:opacity-100" aria-hidden="true">
+                                            {{ $collectedFishIds->contains($fish->id) ? $fish->name : $fish->requirement() }}
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+                    </div>
 
                     <div class="grid gap-3 sm:grid-cols-2">
                         <button class="btn-outline min-h-14" type="button" onclick="window.history.back()">

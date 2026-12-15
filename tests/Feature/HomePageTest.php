@@ -1,6 +1,8 @@
 <?php
 
+use App\Models\Article;
 use App\Models\Donate;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -55,4 +57,22 @@ it('invites visitors to donate when nobody has donated yet', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('Be the first to donate!');
+});
+
+it('shows the latest projects with the summary of their latest published article', function () {
+    $older = Project::factory()->create(['name' => 'Older Project', 'created_at' => '2026-01-01 10:00:00']);
+    $newer = Project::factory()->create(['name' => 'Newer Project', 'created_at' => '2026-02-01 10:00:00']);
+    Project::factory()->create(['name' => 'Silent Project']);
+
+    Article::factory()->for($older)->create(['summary' => 'Older project summary']);
+    Article::factory()->for($newer)->create(['summary' => 'Outdated summary', 'created_at' => '2026-02-02 10:00:00']);
+    Article::factory()->for($newer)->create(['summary' => 'Current summary', 'created_at' => '2026-02-03 10:00:00']);
+    Article::factory()->for($newer)->archived()->create(['summary' => 'Archived summary', 'created_at' => '2026-02-04 10:00:00']);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSeeInOrder(['Newer Project', 'Current summary', 'Older Project', 'Older project summary'])
+        ->assertDontSee('Outdated summary')
+        ->assertDontSee('Archived summary')
+        ->assertDontSee('Silent Project');
 });

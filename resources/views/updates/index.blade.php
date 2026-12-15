@@ -83,7 +83,7 @@
 
                                 <a href="{{ route('updates.show', $article->id) }}" class="btn-light mt-5 justify-between">
                                     More details<span class="sr-only">: {{ $article->title }}</span>
-                                    <img src="{{ asset('images/icons/arrow-dark.svg') }}" alt="" aria-hidden="true">
+                                    <x-arrow-icon />
                                 </a>
                             </article>
                         @empty

@@ -48,12 +48,12 @@
     }
 
     .btn-outline {
-        @apply btn border-2 border-ocean bg-white text-ocean hover:bg-ocean hover:text-mist;
+        @apply btn border-2 border-ocean bg-white text-ink hover:border-ink hover:bg-ink hover:text-mist;
     }
 
     /* A secondary action on a dark background. */
     .btn-light {
-        @apply btn bg-mist text-ocean hover:bg-white;
+        @apply btn bg-mist text-ink hover:bg-ink hover:text-mist;
     }
 
     .btn-danger {
@@ -118,7 +118,7 @@
 
     /* The browse button of a file input looks like a small outline button. */
     .form-file {
-        @apply form-input py-1.5 file:mr-4 file:min-h-8 file:cursor-pointer file:rounded file:border-2 file:border-solid file:border-ocean file:bg-white file:px-3 file:text-sm file:font-bold file:text-ocean hover:file:bg-ocean hover:file:text-mist;
+        @apply form-input py-1.5 file:mr-4 file:min-h-8 file:cursor-pointer file:rounded file:border-2 file:border-solid file:border-ocean file:bg-white file:px-3 file:text-sm file:font-bold file:text-ink hover:file:border-ink hover:file:bg-ink hover:file:text-mist;
     }
 
     .form-hint {

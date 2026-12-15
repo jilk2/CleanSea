@@ -28,6 +28,8 @@ class HomeController extends Controller
             ->limit(self::LATEST_DONORS_LIMIT)
             ->get(['id', 'name', 'surname']);
 
-        return view('welcome', compact('latestDonors'));
+            $unlockedFish = auth()->user()?->fish ?? collect();
+
+        return view('welcome', compact('latestDonors', 'unlockedFish'));
     }
 }

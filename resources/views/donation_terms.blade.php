@@ -1,4 +1,4 @@
-<x-dlayout>
+<x-dlayout title="Terms and conditions of monthly donations | CleanSea">
     <x-donation-page>
         <article class="card mx-auto flex w-full max-w-3xl flex-col gap-8 text-base leading-7 sm:p-10">
             <header>

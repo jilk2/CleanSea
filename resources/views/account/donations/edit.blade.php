@@ -45,6 +45,7 @@
                     <p
                         class="mt-3 font-mono text-2xl font-bold leading-snug sm:text-3xl"
                         id="donation-impact-calculation"
+                        aria-live="polite"
                         data-impact-endpoint="{{ route('donate.impact') }}"
                     >
                         Calculating your impact...
@@ -97,6 +98,7 @@
                                     type="button"
                                     aria-expanded="false"
                                     aria-controls="donation-project-menu"
+                                    aria-labelledby="donation-project-picker-label donation-project-picker-value"
                                     aria-required="true"
                                     aria-describedby="donation-project-error"
                                 >
@@ -111,6 +113,7 @@
                                 <div
                                     class="absolute left-0 right-0 top-full z-20 mt-2 max-h-[min(28rem,70vh)] overflow-y-auto overscroll-contain rounded border border-ocean/15 bg-white p-3 shadow-md sm:overflow-visible"
                                     id="donation-project-menu"
+                                    role="group"
                                     aria-labelledby="donation-project-picker-label"
                                     hidden
                                 >
@@ -170,16 +173,17 @@
                     </div>
 
                     <div>
-                        <p class="mb-3 text-base font-semibold text-ink">Select an amount to donate</p>
+                        <p class="mb-3 text-base font-semibold text-ink" id="donation-amount-label">Select an amount to donate</p>
                         <input type="hidden" id="donation-amount" name="amount" value="{{ $selectedAmount }}">
-                        <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Suggested donation amounts">
+                        <div class="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-labelledby="donation-amount-label">
                             <button class="min-h-12 rounded border-2 border-ocean/40 bg-white px-2 font-mono text-base font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-mist aria-[pressed=true]:border-ocean aria-[pressed=true]:bg-ocean aria-[pressed=true]:text-mist" type="button" data-amount="5" aria-pressed="{{ (float) $selectedAmount === 5.0 ? 'true' : 'false' }}">€5</button>
                             <button class="min-h-12 rounded border-2 border-ocean/40 bg-white px-2 font-mono text-base font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-mist aria-[pressed=true]:border-ocean aria-[pressed=true]:bg-ocean aria-[pressed=true]:text-mist" type="button" data-amount="10" aria-pressed="{{ (float) $selectedAmount === 10.0 ? 'true' : 'false' }}">€10</button>
                             <button class="min-h-12 rounded border-2 border-ocean/40 bg-white px-2 font-mono text-base font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-mist aria-[pressed=true]:border-ocean aria-[pressed=true]:bg-ocean aria-[pressed=true]:text-mist" type="button" data-amount="25" aria-pressed="{{ (float) $selectedAmount === 25.0 ? 'true' : 'false' }}">€25</button>
                         </div>
                         <label class="form-label mt-3" for="donation-custom-amount">
                             Or enter a custom amount
-                            <input class="form-input min-h-12" id="donation-custom-amount" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" data-minimum-amount="0.50" data-maximum-amount="99999" value="{{ $isPresetAmount ? '' : $selectedAmount }}" placeholder="0.50–99,999" aria-label="Custom donation amount (up to 5 whole-number digits)">
+                            <input class="form-input min-h-12" id="donation-custom-amount" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" data-minimum-amount="0.50" data-maximum-amount="99999" value="{{ $isPresetAmount ? '' : $selectedAmount }}" placeholder="0.50–99,999" aria-describedby="donation-custom-amount-hint">
+                            <span class="form-hint" id="donation-custom-amount-hint">Between 0.50 and 99,999.</span>
                         </label>
                     </div>
 

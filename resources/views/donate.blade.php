@@ -12,20 +12,37 @@
                     </p>
                 </div>
 
-                <div class="on-dark mt-10 rounded bg-ocean p-6 text-mist sm:p-8">
-                    <p class="font-mono text-sm font-bold uppercase tracking-[0.15em] text-aqua">
-                        Your impact
-                    </p>
-                    <p
-                        class="mt-3 font-mono text-2xl font-bold leading-snug sm:text-3xl"
-                        id="donation-impact-calculation"
-                        data-impact-endpoint="{{ route('donate.impact') }}"
-                    >
-                        {{ $initialImpactEstimate }}
-                    </p>
-                    <p class="mt-3 text-base leading-6">
-                        Monthly estimates are shown per year. USD uses the same numeric amount as EUR.
-                    </p>
+                <div class="mt-10">
+                    <div class="on-dark rounded bg-ocean p-6 text-mist sm:p-8">
+                        <p class="font-mono text-sm font-bold uppercase tracking-[0.15em] text-aqua">
+                            Your impact
+                        </p>
+                        <p
+                            class="mt-3 font-mono text-2xl font-bold leading-snug sm:text-3xl"
+                            id="donation-impact-calculation"
+                            aria-live="polite"
+                            data-impact-endpoint="{{ route('donate.impact') }}"
+                        >
+                            {{ $initialImpactEstimate }}
+                        </p>
+                        <p class="mt-3 text-base leading-6">
+                            Monthly estimates are shown per year. USD uses the same numeric amount as EUR.
+                        </p>
+                    </div>
+
+                    <aside class="mt-4 text-sm leading-6 text-ink-muted" aria-labelledby="donate-fishdex-heading">
+                        <p class="font-mono text-xs font-bold uppercase tracking-[0.15em] text-ocean" id="donate-fishdex-heading">
+                            Fishdex
+                        </p>
+                        <p class="mt-1">
+                            @auth
+                                Your donations can unlock new fish for your Fishdex.
+                                <a class="font-semibold text-ocean underline underline-offset-4 hover:text-ocean-dark" href="{{ route('account.fishdex') }}">See which fish you still have to find</a>.
+                            @else
+                                With an account, your donations unlock fish for your own Fishdex. You get your first one just for signing up.
+                            @endauth
+                        </p>
+                    </aside>
                 </div>
             </section>
 
@@ -88,6 +105,7 @@
                                     type="button"
                                     aria-expanded="false"
                                     aria-controls="donation-project-menu"
+                                    aria-labelledby="donation-project-picker-label donation-project-picker-value"
                                     aria-required="true"
                                     aria-describedby="donation-project-error"
                                 >
@@ -113,6 +131,7 @@
                                 <div
                                     class="absolute left-0 right-0 top-full z-20 mt-2 max-h-[min(28rem,70vh)] overflow-y-auto overscroll-contain rounded border border-ocean/15 bg-white p-3 shadow-md sm:overflow-visible"
                                     id="donation-project-menu"
+                                    role="group"
                                     aria-labelledby="donation-project-picker-label"
                                     hidden
                                 >
@@ -172,16 +191,17 @@
                     </div>
 
                     <div>
-                        <p class="mb-3 text-base font-semibold text-ink">Select an amount to donate</p>
+                        <p class="mb-3 text-base font-semibold text-ink" id="donation-amount-label">Select an amount to donate</p>
                         <input type="hidden" id="donation-amount" name="amount" value="{{ $selectedAmount }}">
-                        <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Suggested donation amounts">
+                        <div class="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-labelledby="donation-amount-label">
                             @foreach ($presetAmounts as $presetAmount)
                                 <button class="min-h-12 rounded border-2 border-ocean/40 bg-white px-2 font-mono text-base font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-mist aria-[pressed=true]:border-ocean aria-[pressed=true]:bg-ocean aria-[pressed=true]:text-mist" type="button" data-amount="{{ $presetAmount }}" aria-pressed="{{ (float) $selectedAmount === (float) $presetAmount ? 'true' : 'false' }}">€{{ $presetAmount }}</button>
                             @endforeach
                         </div>
                         <label class="form-label mt-3" for="donation-custom-amount">
                             Or enter a custom amount
-                            <input class="form-input min-h-12" id="donation-custom-amount" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" data-minimum-amount="0.50" data-maximum-amount="99999" value="{{ $isPresetAmount ? '' : $selectedAmount }}" placeholder="0.50–99,999" aria-label="Custom donation amount (up to 5 whole-number digits)">
+                            <input class="form-input min-h-12" id="donation-custom-amount" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" data-minimum-amount="0.50" data-maximum-amount="99999" value="{{ $isPresetAmount ? '' : $selectedAmount }}" placeholder="0.50–99,999" aria-describedby="donation-custom-amount-hint">
+                            <span class="form-hint" id="donation-custom-amount-hint">Between 0.50 and 99,999.</span>
                         </label>
                     </div>
 
@@ -215,7 +235,7 @@
             </form>
         </div>
 
-        <x-modal name="donation-project-article" maxWidth="lg" focusable>
+        <x-modal name="donation-project-article" maxWidth="lg" label="About this project" focusable>
             <div class="bg-white p-6 sm:p-8" aria-live="polite">
                 <p class="eyebrow">
                     About this project

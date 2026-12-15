@@ -2,16 +2,20 @@
 
     {{-- Hero --}}
 
-    <section class="relative h-96 overflow-hidden md:h-[32rem]">
+    <section class="on-dark relative h-96 overflow-hidden md:h-[32rem]" x-data="pausableAnimation" x-bind:class="{ 'animations-paused': paused }">
         @guest
             <img src="{{ asset('images/FishTank.png') }}" alt="" class="absolute inset-0 h-full w-full object-cover">
         @endguest
         @auth
-            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover" data-animated>
         @endauth
         <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/20 to-transparent"></div>
 
         <x-swimming-fish :fish="$unlockedFish" />
+
+        @auth
+            <x-animation-toggle class="absolute right-4 top-4 z-10" />
+        @endauth
 
         <div class="on-dark relative mx-auto flex h-full max-w-6xl flex-col justify-end gap-5 px-5 pb-10">
             <h1 class="max-w-2xl font-mono text-3xl font-bold leading-tight text-mist sm:text-5xl">
@@ -179,13 +183,19 @@
 
     {{-- Employee quote, a random one on every page load --}}
     @if ($quote)
-        <section class="bg-mist px-5 py-12" aria-label="Quote from our team">
+        <section class="bg-mist px-5 py-12" aria-labelledby="employee-quote-heading">
+            <h2 id="employee-quote-heading" class="mb-6 text-center font-mono text-xl font-bold text-ocean">
+                From the team
+            </h2>
+
             <figure class="mx-auto grid max-w-4xl justify-items-center gap-x-6 gap-y-3 text-center md:grid-cols-[8rem_1fr] md:justify-items-start md:text-left">
-                <img src="{{ $quote->imageUrl() }}" alt="{{ $quote->name }}" class="h-32 w-32 rounded object-cover md:row-span-2">
+                <img src="{{ $quote->imageUrl() }}" alt="" class="h-32 w-32 rounded object-cover md:row-span-2">
                 <blockquote class="self-end text-lg leading-8">
                     "{{ $quote->quote }}"
                 </blockquote>
-                <figcaption class="font-bold">- {{ $quote->name }}</figcaption>
+                <figcaption>
+                    <span class="font-bold">- {{ $quote->name }}</span>
+                </figcaption>
             </figure>
         </section>
     @endif

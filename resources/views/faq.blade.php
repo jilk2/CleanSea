@@ -1,7 +1,7 @@
 @use('App\Models\Faq')
 
-<x-layout title="FAQ">
-    <main
+<x-layout title="FAQ | CleanSea">
+    <div
         class="min-h-screen bg-[#f4f4f4] font-mono text-[#003a5c]"
     >
         <section class="bg-[#003b55] px-5 py-12 text-white sm:py-16">
@@ -56,7 +56,7 @@
                         </section>
                     @endforeach
 
-                    <section class="rounded-sm bg-[#003b55] px-6 py-7 text-white">
+                    <section class="on-dark rounded-sm bg-[#003b55] px-6 py-7 text-white">
                         <h2 class="text-xl font-bold uppercase">Still have a question?</h2>
                         <p class="mt-3 text-sm leading-7 text-white/80">
                             If your question is not listed here, submit a support ticket and our team will help.
@@ -78,5 +78,5 @@
             </div>
         </section>
 
-    </main>
+    </div>
 </x-layout>

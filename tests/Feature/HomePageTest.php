@@ -88,7 +88,7 @@ it('shows an employee quote from the database', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertSee('Every river we clean is a step closer to a clean ocean.')
-        ->assertSee('- Sofia')
+        ->assertSeeText('Sofia, CleanSea employee')
         ->assertSee(asset('images/employees/maria.png'));
 });
 
@@ -104,7 +104,7 @@ it('shows the placeholder photo when the employee photo is missing', function ()
 it('leaves out the quote section when there are no quotes', function () {
     $this->get(route('home'))
         ->assertOk()
-        ->assertDontSee('Quote from our team');
+        ->assertDontSee('From the CleanSea team');
 });
 
 it('never shows an archived quote', function () {
@@ -113,5 +113,5 @@ it('never shows an archived quote', function () {
     $this->get(route('home'))
         ->assertOk()
         ->assertDontSee('This quote is archived.')
-        ->assertDontSee('Quote from our team');
+        ->assertDontSee('From the CleanSea team');
 });

@@ -4,7 +4,13 @@
     'maxWidth' => '2xl',
     'bare' => false,
     'centered' => false,
+    'label' => null,
 ])
+
+{{--
+    A dialog. Its accessible name is the label, or else its first heading.
+    Focus moves into it when it opens and back to where it was when it closes.
+--}}
 
 @php
 $maxWidth = [
@@ -19,12 +25,13 @@ $maxWidth = [
 <div
     x-data="{
         show: @js($show),
+        returnFocusTo: null,
         focusables() {
             // All focusable element types...
             let selector = 'a, button, input:not([type=\'hidden\']), textarea, select, details, [tabindex]:not([tabindex=\'-1\'])'
             return [...$el.querySelectorAll(selector)]
-                // All non-disabled elements...
-                .filter(el => ! el.hasAttribute('disabled'))
+                // All enabled elements that are shown and reachable with the Tab key...
+                .filter(el => ! el.hasAttribute('disabled') && el.getAttribute('tabindex') !== '-1' && el.getClientRects().length > 0 && ! el.closest('[inert]'))
         },
         firstFocusable() { return this.focusables()[0] },
         lastFocusable() { return this.focusables().slice(-1)[0] },
@@ -33,14 +40,27 @@ $maxWidth = [
         nextFocusableIndex() { return (this.focusables().indexOf(document.activeElement) + 1) % (this.focusables().length + 1) },
         prevFocusableIndex() { return Math.max(0, this.focusables().indexOf(document.activeElement)) -1 },
     }"
-    x-init="$watch('show', value => {
-        if (value) {
-            document.body.classList.add('overflow-y-hidden');
-            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable().focus(), 100)' : '' }}
-        } else {
-            document.body.classList.remove('overflow-y-hidden');
+    x-init="
+        const heading = $el.querySelector('h1, h2, h3');
+        if (! $el.hasAttribute('aria-label') && heading) {
+            heading.id ||= @js($name.'-modal-title');
+            $el.setAttribute('aria-labelledby', heading.id);
         }
-    })"
+        if (show) {
+            {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable()?.focus(), 100)' : '' }}
+        }
+        $watch('show', value => {
+            if (value) {
+                returnFocusTo = document.activeElement;
+                document.body.classList.add('overflow-y-hidden');
+                {{ $attributes->has('focusable') ? 'setTimeout(() => firstFocusable()?.focus(), 100)' : '' }}
+            } else {
+                document.body.classList.remove('overflow-y-hidden');
+                returnFocusTo?.focus();
+                returnFocusTo = null;
+            }
+        });
+    "
     x-on:open-modal.window="$event.detail == '{{ $name }}' ? show = true : null"
     x-on:close-modal.window="$event.detail == '{{ $name }}' ? show = false : null"
     x-on:close.stop="show = false"
@@ -51,6 +71,7 @@ $maxWidth = [
     class="fixed inset-0 overflow-y-auto px-4 py-6 sm:px-0 z-50"
     role="dialog"
     aria-modal="true"
+    @if ($label) aria-label="{{ $label }}" @endif
     style="display: {{ $show ? 'block' : 'none' }};"
 >
     <div

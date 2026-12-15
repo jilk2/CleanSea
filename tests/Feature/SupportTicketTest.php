@@ -50,3 +50,12 @@ it('requires authentication to access support tickets', function () {
     $this->get(route('tickets.index'))
         ->assertRedirect(route('login'));
 });
+
+it('renders the tickets page with a single main landmark', function () {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get(route('tickets.index'));
+
+    $response->assertOk();
+    expect(substr_count($response->getContent(), '<main'))->toBe(1);
+});

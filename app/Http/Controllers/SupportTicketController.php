@@ -13,6 +13,7 @@ class SupportTicketController extends Controller
     {
         $tickets = $request->user()
             ->supportTickets()
+            ->with('replies')
             ->latest()
             ->get();
 

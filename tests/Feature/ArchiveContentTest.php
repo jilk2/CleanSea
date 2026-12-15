@@ -2,6 +2,7 @@
 
 use App\Models\Article;
 use App\Models\Faq;
+use App\Models\Quote;
 use App\Models\User;
 
 describe('archiving in the admin dashboard', function () {
@@ -60,6 +61,26 @@ describe('archiving in the admin dashboard', function () {
         expect($faq->fresh()->isArchived())->toBeFalse();
     });
 
+    it('archives a quote and restores it', function () {
+        $quote = Quote::factory()->create(['name' => 'Daan']);
+
+        $this
+            ->actingAs($this->admin)
+            ->from(route('admin.quotes.index'))
+            ->post(route('admin.quotes.archive', $quote))
+            ->assertRedirect(route('admin.quotes.index'))
+            ->assertSessionHas('status', 'The quote by Daan has been archived and is hidden from visitors.');
+
+        expect($quote->fresh()->isArchived())->toBeTrue();
+
+        $this
+            ->actingAs($this->admin)
+            ->delete(route('admin.quotes.unarchive', $quote))
+            ->assertSessionHas('status', 'The quote by Daan is visible to visitors again.');
+
+        expect($quote->fresh()->isArchived())->toBeFalse();
+    });
+
     it('keeps archived content in the admin lists, marked as archived', function (string $routeName, Closure $createArchived) {
         $label = $createArchived();
 
@@ -73,6 +94,7 @@ describe('archiving in the admin dashboard', function () {
     })->with([
         'articles' => ['admin.articles.index', fn () => Article::factory()->archived()->create()->title],
         'FAQ articles' => ['admin.faqs.index', fn () => Faq::factory()->archived()->create()->question],
+        'quotes' => ['admin.quotes.index', fn () => Quote::factory()->archived()->create()->quote],
     ]);
 });
 

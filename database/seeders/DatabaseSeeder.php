@@ -18,5 +18,6 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoContentSeeder::class);
         $this->call(FaqSeeder::class);
         $this->call(FishSeeder::class);
+        $this->call(QuoteSeeder::class);
     }
 }

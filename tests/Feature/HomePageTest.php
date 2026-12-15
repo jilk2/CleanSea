@@ -106,3 +106,12 @@ it('leaves out the quote section when there are no quotes', function () {
         ->assertOk()
         ->assertDontSee('Quote from our team');
 });
+
+it('never shows an archived quote', function () {
+    Quote::factory()->archived()->create(['quote' => 'This quote is archived.']);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('This quote is archived.')
+        ->assertDontSee('Quote from our team');
+});

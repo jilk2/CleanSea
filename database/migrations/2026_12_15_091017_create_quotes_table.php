@@ -16,6 +16,7 @@ return new class extends Migration
             $table->text('quote');
             $table->string('name');
             $table->string('image_path');
+            $table->timestamp('archived_at')->nullable();
             $table->timestamps();
         });
     }

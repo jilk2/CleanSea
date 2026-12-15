@@ -54,6 +54,19 @@
                 <a href="{{ route('admin.fish.index') }}" class="btn-outline">Manage fishdex</a>
             </div>
         </section>
+
+        <section class="card flex flex-col gap-4" aria-labelledby="quotes-overview-heading">
+            <h2 class="section-title" id="quotes-overview-heading">Quotes</h2>
+            <p class="text-base">
+                <span class="font-mono text-4xl font-bold text-ocean">{{ $quoteCount }}</span>
+                {{ Str::plural('quote', $quoteCount) }} on the homepage
+            </p>
+            <p class="text-sm text-ink-muted">{{ $archivedQuoteCount }} archived</p>
+            <div class="mt-auto flex flex-wrap gap-3">
+                <a href="{{ route('admin.quotes.create') }}" class="btn-primary">New quote</a>
+                <a href="{{ route('admin.quotes.index') }}" class="btn-outline">Manage quotes</a>
+            </div>
+        </section>
     </div>
 
     <section class="card" aria-labelledby="latest-articles-heading">

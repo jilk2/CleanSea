@@ -7,6 +7,7 @@
         ['label' => 'FAQ articles', 'route' => 'admin.faqs.index', 'activeRoutes' => 'admin.faqs.*'],
         ['label' => 'Projects', 'route' => 'admin.projects.index', 'activeRoutes' => 'admin.projects.*'],
         ['label' => 'Fishdex', 'route' => 'admin.fish.index', 'activeRoutes' => 'admin.fish.*'],
+        ['label' => 'Quotes', 'route' => 'admin.quotes.index', 'activeRoutes' => 'admin.quotes.*'],
     ];
     $linkClasses = 'block rounded px-3 py-2.5 text-base text-ink transition-colors hover:bg-ocean hover:text-mist';
     $activeLinkClasses = 'bg-ocean font-semibold text-mist';

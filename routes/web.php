@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\Admin\ArchivedArticleController as AdminArchivedArticleController;
 use App\Http\Controllers\Admin\ArchivedFaqController as AdminArchivedFaqController;
+use App\Http\Controllers\Admin\ArchivedQuoteController as AdminArchivedQuoteController;
 use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FishController as AdminFishController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
@@ -119,6 +121,10 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
 
     Route::resource('projects', AdminProjectController::class)->except('show');
     Route::resource('fish', AdminFishController::class)->except('show');
+
+    Route::resource('quotes', AdminQuoteController::class)->except('show');
+    Route::post('quotes/{quote}/archive', [AdminArchivedQuoteController::class, 'store'])->name('quotes.archive');
+    Route::delete('quotes/{quote}/archive', [AdminArchivedQuoteController::class, 'destroy'])->name('quotes.unarchive');
 });
 
 require __DIR__.'/auth.php';

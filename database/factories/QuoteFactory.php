@@ -23,4 +23,14 @@ class QuoteFactory extends Factory
             'image_path' => 'images/employees/'.fake()->unique()->slug(2).'.png',
         ];
     }
+
+    /**
+     * Indicate that the quote is archived and hidden from visitors.
+     */
+    public function archived(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'archived_at' => now(),
+        ]);
+    }
 }

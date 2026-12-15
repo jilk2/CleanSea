@@ -48,11 +48,11 @@
                         @cannot('access-admin') 
                         <a href="{{ route('account') }}" class="block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
                             Profile
-                        </a>
-                        @endcannot
+                        </a>                        
                         <a href="{{ route('account.fishdex') }}" class="block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist">
                             Fishdex
                         </a>
+                        @endcannot
                         <a href="{{ route('profile.edit') }}" @class(['block px-4 py-3 text-base text-ink transition-colors hover:bg-ocean hover:text-mist', 'border-b border-ocean/20' => Gate::denies('access-admin')])>
                             Settings
                         </a>

@@ -42,7 +42,7 @@ class HomeController extends Controller
             ->limit(self::LATEST_PROJECTS_LIMIT)
             ->get();
 
-        $quote = Quote::query()->inRandomOrder()->first();
+        $quote = Quote::query()->unarchived()->inRandomOrder()->first();
 
         return view('welcome', compact('latestDonors', 'latestProjects', 'quote'));
     }

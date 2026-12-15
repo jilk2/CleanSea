@@ -32,7 +32,7 @@
         <aside class="absolute bottom-6 right-6 hidden h-64 w-48 flex-col rounded border-2 border-ink bg-mist/20 p-4 text-white shadow-md md:flex" aria-label="Fishdex">
             <h2 class="font-mono text-lg font-bold">Collect them all!</h2>
             @auth
-                <p class="mt-1 text-sm ">Every step you take to clean the sea, attracs new fish to your CleanSea™.</p>
+                <p class="mt-1 text-sm ">Every step you take to clean the sea, attracts new fish to your CleanSea™.</p>
             @endauth
             @guest
                 <p class="mt-1 text-sm">Make an account, help clean the ocean and collect fish in your own Fishdex.</p>

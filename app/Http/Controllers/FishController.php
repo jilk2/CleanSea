@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Fish;
 use App\Models\User;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class FishController extends Controller
 {
@@ -34,9 +34,23 @@ class FishController extends Controller
 
         $slot = (int) $validated['badge_slot'];
 
-        DB::transaction(function () use ($user, $fish, $slot): void {
+        $isUnequipping = DB::transaction(function () use ($user, $fish, $slot): bool {
             if (! $user->fish()->whereKey($fish->getKey())->exists()) {
                 abort(403, 'You can only equip fish you have collected.');
+            }
+
+            $isAlreadyEquipped = DB::table('fish_users')
+                ->where('user_id', $user->getKey())
+                ->where('fish_id', $fish->getKey())
+                ->where('badge_slot', $slot)
+                ->exists();
+
+            if ($isAlreadyEquipped) {
+                DB::table('fish_users')
+                    ->where('user_id', $user->getKey())
+                    ->where('fish_id', $fish->getKey())
+                    ->update(['badge_slot' => null]);
+                return true;
             }
 
             DB::table('fish_users')
@@ -48,10 +62,11 @@ class FishController extends Controller
                 ->where('user_id', $user->getKey())
                 ->where('fish_id', $fish->getKey())
                 ->update(['badge_slot' => $slot]);
+            return false;
         });
 
         return redirect()
             ->route('account.fishdex')
-            ->with('status', 'Fish equipped as a badge.');
+            ->with('status', $isUnequipping ? 'Fish unequipped as a badge.' : 'Fish equipped as a badge.');
     }
 }

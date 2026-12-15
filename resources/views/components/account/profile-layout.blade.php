@@ -38,10 +38,7 @@
                                class="sr-only"
                                onchange="this.form.submit()">
                     </label>
-                    {{-- Choosing a file uploads it at once, so say so beforehand (WCAG 3.2.2). --}}
-                    <p class="mt-2 max-w-44 text-center text-sm text-ink-muted" id="profile_image-hint">
-                        Click the picture to choose a new one. It is uploaded right away.
-                    </p>
+
                     <x-input-error class="mt-2" :messages="$errors->get('profile_image')" />
                 </form>
 

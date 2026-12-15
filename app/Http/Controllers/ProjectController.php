@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FishCriterion;
 use App\Models\Article;
+use App\Models\Fish;
 use App\Models\Project;
 use Illuminate\Http\Request;
 
@@ -21,6 +23,7 @@ class ProjectController extends Controller
             ->when($request->filled('country'), fn ($query) => $query->whereHas('project', fn ($q) => $q->where('country', $request->country)))
             ->when($request->filled('region'), fn ($query) => $query->whereHas('project', fn ($q) => $q->whereIn('region', (array) $request->region)))
             ->when($request->filled('status'), fn ($query) => $query->whereHas('project', fn ($q) => $q->whereIn('status', (array) $request->status)))
+            ->when($request->boolean('favorites') && auth()->check(), fn ($query) => $query->whereHas('favoritedBy', fn ($q) => $q->where('users.id', auth()->id())))
             ->latest()
             ->paginate(9)
             ->withQueryString();
@@ -30,7 +33,7 @@ class ProjectController extends Controller
             ->join('projects', 'projects.id', '=', 'articles.project_id')
             ->selectRaw('projects.country, COUNT(*) as total')
             ->groupBy('projects.country')
-            ->orderByDesc('total')
+            ->orderBy('projects.country')
             ->pluck('total', 'country');
 
         $regions = Project::whereHas('articles', fn ($query) => $query->unarchived())->distinct()->orderBy('region')->pluck('region');
@@ -45,7 +48,19 @@ class ProjectController extends Controller
     public function show(Article $article)
     {
         abort_if($article->isArchived(), 404);
+        $country = $article->project?->country;
 
-        return view('updates.show', compact('article'));
+        $unlockableFish = $country ? Fish::query()
+            ->where('criteria', FishCriterion::DonatedToCountry->value)
+            ->where('criteria_value', $country)
+            ->get() : collect();
+        $collectedFishIds = auth()->user()?->fish->pluck('id') ?? collect();
+
+        $article->load('project');
+
+        $isFavorite = auth()->check()
+            && auth()->user()->favoriteArticles()->whereKey($article->id)->exists();
+
+        return view('updates.show', compact('article', 'isFavorite', 'unlockableFish', 'collectedFishIds'));
     }
 }

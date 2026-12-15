@@ -31,4 +31,8 @@
             </li>
         @endforeach
     </ul>
+
+    <div class="mt-6 [&_a]:!bg-white [&_a]:!text-ink [&_span]:!bg-white [&_span]:!text-ink [&_p]:!text-mist [&_p_span]:!bg-transparent [&_p_span]:!text-mist [&_[aria-current]_span]:!bg-aqua">
+        {{ $fish->links() }}
+    </div>
 </x-account.profile-layout>

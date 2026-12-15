@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FishCriterion;
 use App\Mail\DonationConfirmed;
 use App\Models\Article;
 use App\Models\Donate;
+use App\Models\Fish;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
@@ -62,6 +64,13 @@ class DonateController extends Controller
                 (float) $formDefaults['amount'],
                 $formDefaults['frequency'],
             ),
+            'unlockableFishByCountry' => Fish::query()
+                ->where('criteria', FishCriterion::DonatedToCountry->value)
+                ->whereIn('criteria_value', $projects->pluck('country')->unique())
+                ->orderBy('id')
+                ->get()
+                ->groupBy('criteria_value'),
+            'collectedFishIds' => $request->user()?->fish->pluck('id') ?? collect(),
         ]);
     }
 

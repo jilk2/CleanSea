@@ -4,7 +4,7 @@
 
     <section class="on-dark relative h-96 overflow-hidden md:h-[32rem]" x-data="pausableAnimation" x-bind:class="{ 'animations-paused': paused }">
         @guest
-            <img src="{{ asset('images/FishTank.png') }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover">
         @endguest
         @auth
             <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover" data-animated>
@@ -18,11 +18,34 @@
         @endauth
 
         <div class="on-dark relative mx-auto flex h-full max-w-6xl flex-col justify-end gap-5 px-5 pb-10">
+            @guest
             <h1 class="max-w-2xl font-mono text-3xl font-bold leading-tight text-mist sm:text-5xl">
                 Together we clean our oceans of plastic.
             </h1>
+            @endguest
+            
+            @auth
+                          <h1 class="max-w-2xl font-mono text-3xl font-bold leading-tight text-mist sm:text-5xl">
+                CleanSea
+            </h1>  
+            @endauth
             <x-donate-button :href="route('donate.create')" class="self-start">Donate to CleanSea</x-donate-button>
         </div>
+
+        {{-- Fishdex teaser in the bottom right corner of the hero. --}}
+        <aside class="absolute bottom-6 right-6 hidden h-64 w-48 flex-col rounded border-2 border-ink bg-mist/20 p-4 text-white shadow-md md:flex" aria-label="Fishdex">
+            <h2 class="font-mono text-lg font-bold">Collect them all!</h2>
+            @auth
+                <p class="mt-1 text-sm ">Every step you take to clean the sea, attracts new fish to your CleanSea™.</p>
+            @endauth
+            @guest
+                <p class="mt-1 text-sm">Make an account, help clean the ocean and collect fish in your own Fishdex.</p>
+                <a href="{{ route('register') }}"
+                   class="group mt-auto inline-flex items-center gap-1 self-start text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white focus-visible:decoration-white">
+                    Create an account
+                </a>
+            @endguest
+        </aside>
     </section>
 
     {{-- Ocean plastic statistics --}}

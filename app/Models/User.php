@@ -73,7 +73,7 @@ class User extends Authenticatable
      */
     public function favoriteArticles(): BelongsToMany
     {
-        return $this->belongsToMany(Article::class, 'articles_users');
+        return $this->belongsToMany(Article::class, 'article_user');
     }
 
     /**

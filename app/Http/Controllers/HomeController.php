@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Donate;
 use App\Models\Project;
+use App\Models\Quote;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
@@ -21,7 +22,7 @@ class HomeController extends Controller
     private const LATEST_PROJECTS_LIMIT = 5;
 
     /**
-     * Show the homepage with the latest projects and the donors who most recently completed a donation.
+     * Show the homepage with the latest projects, the donors who most recently completed a donation and a random employee quote.
      */
     public function index(): View
     {
@@ -41,6 +42,8 @@ class HomeController extends Controller
             ->limit(self::LATEST_PROJECTS_LIMIT)
             ->get();
 
-        return view('welcome', compact('latestDonors', 'latestProjects'));
+        $quote = Quote::query()->inRandomOrder()->first();
+
+        return view('welcome', compact('latestDonors', 'latestProjects', 'quote'));
     }
 }

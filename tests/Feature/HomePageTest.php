@@ -3,6 +3,7 @@
 use App\Models\Article;
 use App\Models\Donate;
 use App\Models\Project;
+use App\Models\Quote;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -75,4 +76,33 @@ it('shows the latest projects with the summary of their latest published article
         ->assertDontSee('Outdated summary')
         ->assertDontSee('Archived summary')
         ->assertDontSee('Silent Project');
+});
+
+it('shows an employee quote from the database', function () {
+    Quote::factory()->create([
+        'quote' => 'Every river we clean is a step closer to a clean ocean.',
+        'name' => 'Sofia',
+        'image_path' => 'images/employees/maria.png',
+    ]);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Every river we clean is a step closer to a clean ocean.')
+        ->assertSee('- Sofia')
+        ->assertSee(asset('images/employees/maria.png'));
+});
+
+it('shows the placeholder photo when the employee photo is missing', function () {
+    Quote::factory()->create(['image_path' => 'images/employees/does-not-exist.png']);
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee(asset(Quote::PLACEHOLDER_IMAGE))
+        ->assertDontSee('images/employees/does-not-exist.png');
+});
+
+it('leaves out the quote section when there are no quotes', function () {
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertDontSee('Quote from our team');
 });

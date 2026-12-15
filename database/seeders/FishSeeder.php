@@ -5,14 +5,24 @@ namespace Database\Seeders;
 use App\Enums\FishCriterion;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 
 class FishSeeder extends Seeder
 {
+    /**
+     * The folder in public/images that holds the fishdex gifs.
+     * They are copied to the same path on the public disk, because the views load fish images from storage/.
+     */
+    private const string FISHDEX_DIRECTORY = 'images/fishdex';
+
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->copyFishdexImagesToPublicDisk();
+
         $fish = [
             [
                 'id' => 1,
@@ -28,10 +38,10 @@ class FishSeeder extends Seeder
                 'id' => 2,
                 'name' => 'Clownfish',
                 'description' => 'A small orange fish that lives among sea anemones.',
-                'icon_path' => 'images/fish/clownfish-icon.png',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/02_clownvis.gif',
                 'criteria' => FishCriterion::DonationCount->value,
                 'criteria_value' => '1',
-                'image_path' => 'images/fish/clownfish.png',
+                'image_path' => self::FISHDEX_DIRECTORY.'/02_clownvis.gif',
                 'region' => 'North Sea',
             ],
             [
@@ -43,6 +53,96 @@ class FishSeeder extends Seeder
                 'criteria_value' => 'Thailand',
                 'image_path' => 'images/fish/Nile Tilapia.png',
                 'region' => 'Thailand',
+            ],
+            [
+                'id' => 4,
+                'name' => 'Neon Tetra',
+                'description' => 'A tiny fish with a glowing blue stripe that swims in large groups through the Amazon.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/04_neon_tetra.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'Brazil',
+                'image_path' => self::FISHDEX_DIRECTORY.'/04_neon_tetra.gif',
+                'region' => 'Brazil',
+            ],
+            [
+                'id' => 5,
+                'name' => 'Angelfish',
+                'description' => 'A tall, flat fish with long fins that glides slowly through calm rivers.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/06_engelvis.gif',
+                'criteria' => FishCriterion::DonationCount->value,
+                'criteria_value' => '3',
+                'image_path' => self::FISHDEX_DIRECTORY.'/06_engelvis.gif',
+                'region' => 'South America',
+            ],
+            [
+                'id' => 6,
+                'name' => 'Parrotfish',
+                'description' => 'A colourful reef fish whose beak-like teeth scrape algae from coral.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/08_papegaaivis.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'Jamaica',
+                'image_path' => self::FISHDEX_DIRECTORY.'/08_papegaaivis.gif',
+                'region' => 'Caribbean',
+            ],
+            [
+                'id' => 7,
+                'name' => 'Pufferfish',
+                'description' => 'A slow swimmer that blows itself up like a ball when it feels threatened.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/10_kogelvis.gif',
+                'criteria' => FishCriterion::DonationTotal->value,
+                'criteria_value' => '2500',
+                'image_path' => self::FISHDEX_DIRECTORY.'/10_kogelvis.gif',
+                'region' => 'Indo-Pacific',
+            ],
+            [
+                'id' => 8,
+                'name' => 'Yellow Tang',
+                'description' => 'A bright yellow reef fish that keeps coral healthy by grazing on algae.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/12_gele_tang.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'Fiji',
+                'image_path' => self::FISHDEX_DIRECTORY.'/12_gele_tang.gif',
+                'region' => 'Pacific Ocean',
+            ],
+            [
+                'id' => 9,
+                'name' => 'Kohaku Koi',
+                'description' => 'A white koi with red patches, bred in Japan for hundreds of years.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/14_kohaku.gif',
+                'criteria' => FishCriterion::DonationTotal->value,
+                'criteria_value' => '10000',
+                'image_path' => self::FISHDEX_DIRECTORY.'/14_kohaku.gif',
+                'region' => 'Japan',
+            ],
+            [
+                'id' => 10,
+                'name' => 'Zebra Danio',
+                'description' => 'A small striped fish from the streams of South Asia that is always on the move.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/16_zebra_danio.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'India',
+                'image_path' => self::FISHDEX_DIRECTORY.'/16_zebra_danio.gif',
+                'region' => 'India',
+            ],
+            [
+                'id' => 11,
+                'name' => 'Black Molly',
+                'description' => 'A peaceful black fish that can live in both fresh and brackish water.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/18_zwarte_molly.gif',
+                'criteria' => FishCriterion::DonationCount->value,
+                'criteria_value' => '5',
+                'image_path' => self::FISHDEX_DIRECTORY.'/18_zwarte_molly.gif',
+                'region' => 'Central America',
+            ],
+            [
+                'id' => 12,
+                'name' => 'Butterflyfish',
+                'description' => 'A striped reef fish that is often seen swimming in pairs between the coral.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/20_vlinderbaarsvis.gif',
+                'criteria' => FishCriterion::DonationTotal->value,
+                'criteria_value' => '25000',
+                'image_path' => self::FISHDEX_DIRECTORY.'/20_vlinderbaarsvis.gif',
+                'region' => 'Philippines',
             ],
         ];
 
@@ -58,6 +158,19 @@ class FishSeeder extends Seeder
                     'image_path' => $fishItem['image_path'],
                     'region' => $fishItem['region'],
                 ]
+            );
+        }
+    }
+
+    /**
+     * Copy every gif from public/images/fishdex to images/fishdex on the public disk.
+     */
+    private function copyFishdexImagesToPublicDisk(): void
+    {
+        foreach (File::files(public_path(self::FISHDEX_DIRECTORY)) as $image) {
+            Storage::disk('public')->put(
+                self::FISHDEX_DIRECTORY.'/'.$image->getFilename(),
+                File::get($image->getPathname()),
             );
         }
     }

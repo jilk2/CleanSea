@@ -35,10 +35,19 @@
                                     {{ $ticket->status }}
                                 </span>
                             </div>
-                            <p class="mt-3 text-sm leading-6 text-slate-700">{{ $ticket->message }}</p>
+                            <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $ticket->message }}</p>
                             <p class="mt-4 text-xs text-slate-500">
                                 Submitted {{ $ticket->created_at->format('d-m-Y') }}
                             </p>
+
+                            @foreach ($ticket->replies as $reply)
+                                <div class="mt-4 rounded-sm border-l-4 border-cyan-400 bg-[#f4f4f4] p-4">
+                                    <p class="text-xs font-bold uppercase tracking-[0.18em] text-cyan-700">
+                                        CleanSea support &middot; {{ $reply->created_at->format('d-m-Y') }}
+                                    </p>
+                                    <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-700">{{ $reply->message }}</p>
+                                </div>
+                            @endforeach
                         </article>
                     @empty
                         <div class="rounded-sm border border-[#003a5c]/20 bg-white px-5 py-8 text-sm text-slate-600">

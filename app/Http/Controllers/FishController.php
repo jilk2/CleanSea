@@ -10,7 +10,7 @@ class FishController extends Controller
     public function index(): View
     {
         $user = auth()->user();
-        $fish = Fish::all();
+        $fish = Fish::query()->orderBy('id')->paginate(18);
 
         foreach ($fish as $fishItem) {
             $fishItem->collected = $user->fish->contains($fishItem);

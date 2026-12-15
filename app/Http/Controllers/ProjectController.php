@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FishCriterion;
 use App\Models\Article;
+use App\Models\Fish;
 use App\Models\Project;
 use Illuminate\Http\Request;
 
@@ -46,12 +48,19 @@ class ProjectController extends Controller
     public function show(Article $article)
     {
         abort_if($article->isArchived(), 404);
+        $country = $article->project?->country;
+
+        $unlockableFish = $country ? Fish::query()
+            ->where('criteria', FishCriterion::DonatedToCountry->value)
+            ->where('criteria_value', $country)
+            ->get() : collect();
+        $collectedFishIds = auth()->user()?->fish->pluck('id') ?? collect();
 
         $article->load('project');
 
         $isFavorite = auth()->check()
             && auth()->user()->favoriteArticles()->whereKey($article->id)->exists();
 
-        return view('updates.show', compact('article', 'isFavorite'));
+        return view('updates.show', compact('article', 'isFavorite', 'unlockableFish', 'collectedFishIds'));
     }
 }

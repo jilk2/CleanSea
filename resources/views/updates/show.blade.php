@@ -17,11 +17,39 @@
             <div class="relative z-10 mx-auto -mt-12 max-w-3xl px-4 md:-mt-16">
                 <div class="card">
                     <div class="flex flex-col gap-4 border-b-[3px] border-ink pb-4 sm:flex-row sm:items-start">
-                        <p class="font-mono text-base font-bold leading-tight text-ocean">
-                            {{ $article->project?->region }},
-                            <br>
-                            {{ $article->project?->country }}
-                        </p>
+                        <div class="flex flex-col items-start gap-3">
+                            <p class="font-mono text-base font-bold leading-tight text-ocean">
+                                {{ $article->project?->region }},
+                                <br>
+                                {{ $article->project?->country }}
+                            </p>
+
+                            @if ($unlockableFish->isNotEmpty())
+                                <div class="w-fit max-w-56 rounded bg-white p-3">
+                                    <p class="text-xs font-semibold uppercase tracking-wide text-ocean">Unlockable fish</p>
+
+                                    <ul class="mt-2 flex flex-wrap gap-2">
+                                        @foreach ($unlockableFish as $fish)
+                                            <li class="group relative" tabindex="0">
+                                                @if ($collectedFishIds->contains($fish->id))
+                                                    <img src="{{ asset('storage/' . $fish->image_path) }}"
+                                                         alt="{{ $fish->name }}"
+                                                         class="h-[30px] w-[30px] roundedobject-cover">
+                                                @else
+                                                    <img src="{{ asset('images/fish/fish-question.png') }}"
+                                                         alt="Undiscovered fish: {{ $fish->requirement() }}"
+                                                         class="h-[30px] w-[30px] rounded bg-[#F4F4F6] object-contain p-0.5">
+                                                @endif
+
+                                                <span class="pointer-events-none absolute bottom-full left-0 z-20 mb-1 whitespace-nowrap rounded bg-ink px-2 py-1 text-xs font-semibold text-mist opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus:opacity-100" aria-hidden="true">
+                                                    {{ $collectedFishIds->contains($fish->id) ? $fish->name : $fish->requirement() }}
+                                                </span>
+                                            </li>
+                                        @endforeach
+                                    </ul>
+                                </div>
+                            @endif
+                        </div>
 
                         <time class="text-sm text-ink-muted" datetime="{{ $article->created_at->toDateString() }}">
                             {{ $article->created_at->format('d F Y') }}

@@ -72,5 +72,12 @@
                 </section>
             </div>
         </div>
+
+        {{-- The fish this member has unlocked, swimming in their own tank. --}}
+        <section class="relative mx-auto mt-8 h-48 max-w-5xl overflow-hidden rounded border-2 border-ink md:h-64" aria-label="Your fish tank">
+            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+
+            <x-swimming-fish :fish="$user->fish" />
+        </section>
     </div>
 </x-layout>

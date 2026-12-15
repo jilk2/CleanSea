@@ -35,15 +35,17 @@ class HomeController extends Controller
             ->limit(self::LATEST_DONORS_LIMIT)
             ->get(['id', 'name', 'surname']);
 
-        $latestProjects = Project::query()
+                    $latestProjects = Project::query()
             ->whereHas('articles', fn (Builder $query) => $query->unarchived())
             ->with('latestArticle')
             ->latest()
             ->limit(self::LATEST_PROJECTS_LIMIT)
             ->get();
 
+            $unlockedFish = auth()->user()?->fish ?? collect();
+
         $quote = Quote::query()->unarchived()->inRandomOrder()->first();
 
-        return view('welcome', compact('latestDonors', 'latestProjects', 'quote'));
+        return view('welcome', compact('latestDonors', 'latestProjects', 'unlockedFish', 'quote'));
     }
 }

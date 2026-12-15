@@ -71,7 +71,7 @@
 
                 <a href="{{ route('updates.index') }}" class="btn-light btn-sm">
                     All updates
-                    <img src="{{ asset('images/icons/arrow-dark.svg') }}" alt="" aria-hidden="true">
+                    <x-arrow-icon />
                 </a>
             </div>
 

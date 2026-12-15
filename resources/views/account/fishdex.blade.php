@@ -8,11 +8,15 @@
         @foreach ($fish as $fishItem)
             <li class="aspect-square overflow-hidden rounded bg-aqua">
                 @if ($fishItem->collected)
-                    <img src="{{ asset('storage/' . $fishItem->image_path) }}" alt="{{ $fishItem->name }}"
-                        title="{{ $fishItem->name }}" class="h-full w-full object-cover">
+                    <img src="{{ asset('storage/' . $fishItem->image_path) }}"
+                         alt="{{ $fishItem->name }}"
+                         title="{{ $fishItem->name }}"
+                         class="h-full w-full object-cover">
                 @else
-                    <img src="{{ asset('storage/images/fish-question.png') }}" alt="Undiscovered fish"
-                        title="{{ $fishItem->requirement() }}" class="h-full w-full object-cover">
+                    <img src="{{ asset('images/fish/fish-question.png') }}"
+                         alt="Undiscovered fish"
+                         title="{{ $fishItem->requirement() }}"
+                         class="h-full w-full bg-[#F4F4F6] object-contain p-3">
                 @endif
             </li>
         @endforeach

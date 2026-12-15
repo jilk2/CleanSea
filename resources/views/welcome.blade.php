@@ -36,7 +36,10 @@
             @endauth
             @guest
                 <p class="mt-1 text-sm">Make an account, help clean the ocean and collect fish in your own Fishdex.</p>
-                <a href="{{ route('register') }}" class="link mt-auto text-sm text-white">Create an account</a>
+                <a href="{{ route('register') }}"
+                   class="group mt-auto inline-flex items-center gap-1 self-start text-sm font-semibold text-white underline decoration-white/40 underline-offset-4 transition-colors hover:decoration-white focus-visible:decoration-white">
+                    Create an account
+                </a>
             @endguest
         </aside>
     </section>

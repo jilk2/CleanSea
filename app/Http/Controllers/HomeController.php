@@ -27,7 +27,14 @@ class HomeController extends Controller
     {
         $onlyFulfilled = fn (Builder $query) => $query->where('status', Donate::STATUS_FULFILLED);
 
-        $latestProjects = Project::query()
+        $latestDonors = User::query()
+            ->whereHas('donations', $onlyFulfilled)
+            ->withMax(['donations as latest_donation_at' => $onlyFulfilled], 'created_at')
+            ->orderByDesc('latest_donation_at')
+            ->limit(self::LATEST_DONORS_LIMIT)
+            ->get(['id', 'name', 'surname']);
+
+                    $latestProjects = Project::query()
             ->whereHas('articles', fn (Builder $query) => $query->unarchived())
             ->with('latestArticle')
             ->latest()
@@ -36,6 +43,6 @@ class HomeController extends Controller
 
             $unlockedFish = auth()->user()?->fish ?? collect();
 
-        return view('welcome', compact('latestDonors', 'unlockedFish'));
+        return view('welcome', compact('latestDonors', 'latestProjects', 'unlockedFish'));
     }
 }

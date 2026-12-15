@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FishController as AdminFishController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
+use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
+use App\Http\Controllers\Admin\SupportTicketReplyController as AdminSupportTicketReplyController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
@@ -125,6 +127,9 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::resource('quotes', AdminQuoteController::class)->except('show');
     Route::post('quotes/{quote}/archive', [AdminArchivedQuoteController::class, 'store'])->name('quotes.archive');
     Route::delete('quotes/{quote}/archive', [AdminArchivedQuoteController::class, 'destroy'])->name('quotes.unarchive');
+
+    Route::resource('tickets', AdminSupportTicketController::class)->only(['index', 'show', 'update']);
+    Route::post('tickets/{ticket}/replies', [AdminSupportTicketReplyController::class, 'store'])->name('tickets.replies.store');
 });
 
 require __DIR__.'/auth.php';

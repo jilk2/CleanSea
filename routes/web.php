@@ -8,7 +8,10 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FishController as AdminFishController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\ArticleFavoriteController;
 use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
+use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
+use App\Http\Controllers\Admin\SupportTicketReplyController as AdminSupportTicketReplyController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
@@ -84,6 +87,13 @@ Route::post('/newsletter', [NewsletterSubscriptionController::class, 'store'])
 Route::get('/updates', [ProjectController::class, 'index'])->name('updates.index');
 Route::get('/updates/{article}', [ProjectController::class, 'show'])->name('updates.show');
 
+Route::middleware('auth')->group(function () {
+    Route::post('/updates/{article}/favorite', [ArticleFavoriteController::class, 'store'])
+        ->name('updates.favorite.store');
+    Route::delete('/updates/{article}/favorite', [ArticleFavoriteController::class, 'destroy'])
+        ->name('updates.favorite.destroy');
+});
+
 Route::middleware('auth')->prefix('account/donations')->name('account.donations.')->group(function () {
     Route::get('/', [DonationHistoryController::class, 'index'])->name('history');
     Route::get('/pdf/year', [DonationHistoryController::class, 'downloadYear'])->name('pdf.year');
@@ -129,6 +139,9 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::resource('quotes', AdminQuoteController::class)->except('show');
     Route::post('quotes/{quote}/archive', [AdminArchivedQuoteController::class, 'store'])->name('quotes.archive');
     Route::delete('quotes/{quote}/archive', [AdminArchivedQuoteController::class, 'destroy'])->name('quotes.unarchive');
+
+    Route::resource('tickets', AdminSupportTicketController::class)->only(['index', 'show', 'update']);
+    Route::post('tickets/{ticket}/replies', [AdminSupportTicketReplyController::class, 'store'])->name('tickets.replies.store');
 });
 
 require __DIR__.'/auth.php';

@@ -67,6 +67,19 @@
                 <a href="{{ route('admin.quotes.index') }}" class="btn-outline">Manage quotes</a>
             </div>
         </section>
+
+        <section class="card flex flex-col gap-4" aria-labelledby="tickets-overview-heading">
+            <h2 class="section-title" id="tickets-overview-heading">Support tickets</h2>
+            <p class="text-base">
+                <span class="font-mono text-4xl font-bold text-ocean">{{ $openTicketCount }}</span>
+                open {{ Str::plural('ticket', $openTicketCount) }}
+            </p>
+            <p class="text-sm text-ink-muted">{{ $inProgressTicketCount }} in progress</p>
+            <div class="mt-auto flex flex-wrap gap-3">
+                <a href="{{ route('admin.tickets.index', ['status' => \App\Models\SupportTicket::STATUS_OPEN]) }}" class="btn-primary">Answer open tickets</a>
+                <a href="{{ route('admin.tickets.index') }}" class="btn-outline">All tickets</a>
+            </div>
+        </section>
     </div>
 
     <section class="card" aria-labelledby="latest-articles-heading">

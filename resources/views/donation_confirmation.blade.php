@@ -1,4 +1,4 @@
-<x-dlayout>
+<x-dlayout title="Confirm your donation | CleanSea">
     <x-donation-page>
 
         <div class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-stretch gap-5 lg:grid-cols-2">

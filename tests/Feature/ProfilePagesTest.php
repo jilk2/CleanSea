@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Fish;
 use App\Models\User;
 
 it('shows the profile tabs with the current tab marked and a link to edit the profile', function (string $routeName, string $activeTab) {
@@ -16,3 +17,15 @@ it('shows the profile tabs with the current tab marked and a link to edit the pr
     'info' => ['account', 'Info'],
     'fishdex' => ['account.fishdex', 'Fishdex'],
 ]);
+
+it('writes out how to unlock a fish that has not been collected yet', function () {
+    $user = User::factory()->create();
+    Fish::factory()->donationCount(3)->create();
+
+    $this
+        ->actingAs($user)
+        ->get(route('account.fishdex'))
+        ->assertOk()
+        ->assertSeeText('Undiscovered fish')
+        ->assertSeeText('Make 3 donations.');
+});

@@ -33,10 +33,15 @@
                                name="profile_image"
                                type="file"
                                accept="image/jpeg,image/png,image/webp"
-                               aria-label="Choose a new profile picture"
+                               aria-label="Click to choose a new profile picture"
+                               aria-describedby="profile_image-hint"
                                class="sr-only"
                                onchange="this.form.submit()">
                     </label>
+                    {{-- Choosing a file uploads it at once, so say so beforehand (WCAG 3.2.2). --}}
+                    <p class="mt-2 max-w-44 text-center text-sm text-ink-muted" id="profile_image-hint">
+                        Click the picture to choose a new one. It is uploaded right away.
+                    </p>
                     <x-input-error class="mt-2" :messages="$errors->get('profile_image')" />
                 </form>
 
@@ -84,7 +89,7 @@
             </aside>
 
             <div class="min-w-0 flex-1">
-                <nav class="on-dark relative z-10 -mb-0.5 flex gap-1" aria-label="Profile sections">
+                <nav class="relative z-10 -mb-0.5 flex gap-1" aria-label="Profile sections">
                     @foreach ($tabs as $key => $tab)
                         <a href="{{ route($tab['route']) }}"
                            @class([
@@ -105,10 +110,13 @@
         </div>
 
         {{-- The fish this member has unlocked, swimming in their own tank. --}}
-        <section class="relative mx-auto mt-8 h-48 max-w-5xl overflow-hidden rounded border-2 border-ink md:h-64" aria-label="Your fish tank">
-            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+        <section class="on-dark relative mx-auto mt-8 h-48 max-w-5xl overflow-hidden rounded border-2 border-ink md:h-64" aria-label="Your fish tank"
+                 x-data="pausableAnimation" x-bind:class="{ 'animations-paused': paused }">
+            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover" data-animated>
 
             <x-swimming-fish :fish="$user->fish" />
+
+            <x-animation-toggle class="absolute right-3 top-3 z-10" />
         </section>
     </div>
 </x-layout>

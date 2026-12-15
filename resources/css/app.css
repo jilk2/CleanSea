@@ -162,3 +162,18 @@
     50%   { left: 105%; transform: scaleX(-1); }
     100%  { left: -10%; transform: scaleX(-1); }
 }
+
+/* The pause button of a fish tank stops its fish where they are (WCAG 2.2.2). */
+.animations-paused .swimming-fish {
+    animation-play-state: paused;
+}
+
+/* Visitors who ask their system for less motion get instant transitions (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}

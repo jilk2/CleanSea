@@ -3,6 +3,7 @@
 use App\Models\Article;
 use App\Models\Faq;
 use App\Models\Project;
+use App\Models\SupportTicket;
 use App\Models\User;
 
 it('sends guests to the login page', function () {
@@ -36,6 +37,26 @@ it('shows administrators how many projects are in progress and completed', funct
         ->get(route('admin.dashboard'))
         ->assertOk()
         ->assertSeeInOrder(['2', 'projects in progress', '1 completed']);
+});
+
+it('shows administrators how many support tickets are open', function () {
+    SupportTicket::factory()->count(3)->create();
+    SupportTicket::factory()->create(['status' => SupportTicket::STATUS_IN_PROGRESS]);
+    SupportTicket::factory()->resolved()->create();
+
+    $this
+        ->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSeeInOrder(['3', 'open tickets', '1 in progress']);
+});
+
+it('links to the account page from the admin sidebar', function () {
+    $this
+        ->actingAs(User::factory()->admin()->create())
+        ->get(route('admin.dashboard'))
+        ->assertOk()
+        ->assertSee('href="'.route('account').'"', false);
 });
 
 it('links to the admin dashboard from the navigation only for administrators', function (bool $isAdmin) {

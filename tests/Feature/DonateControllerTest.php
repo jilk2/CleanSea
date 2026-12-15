@@ -175,6 +175,21 @@ it('asks a guest to log in or register in a modal on the donate page for a month
         ->assertSee('name="return_to" value="'.route('donate.confirmation').'"', escape: false);
 });
 
+it('links a logged in donor to their Fishdex and tells a guest to sign up for one', function () {
+    $this
+        ->get(route('donate.create'))
+        ->assertOk()
+        ->assertSeeText('You get your first one just for signing up.')
+        ->assertDontSee(route('account.fishdex'));
+
+    $this
+        ->actingAs(User::factory()->create())
+        ->get(route('donate.create'))
+        ->assertOk()
+        ->assertSee(route('account.fishdex'))
+        ->assertDontSeeText('You get your first one just for signing up.');
+});
+
 it('tells the donate page script to open the account modal for a monthly guest donation', function () {
     $projectId = createDonationProject();
 

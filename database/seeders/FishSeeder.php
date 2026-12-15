@@ -22,16 +22,17 @@ class FishSeeder extends Seeder
     public function run(): void
     {
         $this->copyFishdexImagesToPublicDisk();
+        $this->removeFishWithoutImage();
 
         $fish = [
             [
                 'id' => 1,
                 'name' => 'Herring',
                 'description' => 'A small, oily, pelagic schooling fish native to the North Sea',
-                'icon_path' => 'images/fish/herring-icon.png',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/21_haring.gif',
                 'criteria' => FishCriterion::Registered->value,
                 'criteria_value' => null,
-                'image_path' => 'images/fish/herring.png',
+                'image_path' => self::FISHDEX_DIRECTORY.'/21_haring.gif',
                 'region' => 'North Sea',
             ],
             [
@@ -43,16 +44,6 @@ class FishSeeder extends Seeder
                 'criteria_value' => '1',
                 'image_path' => self::FISHDEX_DIRECTORY.'/02_clownvis.gif',
                 'region' => 'North Sea',
-            ],
-            [
-                'id' => 3,
-                'name' => 'Nile Tilapia',
-                'description' => 'A popular, freshwater fish widely farmed in the rivers and ponds of Thailand.',
-                'icon_path' => 'images/fish/Nile Tilapia-icon.png',
-                'criteria' => FishCriterion::DonatedToCountry->value,
-                'criteria_value' => 'Thailand',
-                'image_path' => 'images/fish/Nile Tilapia.png',
-                'region' => 'Thailand',
             ],
             [
                 'id' => 4,
@@ -144,6 +135,106 @@ class FishSeeder extends Seeder
                 'image_path' => self::FISHDEX_DIRECTORY.'/20_vlinderbaarsvis.gif',
                 'region' => 'Philippines',
             ],
+            [
+                'id' => 13,
+                'name' => 'Goldfish',
+                'description' => 'A small orange fish that has been kept in ponds and bowls for over a thousand years.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/01_goudvis.gif',
+                'criteria' => FishCriterion::DonationCount->value,
+                'criteria_value' => '2',
+                'image_path' => self::FISHDEX_DIRECTORY.'/01_goudvis.gif',
+                'region' => 'East Asia',
+            ],
+            [
+                'id' => 14,
+                'name' => 'Blue Tang',
+                'description' => 'A bright blue reef fish with a yellow tail that lives on coral reefs.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/03_blauwe_tang.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'Indonesia',
+                'image_path' => self::FISHDEX_DIRECTORY.'/03_blauwe_tang.gif',
+                'region' => 'Indonesia',
+            ],
+            [
+                'id' => 15,
+                'name' => 'Koi',
+                'description' => 'A large, colourful carp that can live for more than fifty years.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/05_koi.gif',
+                'criteria' => FishCriterion::DonationTotal->value,
+                'criteria_value' => '5000',
+                'image_path' => self::FISHDEX_DIRECTORY.'/05_koi.gif',
+                'region' => 'Japan',
+            ],
+            [
+                'id' => 16,
+                'name' => 'Red Snapper',
+                'description' => 'A pink-red fish that lives near rocky reefs in warm coastal waters.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/07_rode_snapper.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'Honduras',
+                'image_path' => self::FISHDEX_DIRECTORY.'/07_rode_snapper.gif',
+                'region' => 'Honduras',
+            ],
+            [
+                'id' => 17,
+                'name' => 'Rainbow Trout',
+                'description' => 'A speckled river fish with a pink stripe that needs cold, clean water.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/09_regenboogforel.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'Netherlands',
+                'image_path' => self::FISHDEX_DIRECTORY.'/09_regenboogforel.gif',
+                'region' => 'Netherlands',
+            ],
+            [
+                'id' => 18,
+                'name' => 'Sardine',
+                'description' => 'A small silver fish that travels along the coast in huge shoals every year.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/11_sardine.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'South Africa',
+                'image_path' => self::FISHDEX_DIRECTORY.'/11_sardine.gif',
+                'region' => 'South Africa',
+            ],
+            [
+                'id' => 19,
+                'name' => 'Betta',
+                'description' => 'A fish with long, flowing fins that comes from the rice paddies of Southeast Asia.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/13_betta.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'Vietnam',
+                'image_path' => self::FISHDEX_DIRECTORY.'/13_betta.gif',
+                'region' => 'Vietnam',
+            ],
+            [
+                'id' => 20,
+                'name' => 'Tuna',
+                'description' => 'A fast and powerful ocean fish that can swim across entire oceans.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/15_tonijn.gif',
+                'criteria' => FishCriterion::DonationTotal->value,
+                'criteria_value' => '50000',
+                'image_path' => self::FISHDEX_DIRECTORY.'/15_tonijn.gif',
+                'region' => 'Atlantic Ocean',
+            ],
+            [
+                'id' => 21,
+                'name' => 'Discus',
+                'description' => 'A round, flat fish with wavy patterns that lives in the slow rivers of the Amazon.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/17_discusvis.gif',
+                'criteria' => FishCriterion::DonatedToCountry->value,
+                'criteria_value' => 'Ecuador',
+                'image_path' => self::FISHDEX_DIRECTORY.'/17_discusvis.gif',
+                'region' => 'Ecuador',
+            ],
+            [
+                'id' => 22,
+                'name' => 'Rainbowfish',
+                'description' => 'A small fish whose scales shine in many colours, found in the rivers of New Guinea.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/19_regenboogvis.gif',
+                'criteria' => FishCriterion::DonationCount->value,
+                'criteria_value' => '10',
+                'image_path' => self::FISHDEX_DIRECTORY.'/19_regenboogvis.gif',
+                'region' => 'New Guinea',
+            ],
         ];
 
         foreach ($fish as $fishItem) {
@@ -160,6 +251,15 @@ class FishSeeder extends Seeder
                 ]
             );
         }
+    }
+
+    /**
+     * Remove the Nile Tilapia (3) seeded earlier, as there is no fishdex gif for it.
+     * Its rows in fish_users are removed with it, because that foreign key cascades on delete.
+     */
+    private function removeFishWithoutImage(): void
+    {
+        DB::table('fish')->where('id', 3)->delete();
     }
 
     /**

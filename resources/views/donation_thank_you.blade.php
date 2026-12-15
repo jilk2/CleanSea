@@ -1,4 +1,4 @@
-<x-dlayout>
+<x-dlayout title="Thank you for your donation | CleanSea">
     <x-donation-page>
         <section class="card mx-auto flex w-full max-w-2xl flex-col gap-6 sm:p-10">
             <div>

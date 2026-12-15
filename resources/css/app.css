@@ -148,3 +148,17 @@
 [x-cloak] {
     display: none !important;
 }
+
+.swimming-fish{
+    left: -10%;
+    animation-name:swim;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+
+@keyframes swim {
+    0%    { left: -10%; transform: scaleX(1); }
+    49.9% { left: 105%; transform: scaleX(1); }
+    50%   { left: 105%; transform: scaleX(-1); }
+    100%  { left: -10%; transform: scaleX(-1); }
+}

@@ -22,16 +22,17 @@ class FishSeeder extends Seeder
     public function run(): void
     {
         $this->copyFishdexImagesToPublicDisk();
+        $this->removeFishWithoutImage();
 
         $fish = [
             [
                 'id' => 1,
                 'name' => 'Herring',
                 'description' => 'A small, oily, pelagic schooling fish native to the North Sea',
-                'icon_path' => 'images/fish/herring-icon.png',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/21_haring.gif',
                 'criteria' => FishCriterion::Registered->value,
                 'criteria_value' => null,
-                'image_path' => 'images/fish/herring.png',
+                'image_path' => self::FISHDEX_DIRECTORY.'/21_haring.gif',
                 'region' => 'North Sea',
             ],
             [
@@ -43,16 +44,6 @@ class FishSeeder extends Seeder
                 'criteria_value' => '1',
                 'image_path' => self::FISHDEX_DIRECTORY.'/02_clownvis.gif',
                 'region' => 'North Sea',
-            ],
-            [
-                'id' => 3,
-                'name' => 'Nile Tilapia',
-                'description' => 'A popular, freshwater fish widely farmed in the rivers and ponds of Thailand.',
-                'icon_path' => 'images/fish/Nile Tilapia-icon.png',
-                'criteria' => FishCriterion::DonatedToCountry->value,
-                'criteria_value' => 'Thailand',
-                'image_path' => 'images/fish/Nile Tilapia.png',
-                'region' => 'Thailand',
             ],
             [
                 'id' => 4,
@@ -260,6 +251,15 @@ class FishSeeder extends Seeder
                 ]
             );
         }
+    }
+
+    /**
+     * Remove the Nile Tilapia (3) seeded earlier, as there is no fishdex gif for it.
+     * Its rows in fish_users are removed with it, because that foreign key cascades on delete.
+     */
+    private function removeFishWithoutImage(): void
+    {
+        DB::table('fish')->where('id', 3)->delete();
     }
 
     /**

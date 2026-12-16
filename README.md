@@ -4,6 +4,7 @@ CleanSea is a donation platform for ocean clean-up projects. Visitors can read p
 
 ---
 
+//toevoegen datum veranderen, different pauyment options, your CleanSea
 ## Contents
 
 1. [Tech stack](#tech-stack)
@@ -54,8 +55,7 @@ composer install
 npm install
 ```
 ```bash
-# Create your own .env file and give the app its encryption key
-cp .env.example .env
+# Give the app its encryption key
 php artisan key:generate
 ```
 ```bash

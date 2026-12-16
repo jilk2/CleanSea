@@ -23,8 +23,8 @@ function validFishInput(array $overrides = []): array
         'region' => 'Pacific Ocean',
         'description' => 'A small orange fish that lives among sea anemones.',
         'criteria' => FishCriterion::Registered->value,
-        'icon' => UploadedFile::fake()->image('clownfish-icon.png'),
-        'image' => UploadedFile::fake()->image('clownfish.png'),
+        'icon' => UploadedFile::fake()->image('clownfish-icon.gif'),
+        'image' => UploadedFile::fake()->image('clownfish.gif'),
         ...$overrides,
     ];
 }
@@ -116,8 +116,20 @@ it('requires every fish field, an icon and an image', function () {
             'description' => 'The description field is required.',
             'criteria' => 'The unlock criterion field is required.',
             'icon' => 'The icon field is required.',
-            'image' => 'The image field is required.',
+            'image' => 'The GIF field is required.',
         ]);
+
+    expect(Fish::query()->count())->toBe(0);
+});
+
+it('only accepts a GIF for the icon and the fishdex image', function () {
+    $this
+        ->actingAs($this->admin)
+        ->post(route('admin.fish.store'), validFishInput([
+            'icon' => UploadedFile::fake()->image('clownfish-icon.png'),
+            'image' => UploadedFile::fake()->image('clownfish.png'),
+        ]))
+        ->assertSessionHasErrors(['icon', 'image']);
 
     expect(Fish::query()->count())->toBe(0);
 });

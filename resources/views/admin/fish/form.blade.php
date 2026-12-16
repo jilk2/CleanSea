@@ -52,11 +52,13 @@
         <x-admin.field name="icon" label="Icon" as="image"
             :current-image="$fish->icon_path ? asset('storage/'.$fish->icon_path) : null"
             :optional="$fish->exists"
-            hint="Shown in the admin overview. JPG, PNG or WebP, at most 2 MB." />
+            accept="image/gif"
+            hint="Shown in the admin overview. A GIF, at most 2 MB." />
 
-        <x-admin.field name="image" label="Image" as="image"
+        <x-admin.field name="image" label="GIF" as="image"
             :current-image="$fish->image_path ? asset('storage/'.$fish->image_path) : null"
             :optional="$fish->exists"
-            hint="Shown in the fishdex once collected. JPG, PNG or WebP, at most 4 MB." />
+            accept="image/gif"
+            hint="The animated fish shown in the fishdex once collected. A GIF, at most 4 MB." />
     </div>
 </x-admin.form-section>

@@ -38,7 +38,7 @@
                                                 @else
                                                     <img src="{{ asset('images/fish/fish-question.png') }}"
                                                          alt="Undiscovered fish: {{ $fish->requirement() }}"
-                                                         class="h-[30px] w-[30px] rounded bg-[#F4F4F6] object-contain p-0.5">
+                                                         class="h-[30px] w-[30px] rounded bg-mist object-contain p-0.5">
                                                 @endif
 
                                                 <span class="pointer-events-none absolute bottom-full left-0 z-20 mb-1 whitespace-nowrap rounded bg-ink px-2 py-1 text-xs font-semibold text-mist opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus:opacity-100" aria-hidden="true">

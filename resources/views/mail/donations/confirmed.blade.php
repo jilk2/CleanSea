@@ -10,6 +10,15 @@ We have received your donation. This email is your confirmation, please keep it 
 | **Amount** | €{{ number_format($donation->amount / 100, 2, ',', '.') }}{{ $donation->monthly ? ' per month' : '' }} |
 | **Project** | {{ $donation->project->country }} – {{ $donation->project->name }} |
 | **Date** | {{ $donation->created_at->format('d/m/Y') }} |
+@if ($donation->company_name)
+| **Company** | {{ $donation->company_name }} |
+@endif
+@if ($donation->kvk_number)
+| **KvK number** | {{ $donation->kvk_number }} |
+@endif
+@if ($donation->vat_number)
+| **VAT number** | {{ $donation->vat_number }} |
+@endif
 @if ($donation->monthly)
 | **Next payment** | {{ $donation->next_payment?->format('d/m/Y') ?? '-' }} |
 @endif

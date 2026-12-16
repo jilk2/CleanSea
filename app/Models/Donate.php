@@ -26,9 +26,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $terms_accepted_at
  * @property string|null $terms_version
  * @property Carbon|null $confirmation_sent_at
+ * @property string|null $company_name
+ * @property string|null $kvk_number
+ * @property string|null $vat_number
  */
 #[Table('donations')]
-#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly', 'paused_at', 'stopped_at', 'terms_accepted_at', 'terms_version', 'confirmation_sent_at'])]
+#[Fillable(['user_id', 'project_id', 'amount', 'next_payment', 'status', 'monthly', 'paused_at', 'stopped_at', 'terms_accepted_at', 'terms_version', 'confirmation_sent_at', 'company_name', 'kvk_number', 'vat_number'])]
 class Donate extends Model
 {
     /**

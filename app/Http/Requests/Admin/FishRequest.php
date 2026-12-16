@@ -43,7 +43,7 @@ class FishRequest extends FormRequest
             ],
             'country' => [
                 Rule::excludeIf($this->chosenCriterion() !== FishCriterion::DonatedToCountry),
-                'required', 'string', Rule::exists(Project::class, 'country'),
+                'required', 'string', Rule::exists(Project::class, 'country')->whereNot('status', Project::STATUS_COMPLETED),
             ],
             'icon' => [$imageRequirement, 'image', 'mimes:gif', 'max:2048'],
             'image' => [$imageRequirement, 'image', 'mimes:gif', 'max:4096'],

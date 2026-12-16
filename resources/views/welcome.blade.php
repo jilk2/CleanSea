@@ -49,7 +49,7 @@
     </section>
 
     {{-- Ocean plastic statistics --}}
-    <section class="border-b-2 border-ocean bg-[#f4f4f6] px-5 py-8 text-ink" aria-labelledby="statistics-heading">
+    <section class="bg-aqua px-5 py-8 text-ink" aria-labelledby="statistics-heading">
         <div class="mx-auto max-w-6xl">
             <h2 id="statistics-heading" class="sr-only">Ocean plastic in numbers</h2>
 
@@ -62,7 +62,7 @@
                 ] as [$figure, $description])
                     <div class="flex flex-1 flex-col gap-1 px-6 py-4">
                         <dt class="order-2 text-base leading-6">{{ $description }}</dt>
-                        <dd class="order-1 font-mono text-3xl font-bold text-ocean">{{ $figure }}</dd>
+                        <dd class="order-1 font-mono text-3xl font-bold">{{ $figure }}</dd>
                     </div>
                 @endforeach
             </dl>
@@ -70,7 +70,7 @@
     </section>
 
     {{-- About us --}}
-    <section class="bg-mist px-5 py-16 md:py-20" aria-labelledby="about-heading">
+    <section class="bg-white px-5 py-16 md:py-20" aria-labelledby="about-heading">
         <div class="mx-auto max-w-6xl">
             <h2 id="about-heading" class="section-title mb-10">About us</h2>
 
@@ -212,7 +212,7 @@
             </h2>
 
             <figure class="mx-auto grid max-w-4xl justify-items-center gap-x-6 gap-y-3 text-center md:grid-cols-[8rem_1fr] md:justify-items-start md:text-left">
-                <img src="{{ $quote->imageUrl() }}" alt="" class="h-32 w-32 rounded object-cover md:row-span-2">
+                <img src="{{ $quote->imageUrl() }}" alt="" class="h-32 w-32 rounded object-cover object-top md:row-span-2">
                 <blockquote class="self-end text-lg leading-8">
                     "{{ $quote->quote }}"
                 </blockquote>

@@ -48,10 +48,28 @@
                         <span>Business donation</span>
                     </label>
 
-                    <label class="form-label hidden mt-4" id="donation-company-field" for="donation-company-name">
-                        Company name
-                        <input class="form-input" id="donation-company-name" name="company_name" type="text" value="{{ old('company_name', $details['company_name'] ?? '') }}" autocomplete="organization">
-                    </label>
+                    <fieldset class="mt-4 hidden min-w-0 gap-4 border-0 p-0" id="donation-company-field">
+                        <legend class="sr-only">Business details</legend>
+
+                        <label class="form-label" for="donation-company-name">
+                            Company name
+                            <input class="form-input" id="donation-company-name" name="company_name" type="text" value="{{ old('company_name', $details['company_name'] ?? '') }}" autocomplete="organization" data-business-required>
+                        </label>
+
+                        <p class="text-sm text-ink-muted" id="donation-business-numbers-hint">Fill in at least one: the KvK number or the VAT number.</p>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <label class="form-label" for="donation-kvk-number">
+                                KvK number
+                                <input class="form-input" id="donation-kvk-number" name="kvk_number" type="text" inputmode="numeric" maxlength="8" placeholder="12345678" value="{{ old('kvk_number', $details['kvk_number'] ?? '') }}" aria-describedby="donation-business-numbers-hint">
+                            </label>
+
+                            <label class="form-label" for="donation-vat-number">
+                                VAT number
+                                <input class="form-input" id="donation-vat-number" name="vat_number" type="text" maxlength="20" placeholder="NL123456789B01" value="{{ old('vat_number', $details['vat_number'] ?? '') }}" autocapitalize="characters" aria-describedby="donation-business-numbers-hint">
+                            </label>
+                        </div>
+                    </fieldset>
 
                     <fieldset class="mt-7 grid min-w-0 gap-4 border-0 p-0">
                         <legend class="font-mono text-lg font-bold text-ink">Your details</legend>

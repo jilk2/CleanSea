@@ -128,8 +128,10 @@ If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or
 
 ## Data model
 
+![Entity relationship diagram of the CleanSea database](database/erd.jpg)
+
 - `users`: accounts, including admins and accounts for donors who haven't created an account yet (`guest`).
-- `donations` (model `Donate`): one row per donation. Amounts are stored in cents.
+- `donations` (model `Donate`): one row per donation. Amounts are stored in cents. Business donations also store the company name, KvK number and/or VAT number.
 - `projects` and `articles`: clean-up projects and their updates.
 - `fish` and `fish_users`: the Fishdex and which user collected which fish.
 - `faqs`, `quotes`, `support_tickets`, `support_ticket_replies`, `newsletter_subscribers`: the remaining content.

@@ -159,6 +159,20 @@ it('rejects a country without a project', function () {
     expect(Fish::query()->count())->toBe(0);
 });
 
+it('rejects a country whose projects have all reached their goal', function () {
+    Project::factory()->create(['country' => 'Kenya', 'status' => Project::STATUS_COMPLETED]);
+
+    $this
+        ->actingAs($this->admin)
+        ->post(route('admin.fish.store'), validFishInput([
+            'criteria' => FishCriterion::DonatedToCountry->value,
+            'country' => 'Kenya',
+        ]))
+        ->assertSessionHasErrors(['country' => 'The selected country is invalid.']);
+
+    expect(Fish::query()->count())->toBe(0);
+});
+
 it('ignores the values of the unlock criteria that were not chosen', function () {
     $this
         ->actingAs($this->admin)

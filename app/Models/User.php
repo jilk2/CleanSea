@@ -20,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
  * @property Carbon|null $streak_month The first day of the last month that counted towards the streak.
  * @property bool $admin Whether the user may open the admin dashboard. Never mass assignable.
  */
-#[Fillable(['name', 'surname', 'display_name', 'email', 'password', 'image_path'])]
+#[Fillable(['name', 'surname', 'display_name', 'email', 'password', 'image_path', 'is_private'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -40,6 +40,7 @@ class User extends Authenticatable
             'streak' => 'integer',
             'streak_month' => 'date',
             'admin' => 'boolean',
+            'is_private' => 'boolean'
         ];
     }
 

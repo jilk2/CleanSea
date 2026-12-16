@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\SupportTicketCategory;
 use App\Models\SupportTicket;
 use App\Models\User;
 
@@ -8,6 +9,7 @@ it('lets an authenticated user submit a support ticket', function () {
 
     $this->actingAs($user)
         ->post(route('tickets.store'), [
+            'category' => SupportTicketCategory::MonthlyDonation->value,
             'subject' => 'Donation question',
             'message' => 'Can you help me change my monthly donation?',
         ])
@@ -16,6 +18,7 @@ it('lets an authenticated user submit a support ticket', function () {
 
     $this->assertDatabaseHas('support_tickets', [
         'user_id' => $user->id,
+        'category' => SupportTicketCategory::MonthlyDonation->value,
         'subject' => 'Donation question',
         'message' => 'Can you help me change my monthly donation?',
         'status' => SupportTicket::STATUS_OPEN,
@@ -59,3 +62,20 @@ it('renders the tickets page with a single main landmark', function () {
     $response->assertOk();
     expect(substr_count($response->getContent(), '<main'))->toBe(1);
 });
+
+it('requires a topic from the list when submitting a support ticket', function (?string $category) {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('tickets.store'), [
+            'category' => $category,
+            'subject' => 'Donation question',
+            'message' => 'Can you help me?',
+        ])
+        ->assertSessionHasErrors('category');
+
+    $this->assertDatabaseCount('support_tickets', 0);
+})->with([
+    'no topic' => [null],
+    'unknown topic' => ['refunds'],
+]);

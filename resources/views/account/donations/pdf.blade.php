@@ -25,12 +25,6 @@
             vertical-align: bottom;
         }
 
-        .eyebrow {
-            color: #007f9e;
-            font-size: 9px;
-            font-weight: bold;
-        }
-
         h1 {
             color: #003755;
             font-size: 22px;
@@ -141,8 +135,7 @@
 
     <table class="report-header">
         <tr>
-            <td>
-                <div class="eyebrow">CLEANSEA | DONATION RECEIPT</div>
+            <td>| DONATION RECEIPT</div>
                 <h1>Donation receipt</h1>
             </td>
             <td class="period-cell">

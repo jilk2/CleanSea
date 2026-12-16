@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\SupportTicketCategory;
 use Database\Factories\SupportTicketFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,11 +10,22 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['user_id', 'subject', 'message', 'status'])]
+/**
+ * @property SupportTicketCategory|null $category
+ */
+#[Fillable(['user_id', 'category', 'subject', 'message', 'status'])]
 class SupportTicket extends Model
 {
     /** @use HasFactory<SupportTicketFactory> */
     use HasFactory;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return ['category' => SupportTicketCategory::class];
+    }
 
     public const STATUS_OPEN = 'Open';
 

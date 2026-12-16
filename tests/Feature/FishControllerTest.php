@@ -54,3 +54,37 @@ it('replaces the fish in a badge slot when a different fish is selected', functi
         'badge_slot' => 1,
     ]);
 });
+
+it('shows the name, description and unlock requirement of a collected fish in its details', function () {
+    $user = User::factory()->create();
+    $clownfish = Fish::factory()->donationCount(2)->create([
+        'name' => 'Clownfish',
+        'description' => 'Lives between the arms of sea anemones.',
+    ]);
+    $user->fish()->attach($clownfish);
+
+    $this
+        ->actingAs($user)
+        ->get(route('account.fishdex'))
+        ->assertOk()
+        ->assertSeeText('Clownfish')
+        ->assertSeeText('Lives between the arms of sea anemones.')
+        ->assertSeeText('Make 2 donations.');
+});
+
+it('keeps the name and description of an undiscovered fish hidden in its details', function () {
+    $user = User::factory()->create();
+    Fish::factory()->donationCount(3)->create([
+        'name' => 'Pufferfish',
+        'description' => 'Blows itself up when it is scared.',
+    ]);
+
+    $this
+        ->actingAs($user)
+        ->get(route('account.fishdex'))
+        ->assertOk()
+        ->assertSeeText('Undiscovered fish')
+        ->assertSeeText('Make 3 donations.')
+        ->assertDontSeeText('Pufferfish')
+        ->assertDontSeeText('Blows itself up when it is scared.');
+});

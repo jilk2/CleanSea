@@ -31,6 +31,9 @@
                         </div>
                         <p class="line-clamp-2 text-base">{{ $ticket->message }}</p>
                         <p class="mt-2 text-sm text-ink-muted">
+                            @if ($ticket->category)
+                                {{ $ticket->category->label() }} &middot;
+                            @endif
                             {{ $ticket->user->name }} {{ $ticket->user->surname }} &middot; {{ $ticket->created_at->format('d F Y H:i') }}
                             &middot; {{ $ticket->replies_count }} {{ Str::plural('reply', $ticket->replies_count) }}
                         </p>

@@ -12,7 +12,7 @@
 
     <div class="panel flex items-center justify-between gap-4">
         <span>
-            <span class="block text-sm font-semibold uppercase tracking-wide text-ink-muted">Your donation</span>
+            <span class="block text-sm font-semibold text-ink-muted">Your donation</span>
             <span class="mt-1 block text-base">
                 {{ $donation['frequency'] === 'monthly' ? 'Monthly donation' : 'One-time donation' }}
             </span>
@@ -23,13 +23,11 @@
     </div>
 
     <div class="on-dark rounded bg-ocean p-6 text-mist sm:p-8">
-        <p class="font-mono text-sm font-bold uppercase tracking-[0.15em] text-aqua">
-            Your impact
-        </p>
-        <p class="mt-3 font-mono text-2xl font-bold leading-snug sm:text-3xl" id="donation-impact-calculation">
+        <p class="font-mono text-2xl font-bold leading-snug sm:text-3xl" id="donation-impact-calculation">
             {{ $impactEstimate }}
         </p>
-        <p class="mt-3 text-base leading-6">
+        <p class="mt-1 text-lg leading-7">of plastic your donation keeps out of the ocean.</p>
+        <p class="mt-4 text-sm leading-6 text-mist/85">
             Monthly estimates are shown per year. USD uses the same numeric amount as EUR.
         </p>
     </div>

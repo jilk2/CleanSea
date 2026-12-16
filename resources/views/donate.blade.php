@@ -19,7 +19,7 @@
                              data-unlockable-fish
                              data-country="{{ $country }}"
                              @if ($country !== old('country', $formDefaults['country'])) hidden @endif>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-ocean">Unlock by donating to {{ $country }}</p>
+                            <p class="text-sm font-semibold text-ocean">Unlock by donating to {{ $country }}</p>
 
                             <ul class="mt-2 flex flex-wrap gap-2">
                                 @foreach ($unlockableFish as $fish)
@@ -44,34 +44,47 @@
                     @endforeach
 
                     <div class="on-dark rounded bg-ocean p-6 text-mist sm:p-8">
-                        <p class="font-mono text-sm font-bold uppercase tracking-[0.15em] text-aqua">
-                            Your impact
-                        </p>
                         <p
-                            class="mt-3 font-mono text-2xl font-bold leading-snug sm:text-3xl"
+                            class="font-mono text-2xl font-bold leading-snug sm:text-3xl"
                             id="donation-impact-calculation"
                             aria-live="polite"
                             data-impact-endpoint="{{ route('donate.impact') }}"
                         >
                             {{ $initialImpactEstimate }}
                         </p>
-                        <p class="mt-3 text-base leading-6">
+                        <p class="mt-1 text-lg leading-7">of plastic your donation keeps out of the ocean.</p>
+                        <p class="mt-4 text-sm leading-6 text-mist/85">
                             Monthly estimates are shown per year. USD uses the same numeric amount as EUR.
                         </p>
                     </div>
 
-                    <aside class="text-sm leading-6 text-ink-muted" aria-labelledby="donate-fishdex-heading">
-                        <p class="font-mono text-xs font-bold uppercase tracking-[0.15em] text-ocean" id="donate-fishdex-heading">
-                            Fishdex
-                        </p>
-                        <p class="mt-1">
+                    <aside class="flex flex-col gap-4 rounded border-2 border-aqua bg-aqua/10 p-5 sm:flex-row sm:items-center" aria-labelledby="donate-fishdex-heading">
+                        <div class="flex shrink-0 -space-x-4" aria-hidden="true">
+                            @foreach (['02_clownvis', '03_blauwe_tang', '12_gele_tang'] as $fishImage)
+                                <img src="{{ asset('images/fishdex/'.$fishImage.'.gif') }}" alt="" data-still
+                                     class="h-16 w-16 rounded-full border-2 border-white bg-aqua object-contain p-1.5 shadow-md">
+                            @endforeach
+                        </div>
+                        <div>
+                            <h2 class="font-mono text-xl font-bold leading-tight text-ink" id="donate-fishdex-heading">
+                                Collect fish for your Fishdex
+                            </h2>
+                            <p class="mt-2 text-base leading-6 text-ink">
+                                @auth
+                                    Your donations can unlock new fish for your Fishdex.
+                                @else
+                                    With an account, your donations unlock fish for your own Fishdex. You get your first one just for signing up.
+                                @endauth
+                            </p>
                             @auth
-                                Your donations can unlock new fish for your Fishdex.
-                                <a class="font-semibold text-ocean underline underline-offset-4 hover:text-ocean-dark" href="{{ route('account.fishdex') }}">See which fish you still have to find</a>.
+                                <a class="btn-primary btn-sm mt-3" href="{{ route('account.fishdex') }}">See which fish you still have to find</a>
                             @else
-                                With an account, your donations unlock fish for your own Fishdex. You get your first one just for signing up.
+                                <a class="btn-primary btn-sm mt-3" href="{{ route('register') }}"
+                                   x-on:click.prevent="$dispatch('auth-tab', 'register'); $dispatch('open-modal', 'auth')">
+                                    Create an account
+                                </a>
                             @endauth
-                        </p>
+                        </div>
                     </aside>
                 </div>
             </section>
@@ -167,7 +180,7 @@
                                 >
                                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         <section class="min-w-0">
-                                            <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted">Countries</h3>
+                                            <h3 class="mb-2 text-sm font-semibold text-ink-muted">Countries</h3>
                                             <div class="grid gap-1 sm:max-h-72 sm:overflow-y-auto sm:overscroll-contain sm:pr-1">
                                                 @foreach ($projectsByCountry as $country => $projects)
                                                     <button
@@ -187,7 +200,7 @@
                                         </section>
 
                                         <section class="min-w-0 border-t border-ocean/15 pt-3 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                                            <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted" id="donation-project-list-heading" aria-live="polite">
+                                            <h3 class="mb-2 text-sm font-semibold text-ink-muted" id="donation-project-list-heading" aria-live="polite">
                                                 Projects
                                             </h3>
                                             <p class="py-2 text-sm text-ink-muted" id="donation-project-list-prompt">
@@ -267,16 +280,12 @@
 
         <x-modal name="donation-project-article" maxWidth="lg" label="About this project" focusable>
             <div class="bg-white p-6 sm:p-8" aria-live="polite">
-                <p class="eyebrow">
-                    About this project
-                </p>
-
-                <p class="mt-3 text-base leading-7" data-project-article-empty>
+                <p class="text-base leading-7" data-project-article-empty>
                     Select a project to read the latest update about it.
                 </p>
 
                 @foreach ($projectArticles as $projectId => $article)
-                    <article class="mt-3" data-project-article data-project-id="{{ $projectId }}" hidden>
+                    <article data-project-article data-project-id="{{ $projectId }}" hidden>
                         <h2 class="section-title text-xl">
                             {{ $article->title }}
                         </h2>

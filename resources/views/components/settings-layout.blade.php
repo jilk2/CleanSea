@@ -18,9 +18,9 @@
     <div class="page">
         <div class="mx-auto flex w-full max-w-6xl flex-col gap-6 md:flex-row md:items-start">
             <aside class="card w-full shrink-0 p-4 sm:p-4 md:sticky md:top-24 md:w-64">
-                <p class="eyebrow px-3">
+                <h2 class="mx-3 border-b-[3px] border-ink pb-1 font-mono text-lg font-bold">
                     Settings
-                </p>
+                </h2>
 
                 <nav class="mt-3 grid gap-1" aria-label="Settings">
                     @foreach ($settingsLinks as $link)

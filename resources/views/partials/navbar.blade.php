@@ -1,5 +1,5 @@
 <nav class="sticky top-0 z-40 border-b border-ocean/20 bg-white shadow-sm" x-data="{ open: false }" aria-label="Main">
-    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
+    <div class="flex h-16 items-center justify-between gap-4 px-4">
 
         <div class="flex h-full items-center gap-4">
             <a href="{{ route('home') }}" class="flex h-full items-center border-r border-ocean/20 pr-4">

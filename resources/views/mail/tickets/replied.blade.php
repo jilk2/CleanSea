@@ -15,9 +15,12 @@ Thank you for contacting CleanSea support. We have replied to your ticket **#{{ 
 </x-mail::panel>
 
 <x-mail::table>
-| | |
+| Your ticket | |
 |:--|:--|
 | **Ticket** | #{{ $ticket->id }} |
+@if ($ticket->category)
+| **Topic** | {{ $ticket->category->label() }} |
+@endif
 | **Status** | {{ $ticket->status }} |
 | **Answered by** | {{ ($reply->author?->display_name ?: $reply->author?->name) ?? 'CleanSea support' }} |
 </x-mail::table>

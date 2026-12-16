@@ -107,9 +107,11 @@
         </div>
 
         {{-- The fish this member has unlocked, swimming in their own tank. --}}
-        <section class="on-dark relative mx-auto mt-8 h-48 max-w-5xl overflow-hidden rounded border-2 border-ink md:h-64" aria-label="Your fish tank"
+        <h2 id="fish-tank-title" class="mx-auto mt-8 max-w-5xl font-mono text-2xl font-bold">Your CleanSea™</h2>
+
+        <section class="on-dark relative mx-auto mt-3 max-w-5xl overflow-hidden rounded border-2 border-ink" aria-labelledby="fish-tank-title"
                  x-data="pausableAnimation" x-bind:class="{ 'animations-paused': paused }">
-            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover" data-animated>
+            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="block h-auto w-full" data-animated>
 
             <x-swimming-fish :fish="$user->fish" />
 

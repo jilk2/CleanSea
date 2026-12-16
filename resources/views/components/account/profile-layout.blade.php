@@ -33,18 +33,51 @@
                                name="profile_image"
                                type="file"
                                accept="image/jpeg,image/png,image/webp"
-                               aria-label="Choose a new profile picture"
+                               aria-label="Click to choose a new profile picture"
+                               aria-describedby="profile_image-hint"
                                class="sr-only"
                                onchange="this.form.submit()">
                     </label>
+
                     <x-input-error class="mt-2" :messages="$errors->get('profile_image')" />
                 </form>
 
-                {{-- Places for badges later. --}}
-                <div class="flex gap-3" aria-hidden="true">
-                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
-                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
-                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
+                <div class="flex gap-3" aria-label="Fish badges">
+                    @foreach (range(1, 3) as $badgeSlot)
+                        @php
+                            $equippedFish = $user->fish->first(
+                                fn ($fishItem) => (int) $fishItem->pivot->badge_slot === $badgeSlot
+                            );
+                        @endphp
+
+                        @if ($active === 'fishdex')
+                            <button type="button"
+                                    aria-label="Select badge slot {{ $badgeSlot }}"
+                                    aria-pressed="false"
+                                    data-badge-slot="{{ $badgeSlot }}"
+                                    class="h-10 w-10 overflow-hidden rounded-full border-2 border-ink-muted ring-2 ring-transparent">
+                                @if ($equippedFish)
+                                    <img src="{{ asset('storage/' . $equippedFish->image_path) }}"
+                                         alt="{{ $equippedFish->name }} badge"
+                                         data-still
+                                         class="h-full w-full object-contain -scale-x-100">
+                                @else
+                                    <span class="sr-only">Empty badge slot {{ $badgeSlot }}</span>
+                                @endif
+                            </button>
+                        @else
+                            <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-ink-muted">
+                                @if ($equippedFish)
+                                    <img src="{{ asset('storage/' . $equippedFish->image_path) }}"
+                                         alt="{{ $equippedFish->name }} badge"
+                                         data-still
+                                         class="h-full w-full object-contain -scale-x-100">
+                                @else
+                                    <span class="sr-only">Empty badge slot {{ $badgeSlot }}</span>
+                                @endif
+                            </span>
+                        @endif
+                    @endforeach
                 </div>
 
                 <p class="text-base">Member since {{ $user->created_at->format('d-m-Y') }}</p>
@@ -53,7 +86,7 @@
             </aside>
 
             <div class="min-w-0 flex-1">
-                <nav class="on-dark relative z-10 -mb-0.5 flex gap-1" aria-label="Profile sections">
+                <nav class="relative z-10 -mb-0.5 flex gap-1" aria-label="Profile sections">
                     @foreach ($tabs as $key => $tab)
                         <a href="{{ route($tab['route']) }}"
                            @class([
@@ -74,10 +107,15 @@
         </div>
 
         {{-- The fish this member has unlocked, swimming in their own tank. --}}
-        <section class="relative mx-auto mt-8 h-48 max-w-5xl overflow-hidden rounded border-2 border-ink md:h-64" aria-label="Your fish tank">
-            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="absolute inset-0 h-full w-full object-cover">
+        <h2 id="fish-tank-title" class="mx-auto mt-8 max-w-5xl font-mono text-2xl font-bold">Your CleanSea™</h2>
+
+        <section class="on-dark relative mx-auto mt-3 max-w-5xl overflow-hidden rounded border-2 border-ink" aria-labelledby="fish-tank-title"
+                 x-data="pausableAnimation" x-bind:class="{ 'animations-paused': paused }">
+            <img src="{{ asset('images/fish-ocean.gif') }}" alt="" class="block h-auto w-full" data-animated>
 
             <x-swimming-fish :fish="$user->fish" />
+
+            <x-animation-toggle class="absolute right-3 top-3 z-10" />
         </section>
     </div>
 </x-layout>

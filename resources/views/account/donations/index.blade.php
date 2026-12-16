@@ -1,5 +1,9 @@
 <x-settings-layout title="Donation history | CleanSea">
     <div class="flex w-full flex-col gap-6">
+        @if (session('status'))
+            <p class="alert-status" role="status">{{ session('status') }}</p>
+        @endif
+
         <div class="flex flex-wrap items-end justify-between gap-4">
             <h1 class="page-title">Donation history</h1>
 

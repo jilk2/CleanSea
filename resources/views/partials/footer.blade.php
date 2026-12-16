@@ -1,7 +1,7 @@
-<footer class="bg-[#003755] font-['Fira_Sans',sans-serif] leading-relaxed text-white">
+<footer class="on-dark bg-[#003755] font-['Fira_Sans',sans-serif] leading-relaxed text-white">
     <div class="mx-auto grid max-w-[1440px] gap-9 px-6 py-10 lg:grid-cols-[auto_auto_minmax(0,560px)] lg:justify-between">
         <div class="flex items-center gap-10">
-            <img src="{{ asset('images/logo-without-name.png') }}" alt="CleanSea home" class="h-10 w-auto sm:h-32">
+            <img src="{{ asset('images/logo-without-name.png') }}" alt="CleanSea" class="h-10 w-auto sm:h-32">
             <nav aria-label="Footer">
                 <ul class="space-y-3 text-lg">
                     <li><a href="{{ url('/') }}" class="underline underline-offset-4 hover:text-[#00cbe1]">About us</a></li>
@@ -20,7 +20,7 @@
 
         <section>
             <h2 class="mb-4 border-b-2 border-white/35 pb-3 font-['Fira_Code',monospace] text-xl font-bold">Newsletter</h2>
-            <p>Sign up and get project updates in your inbox.</p>
+            <p>Sign up now and get a free fish for your FishDex.</p>
             <form class="mt-4 flex flex-wrap gap-3" method="POST" action="{{ url('/newsletter') }}">
                 @csrf
                 <label class="sr-only" for="newsletter-email">Email address</label>

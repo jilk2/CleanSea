@@ -26,7 +26,7 @@
 
                             @if ($unlockableFish->isNotEmpty())
                                 <div class="w-fit max-w-56 rounded bg-white p-3">
-                                    <p class="text-xs font-semibold uppercase tracking-wide text-ocean">Unlockable fish</p>
+                                    <p class="text-sm font-semibold text-ocean">Unlockable fish</p>
 
                                     <ul class="mt-2 flex flex-wrap gap-2">
                                         @foreach ($unlockableFish as $fish)

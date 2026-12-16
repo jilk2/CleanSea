@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Choose a new password | CleanSea">
     <h1 class="section-title mb-6">{{ __('Choose a new password') }}</h1>
 
     <form method="POST" action="{{ route('password.store') }}">

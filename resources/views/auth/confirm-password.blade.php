@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Confirm your password | CleanSea">
     <h1 class="section-title mb-6">{{ __('Confirm your password') }}</h1>
 
     <div class="mb-4 text-base text-ink">

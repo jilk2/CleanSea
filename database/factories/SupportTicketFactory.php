@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\SupportTicketCategory;
 use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -20,6 +21,7 @@ class SupportTicketFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
+            'category' => fake()->randomElement(SupportTicketCategory::cases()),
             'subject' => fake()->sentence(4),
             'message' => fake()->paragraph(),
             'status' => SupportTicket::STATUS_OPEN,

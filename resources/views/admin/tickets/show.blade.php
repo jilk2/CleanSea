@@ -11,6 +11,8 @@
         <dl class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-[auto_1fr]">
             <dt class="font-semibold text-ink">From</dt>
             <dd>{{ $ticket->user->name }} {{ $ticket->user->surname }} &lt;<a href="mailto:{{ $ticket->user->email }}" class="link">{{ $ticket->user->email }}</a>&gt;</dd>
+            <dt class="font-semibold text-ink">Topic</dt>
+            <dd>{{ $ticket->category?->label() ?? 'Not chosen' }}</dd>
             <dt class="font-semibold text-ink">Submitted</dt>
             <dd>{{ $ticket->created_at->format('d F Y H:i') }}</dd>
         </dl>

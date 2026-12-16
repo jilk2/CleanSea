@@ -11,7 +11,10 @@
 @endphp
 
 <div {{ $attributes->merge(['class' => 'w-full']) }} x-data="{ tab: @js($initialTab) }" x-on:auth-tab.window="tab = $event.detail">
-    <div class="on-dark relative z-10 -mb-0.5 flex gap-1 pl-3" role="tablist" aria-label="{{ __('Login or register') }}">
+    {{-- The arrow keys move between the tabs, as in every tab list (WAI-ARIA tabs pattern). --}}
+    <div class="on-dark relative z-10 -mb-0.5 flex gap-1 pl-3" role="tablist" aria-label="{{ __('Login or register') }}"
+         x-on:keydown.arrow-right.prevent="tab = tab === 'login' ? 'register' : 'login'; $nextTick(() => $el.querySelector('[aria-selected=true]').focus())"
+         x-on:keydown.arrow-left.prevent="tab = tab === 'login' ? 'register' : 'login'; $nextTick(() => $el.querySelector('[aria-selected=true]').focus())">
         <button
             id="auth-tab-login"
             type="button"
@@ -19,6 +22,8 @@
             aria-controls="auth-panel-login"
             aria-selected="{{ $initialTab === 'login' ? 'true' : 'false' }}"
             :aria-selected="(tab === 'login').toString()"
+            tabindex="{{ $initialTab === 'login' ? '0' : '-1' }}"
+            :tabindex="tab === 'login' ? 0 : -1"
             @click="tab = 'login'"
             class="{{ $tabClasses }}"
         >
@@ -31,6 +36,8 @@
             aria-controls="auth-panel-register"
             aria-selected="{{ $initialTab === 'register' ? 'true' : 'false' }}"
             :aria-selected="(tab === 'register').toString()"
+            tabindex="{{ $initialTab === 'register' ? '0' : '-1' }}"
+            :tabindex="tab === 'register' ? 0 : -1"
             @click="tab = 'register'"
             class="{{ $tabClasses }}"
         >
@@ -156,5 +163,22 @@
                 {{ __('Register') }}
             </button>
         </form>
+
+        <aside class="mt-6 flex items-center gap-4 rounded bg-aqua p-4 text-[#170312] shadow-md shadow-aqua/30" aria-labelledby="auth-fishdex-heading">
+            <div class="flex shrink-0 -space-x-3" aria-hidden="true">
+                @foreach (['02_clownvis', '03_blauwe_tang', '12_gele_tang'] as $fishImage)
+                    <img src="{{ asset('images/fishdex/'.$fishImage.'.gif') }}" alt="" data-still
+                         class="h-12 w-12 rounded-full border-2 border-aqua bg-white object-contain p-1">
+                @endforeach
+            </div>
+            <div>
+                <h3 class="font-mono text-lg font-bold leading-tight" id="auth-fishdex-heading">
+                    {{ __('Start your Fishdex') }}
+                </h3>
+                <p class="mt-1 text-sm leading-6">
+                    {{ __('Collect fish while you help clean the ocean. Your first fish joins your Fishdex when you make an account, and your donations unlock more.') }}
+                </p>
+            </div>
+        </aside>
     </div>
 </div>

@@ -1,17 +1,8 @@
 <?php
 
-use App\Http\Controllers\Admin\ArchivedArticleController as AdminArchivedArticleController;
-use App\Http\Controllers\Admin\ArchivedFaqController as AdminArchivedFaqController;
-use App\Http\Controllers\Admin\ArchivedQuoteController as AdminArchivedQuoteController;
-use App\Http\Controllers\Admin\ArticleController as AdminArticleController;
-use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
-use App\Http\Controllers\Admin\FaqController as AdminFaqController;
-use App\Http\Controllers\Admin\FishController as AdminFishController;
-use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\AccountController;
+use App\Http\Controllers\Admin;
 use App\Http\Controllers\ArticleFavoriteController;
-use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
-use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
-use App\Http\Controllers\Admin\SupportTicketReplyController as AdminSupportTicketReplyController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
@@ -23,8 +14,6 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SupportTicketController;
 use App\Models\Faq;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -35,32 +24,17 @@ Route::get('/faq', function () {
     ]);
 })->name('faq');
 
-Route::get('/account', function (Request $request) {
-    $user = $request->user();
-    $user->refreshStreak();
-
-    $totalDonations = DB::table('donations')
-        ->where('user_id', $user->id)
-        ->where('status', 'Fulfilled')
-        ->count();
-
-    $latestDonation = DB::table('donations')
-        ->where('user_id', $user->id)
-        ->where('status', 'Fulfilled')
-        ->orderBy('created_at', 'desc')
-        ->first();
-
-    $totalImpact = DB::table('donations')
-        ->where('user_id', $user->id)
-        ->where('status', 'Fulfilled')
-        ->sum('amount') / 100 * 53.1;
-
-    return view('account.info', compact('user', 'totalDonations', 'latestDonation', 'totalImpact'));
-})->middleware('auth')->name('account');
+Route::get('/account', [AccountController::class, 'index'])
+    ->middleware('auth')
+    ->name('account');
 
 Route::get('/account/fishdex', [FishController::class, 'index'])
     ->middleware('auth')
     ->name('account.fishdex');
+
+Route::post('/account/fishdex/{fish}/badge', [FishController::class, 'equipBadge'])
+    ->middleware('auth')
+    ->name('account.fishdex.badge');
 
 // donate
 
@@ -120,24 +94,24 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
-    Route::resource('articles', AdminArticleController::class)->except('show');
-    Route::post('articles/{article}/archive', [AdminArchivedArticleController::class, 'store'])->name('articles.archive');
-    Route::delete('articles/{article}/archive', [AdminArchivedArticleController::class, 'destroy'])->name('articles.unarchive');
+    Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('articles', Admin\ArticleController::class)->except('show');
+    Route::post('articles/{article}/archive', [Admin\ArchivedArticleController::class, 'store'])->name('articles.archive');
+    Route::delete('articles/{article}/archive', [Admin\ArchivedArticleController::class, 'destroy'])->name('articles.unarchive');
 
-    Route::resource('faqs', AdminFaqController::class)->except('show');
-    Route::post('faqs/{faq}/archive', [AdminArchivedFaqController::class, 'store'])->name('faqs.archive');
-    Route::delete('faqs/{faq}/archive', [AdminArchivedFaqController::class, 'destroy'])->name('faqs.unarchive');
+    Route::resource('faqs', Admin\FaqController::class)->except('show');
+    Route::post('faqs/{faq}/archive', [Admin\ArchivedFaqController::class, 'store'])->name('faqs.archive');
+    Route::delete('faqs/{faq}/archive', [Admin\ArchivedFaqController::class, 'destroy'])->name('faqs.unarchive');
 
-    Route::resource('projects', AdminProjectController::class)->except('show');
-    Route::resource('fish', AdminFishController::class)->except('show');
+    Route::resource('projects', Admin\ProjectController::class)->except('show');
+    Route::resource('fish', Admin\FishController::class)->except('show');
 
-    Route::resource('quotes', AdminQuoteController::class)->except('show');
-    Route::post('quotes/{quote}/archive', [AdminArchivedQuoteController::class, 'store'])->name('quotes.archive');
-    Route::delete('quotes/{quote}/archive', [AdminArchivedQuoteController::class, 'destroy'])->name('quotes.unarchive');
+    Route::resource('quotes', Admin\QuoteController::class)->except('show');
+    Route::post('quotes/{quote}/archive', [Admin\ArchivedQuoteController::class, 'store'])->name('quotes.archive');
+    Route::delete('quotes/{quote}/archive', [Admin\ArchivedQuoteController::class, 'destroy'])->name('quotes.unarchive');
 
-    Route::resource('tickets', AdminSupportTicketController::class)->only(['index', 'show', 'update']);
-    Route::post('tickets/{ticket}/replies', [AdminSupportTicketReplyController::class, 'store'])->name('tickets.replies.store');
+    Route::resource('tickets', Admin\SupportTicketController::class)->only(['index', 'show', 'update']);
+    Route::post('tickets/{ticket}/replies', [Admin\SupportTicketReplyController::class, 'store'])->name('tickets.replies.store');
 });
 
 require __DIR__.'/auth.php';

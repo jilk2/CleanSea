@@ -15,7 +15,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -213,14 +212,7 @@ class DonateController extends Controller
         $unpaidDonation = $this->findUnpaidDonation($request);
 
         $savedDonation = DB::transaction(function () use ($request, $donation, $contact, $project, $unpaidDonation, $isMonthly): Donate {
-            $donor = $request->user() ?? User::query()->firstOrCreate(
-                ['email' => Str::lower($contact['email'])],
-                [
-                    'name' => $contact['name'],
-                    'surname' => $contact['surname'],
-                    'password' => Str::random(40),
-                ],
-            );
+            $donor = $request->user() ?? User::findOrCreateGuest($contact['email'], $contact['name'], $contact['surname']);
 
             $attributes = [
                 'user_id' => $donor->getKey(),
@@ -278,7 +270,7 @@ class DonateController extends Controller
 
         $unpaidDonation->markAsPaid();
         $unpaidDonation->user?->recordDonationForStreak();
-        $unpaidDonation->user->awardFish();
+        $unlockedFish = $unpaidDonation->user->awardFish();
 
         Mail::to($unpaidDonation->user)->send(new DonationConfirmed($unpaidDonation));
         $unpaidDonation->update(['confirmation_sent_at' => now()]);
@@ -295,6 +287,12 @@ class DonateController extends Controller
             'projectName' => $unpaidDonation->project?->name,
             'nextPaymentDate' => $unpaidDonation->next_payment?->format('d/m/Y'),
             'accountEmail' => $unpaidDonation->user?->email,
+            // A donor without an account gets a link to claim one in the confirmation email.
+            'donatedAsGuest' => $unpaidDonation->user?->guest === true,
+            // A logged out donor whose email has an account must log in to see this donation there.
+            'donatedWhileLoggedOut' => $request->user() === null,
+            // The fish this donation unlocked, shown on the thank you page.
+            'unlockedFishIds' => $unlockedFish->pluck('id')->all(),
         ]);
         $request->session()->forget(['pending_donation', 'pending_payment']);
 
@@ -309,7 +307,10 @@ class DonateController extends Controller
             return redirect()->route('donate.create');
         }
 
-        return view('donation_thank_you', $completedDonation);
+        return view('donation_thank_you', [
+            ...$completedDonation,
+            'unlockedFish' => Fish::query()->whereKey($completedDonation['unlockedFishIds'] ?? [])->get(),
+        ]);
     }
 
     /**

@@ -12,20 +12,91 @@
                     </p>
                 </div>
 
-                <div class="on-dark mt-10 rounded bg-ocean p-6 text-mist sm:p-8">
-                    <p class="font-mono text-sm font-bold uppercase tracking-[0.15em] text-aqua">
-                        Your impact
-                    </p>
-                    <p
-                        class="mt-3 font-mono text-2xl font-bold leading-snug sm:text-3xl"
-                        id="donation-impact-calculation"
-                        data-impact-endpoint="{{ route('donate.impact') }}"
-                    >
-                        {{ $initialImpactEstimate }}
-                    </p>
-                    <p class="mt-3 text-base leading-6">
-                        Monthly estimates are shown per year. USD uses the same numeric amount as EUR.
-                    </p>
+                <div class="mt-10 flex flex-col gap-4">
+                    {{-- The fish a donation to the selected country unlocks. donate.js shows the group of the selected country. --}}
+                    @foreach ($unlockableFishByCountry as $country => $unlockableFish)
+                        <div class="w-fit max-w-full rounded bg-mist p-3"
+                             data-unlockable-fish
+                             data-country="{{ $country }}"
+                             @if ($country !== old('country', $formDefaults['country'])) hidden @endif>
+                            <p class="text-sm font-semibold text-ocean">Unlock by donating to {{ $country }}</p>
+
+                            <ul class="mt-2 flex flex-wrap gap-2">
+                                @foreach ($unlockableFish as $fish)
+                                    <li class="group relative" tabindex="0">
+                                        @if ($collectedFishIds->contains($fish->id))
+                                            <img src="{{ asset('storage/' . $fish->image_path) }}"
+                                                 alt="{{ $fish->name }}"
+                                                 class="h-[30px] w-[30px] rounded object-cover">
+                                        @else
+                                            <img src="{{ asset('images/fish/fish-question.png') }}"
+                                                 alt="Undiscovered fish: {{ $fish->requirement() }}"
+                                                 class="h-[30px] w-[30px] rounded bg-white object-contain p-0.5">
+                                        @endif
+
+                                        <span class="pointer-events-none absolute bottom-full left-0 z-20 mb-1 whitespace-nowrap rounded bg-ink px-2 py-1 text-xs font-semibold text-mist opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus:opacity-100" aria-hidden="true">
+                                            {{ $collectedFishIds->contains($fish->id) ? $fish->name : $fish->requirement() }}
+                                        </span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endforeach
+
+                    <div class="on-dark rounded bg-ocean p-6 text-mist sm:p-8">
+                        <p
+                            class="font-mono text-2xl font-bold leading-snug sm:text-3xl"
+                            id="donation-impact-calculation"
+                            aria-live="polite"
+                            data-impact-endpoint="{{ route('donate.impact') }}"
+                        >
+                            {{ $initialImpactEstimate }}
+                        </p>
+                        <p class="mt-1 text-lg leading-7">of plastic your donation keeps out of the ocean.</p>
+                        <p class="mt-4 text-sm leading-6 text-mist/85">
+                            Monthly estimates are shown per year. USD uses the same numeric amount as EUR.
+                        </p>
+                    </div>
+
+                    <aside class="flex flex-col gap-4 rounded border-2 border-aqua bg-aqua/10 p-5 sm:flex-row sm:items-center" aria-labelledby="donate-fishdex-heading">
+                        <div class="flex shrink-0 -space-x-4" aria-hidden="true">
+                            @foreach (['02_clownvis', '03_blauwe_tang', '12_gele_tang'] as $fishImage)
+                                <img src="{{ asset('images/fishdex/'.$fishImage.'.gif') }}" alt="" data-still
+                                     class="h-16 w-16 rounded-full border-2 border-white bg-aqua object-contain p-1.5 shadow-md">
+                            @endforeach
+                        </div>
+                        <div>
+                            <h2 class="font-mono text-xl font-bold leading-tight text-ink" id="donate-fishdex-heading">
+                                Collect fish for your Fishdex
+                            </h2>
+                            <p class="mt-2 text-base leading-6 text-ink">
+                                @auth
+                                    Your donations can unlock new fish for your Fishdex.
+                                @else
+                                    With an account, your donations unlock fish for your own Fishdex. You get your first one just for signing up.
+                                @endauth
+                            </p>
+                            @guest
+                                <p class="mt-2 text-base font-semibold leading-6 text-ink">
+                                    You can donate without an account, but you need to log in to see your Fishdex, your donation history and your receipts.
+                                </p>
+                            @endguest
+                            @auth
+                                <a class="btn-primary btn-sm mt-3" href="{{ route('account.fishdex') }}">See which fish you still have to find</a>
+                            @else
+                                <div class="mt-3 flex flex-wrap gap-2">
+                                    <a class="btn-primary btn-sm" href="{{ route('register') }}"
+                                       x-on:click.prevent="$dispatch('auth-tab', 'register'); $dispatch('open-modal', 'auth')">
+                                        Create an account
+                                    </a>
+                                    <a class="btn-outline btn-sm" href="{{ route('login') }}"
+                                       x-on:click.prevent="$dispatch('auth-tab', 'login'); $dispatch('open-modal', 'auth')">
+                                        Log in
+                                    </a>
+                                </div>
+                            @endauth
+                        </div>
+                    </aside>
                 </div>
             </section>
 
@@ -88,6 +159,7 @@
                                     type="button"
                                     aria-expanded="false"
                                     aria-controls="donation-project-menu"
+                                    aria-labelledby="donation-project-picker-label donation-project-picker-value"
                                     aria-required="true"
                                     aria-describedby="donation-project-error"
                                 >
@@ -113,12 +185,13 @@
                                 <div
                                     class="absolute left-0 right-0 top-full z-20 mt-2 max-h-[min(28rem,70vh)] overflow-y-auto overscroll-contain rounded border border-ocean/15 bg-white p-3 shadow-md sm:overflow-visible"
                                     id="donation-project-menu"
+                                    role="group"
                                     aria-labelledby="donation-project-picker-label"
                                     hidden
                                 >
                                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         <section class="min-w-0">
-                                            <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted">Countries</h3>
+                                            <h3 class="mb-2 text-sm font-semibold text-ink-muted">Countries</h3>
                                             <div class="grid gap-1 sm:max-h-72 sm:overflow-y-auto sm:overscroll-contain sm:pr-1">
                                                 @foreach ($projectsByCountry as $country => $projects)
                                                     <button
@@ -138,7 +211,7 @@
                                         </section>
 
                                         <section class="min-w-0 border-t border-ocean/15 pt-3 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                                            <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted" id="donation-project-list-heading" aria-live="polite">
+                                            <h3 class="mb-2 text-sm font-semibold text-ink-muted" id="donation-project-list-heading" aria-live="polite">
                                                 Projects
                                             </h3>
                                             <p class="py-2 text-sm text-ink-muted" id="donation-project-list-prompt">
@@ -172,20 +245,20 @@
                     </div>
 
                     <div>
-                        <p class="mb-3 text-base font-semibold text-ink">Select an amount to donate</p>
+                        <p class="mb-3 text-base font-semibold text-ink" id="donation-amount-label">Select an amount to donate</p>
                         <input type="hidden" id="donation-amount" name="amount" value="{{ $selectedAmount }}">
-                        <div class="grid grid-cols-3 gap-2 sm:gap-3" aria-label="Suggested donation amounts">
+                        <div class="grid grid-cols-3 gap-2 sm:gap-3" role="group" aria-labelledby="donation-amount-label">
                             @foreach ($presetAmounts as $presetAmount)
                                 <button class="min-h-12 rounded border-2 border-ocean/40 bg-white px-2 font-mono text-base font-bold text-ink transition hover:border-ink hover:bg-ink hover:text-mist aria-[pressed=true]:border-ocean aria-[pressed=true]:bg-ocean aria-[pressed=true]:text-mist" type="button" data-amount="{{ $presetAmount }}" aria-pressed="{{ (float) $selectedAmount === (float) $presetAmount ? 'true' : 'false' }}">€{{ $presetAmount }}</button>
                             @endforeach
                         </div>
                         <label class="form-label mt-3" for="donation-custom-amount">
                             Or enter a custom amount
-                            <input class="form-input min-h-12" id="donation-custom-amount" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" data-minimum-amount="0.50" data-maximum-amount="99999" value="{{ $isPresetAmount ? '' : $selectedAmount }}" placeholder="0.50–99,999" aria-label="Custom donation amount (up to 5 whole-number digits)">
+                            <input class="form-input min-h-12" id="donation-custom-amount" type="text" inputmode="decimal" maxlength="8" pattern="[0-9]{1,5}(\.[0-9]{1,2})?" data-minimum-amount="0.50" data-maximum-amount="99999" value="{{ $isPresetAmount ? '' : $selectedAmount }}" placeholder="0.50–99,999" aria-describedby="donation-custom-amount-hint">
+                            <span class="form-hint" id="donation-custom-amount-hint">Between 0.50 and 99,999.</span>
                         </label>
                     </div>
 
-                    <div class="flex flex-wrap items-start justify-between gap-4">
                     <fieldset class="min-w-0 border-0 p-0">
                         <legend class="mb-2 text-base font-semibold text-ink">Currency</legend>
                         <div class="inline-flex gap-1 rounded border border-ocean/40 bg-white p-1">
@@ -199,37 +272,6 @@
                             </label>
                         </div>
                     </fieldset>
-
-                    {{-- The fish a donation to the selected country unlocks. donate.js shows the group of the selected country. --}}
-                    @foreach ($unlockableFishByCountry as $country => $unlockableFish)
-                        <div class="w-fit max-w-56 rounded bg-mist p-3"
-                             data-unlockable-fish
-                             data-country="{{ $country }}"
-                             @if ($country !== old('country', $formDefaults['country'])) hidden @endif>
-                            <p class="text-xs font-semibold uppercase tracking-wide text-ocean">Unlockable fish</p>
-
-                            <ul class="mt-2 flex flex-wrap gap-2">
-                                @foreach ($unlockableFish as $fish)
-                                    <li class="group relative" tabindex="0">
-                                        @if ($collectedFishIds->contains($fish->id))
-                                            <img src="{{ asset('storage/' . $fish->image_path) }}"
-                                                 alt="{{ $fish->name }}"
-                                                 class="h-[30px] w-[30px] rounded object-cover">
-                                        @else
-                                            <img src="{{ asset('images/fish/fish-question.png') }}"
-                                                 alt="Undiscovered fish: {{ $fish->requirement() }}"
-                                                 class="h-[30px] w-[30px] rounded bg-white object-contain p-0.5">
-                                        @endif
-
-                                        <span class="pointer-events-none absolute bottom-full right-0 z-20 mb-1 whitespace-nowrap rounded bg-ink px-2 py-1 text-xs font-semibold text-mist opacity-0 shadow-md transition-opacity group-hover:opacity-100 group-focus:opacity-100" aria-hidden="true">
-                                            {{ $collectedFishIds->contains($fish->id) ? $fish->name : $fish->requirement() }}
-                                        </span>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        </div>
-                    @endforeach
-                    </div>
 
                     <div class="grid gap-3 sm:grid-cols-2">
                         <button class="btn-outline min-h-14" type="button" onclick="window.history.back()">
@@ -247,18 +289,14 @@
             </form>
         </div>
 
-        <x-modal name="donation-project-article" maxWidth="lg" focusable>
+        <x-modal name="donation-project-article" maxWidth="lg" label="About this project" focusable>
             <div class="bg-white p-6 sm:p-8" aria-live="polite">
-                <p class="eyebrow">
-                    About this project
-                </p>
-
-                <p class="mt-3 text-base leading-7" data-project-article-empty>
+                <p class="text-base leading-7" data-project-article-empty>
                     Select a project to read the latest update about it.
                 </p>
 
                 @foreach ($projectArticles as $projectId => $article)
-                    <article class="mt-3" data-project-article data-project-id="{{ $projectId }}" hidden>
+                    <article data-project-article data-project-id="{{ $projectId }}" hidden>
                         <h2 class="section-title text-xl">
                             {{ $article->title }}
                         </h2>

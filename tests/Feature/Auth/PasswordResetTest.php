@@ -58,3 +58,9 @@ test('password can be reset with valid token', function () {
         return true;
     });
 });
+
+test('reset password link screen has its own page title', function () {
+    $this->get('/forgot-password')
+        ->assertOk()
+        ->assertSee('<title>Forgot your password | CleanSea</title>', false);
+});

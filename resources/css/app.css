@@ -95,10 +95,6 @@
         @apply border-b-[3px] border-ink pb-2 font-mono text-2xl font-bold leading-tight text-ink;
     }
 
-    .eyebrow {
-        @apply font-mono text-sm font-bold uppercase tracking-[0.15em] text-ocean;
-    }
-
     .link {
         @apply font-semibold text-ocean underline underline-offset-4 hover:text-ocean-dark;
     }
@@ -161,4 +157,19 @@
     49.9% { left: 105%; transform: scaleX(1); }
     50%   { left: 105%; transform: scaleX(-1); }
     100%  { left: -10%; transform: scaleX(-1); }
+}
+
+/* The pause button of a fish tank stops its fish where they are (WCAG 2.2.2). */
+.animations-paused .swimming-fish {
+    animation-play-state: paused;
+}
+
+/* Visitors who ask their system for less motion get instant transitions (WCAG 2.3.3). */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
 }

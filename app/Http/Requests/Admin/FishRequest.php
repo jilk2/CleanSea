@@ -45,8 +45,8 @@ class FishRequest extends FormRequest
                 Rule::excludeIf($this->chosenCriterion() !== FishCriterion::DonatedToCountry),
                 'required', 'string', Rule::exists(Project::class, 'country'),
             ],
-            'icon' => [$imageRequirement, 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'image' => [$imageRequirement, 'image', 'mimes:jpg,jpeg,png,webp', 'max:4096'],
+            'icon' => [$imageRequirement, 'image', 'mimes:gif', 'max:2048'],
+            'image' => [$imageRequirement, 'image', 'mimes:gif', 'max:4096'],
         ];
     }
 
@@ -59,6 +59,7 @@ class FishRequest extends FormRequest
             'criteria' => 'unlock criterion',
             'donation_count' => 'number of donations',
             'donation_total' => 'total donated',
+            'image' => 'GIF',
         ];
     }
 

@@ -31,7 +31,7 @@ if (form) {
     const projectArticles = [...document.querySelectorAll('[data-project-article]')];
     const projectArticleEmpty = document.querySelector('[data-project-article-empty]');
     const projectArticleMissing = document.querySelector('[data-project-article-missing]');
-    const unlockableFishGroups = [...form.querySelectorAll('[data-unlockable-fish]')];
+    const unlockableFishGroups = [...document.querySelectorAll('[data-unlockable-fish]')];
     let activeCountry = countryInput.value;
     let impactUpdateTimeout;
     let impactRequestController;

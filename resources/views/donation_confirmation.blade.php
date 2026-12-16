@@ -1,4 +1,4 @@
-<x-dlayout>
+<x-dlayout title="Confirm your donation | CleanSea">
     <x-donation-page>
 
         <div class="relative mx-auto grid w-full max-w-6xl grid-cols-1 items-stretch gap-5 lg:grid-cols-2">
@@ -71,6 +71,19 @@
                             <input class="form-input" id="donation-email" name="email" type="email" value="{{ old('email', $details['email']) }}" autocomplete="email" required>
                         </label>
                     </fieldset>
+
+                    @guest
+                        <div class="mt-6 border-l-4 border-aqua bg-aqua/10 p-4 text-base leading-6 text-ink" role="note">
+                            <p class="font-semibold">You are donating without being logged in.</p>
+                            <p class="mt-1">
+                                Your donation is saved under this email address, but you can only see it in your donation history,
+                                download receipts and collect fish in your Fishdex after you log in or create an account.
+                            </p>
+                            <p class="mt-2">
+                                Already have an account? <a class="link" href="{{ route('login') }}">Log in first</a>.
+                            </p>
+                        </div>
+                    @endguest
 
                     @if ($donation['frequency'] === 'monthly')
                         @include('partials.monthly-donation-terms')

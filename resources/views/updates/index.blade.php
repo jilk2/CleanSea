@@ -6,6 +6,9 @@
             <form action="{{ url()->current() }}" method="GET" class="mt-8 grid gap-8 lg:grid-cols-[13rem_1fr]">
 
                 <aside class="space-y-6" aria-label="Filters">
+                    {{-- Ticking a box reloads the page, so say so beforehand (WCAG 3.2.2). --}}
+                    <p class="form-hint">The list of updates changes as soon as you choose a filter.</p>
+
                     <div>
                         <h2 class="border-b-[3px] border-ink pb-1 font-mono text-lg font-bold">Countries</h2>
                         <ul class="mt-3 space-y-2">

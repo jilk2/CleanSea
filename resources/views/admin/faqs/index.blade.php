@@ -11,11 +11,11 @@
             @foreach ($faqs as $faq)
                 <li @class(['card flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between', 'bg-mist text-ink-muted' => $faq->isArchived()])>
                     <div class="min-w-0">
-                        <div class="mb-2 flex flex-wrap items-center gap-2">
-                            <x-admin.archive-status :archived="$faq->isArchived()" />
-                            <span class="eyebrow">{{ $faq->topicLabel() }}</span>
-                        </div>
                         <h2 class="font-mono text-lg font-bold text-ink">{{ $faq->question }}</h2>
+                        <div class="mt-2 flex flex-wrap items-center gap-2">
+                            <x-admin.archive-status :archived="$faq->isArchived()" />
+                            <span class="text-sm font-semibold text-ocean">{{ $faq->topicLabel() }}</span>
+                        </div>
                         <p class="mt-2 line-clamp-3 whitespace-pre-line text-base">{{ $faq->answer }}</p>
                     </div>
 

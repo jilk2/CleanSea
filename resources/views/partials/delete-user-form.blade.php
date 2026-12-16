@@ -30,7 +30,7 @@
             <div class="mt-5">
                 <label class="sr-only" for="password">{{ __('Password') }}</label>
                 <input class="form-input"
-                    id="password" name="password" type="password" placeholder="{{ __('Password') }}">
+                    id="password" name="password" type="password" placeholder="{{ __('Password') }}" autocomplete="current-password">
                 <x-input-error :messages="$errors->userDeletion->get('password')" class="mt-2" />
             </div>
 

@@ -1,38 +1,29 @@
 @use('App\Models\Faq')
 
-<x-layout title="FAQ">
-    <main
-        class="min-h-screen bg-[#f4f4f4] font-mono text-[#003a5c]"
-    >
-        <section class="bg-[#003b55] px-5 py-12 text-white sm:py-16">
-            <div class="mx-auto max-w-5xl">
-                <p class="text-xs font-bold uppercase tracking-[0.24em] text-cyan-300">
-                    CleanSea help center
-                </p>
-                <h1 class="mt-3 text-4xl font-bold uppercase sm:text-5xl">
-                    Frequently asked questions
-                </h1>
-                <p class="mt-5 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
-                    Answers to the questions we hear most often about CleanSea, donations, projects and account updates.
-                </p>
-            </div>
-        </section>
+<x-layout title="FAQ | CleanSea">
+    <div class="page">
+        <div class="mx-auto max-w-6xl">
+            <h1 class="page-title">Frequently asked questions</h1>
+            <p class="mt-4 max-w-2xl text-lg leading-8 text-ink-muted">
+                Answers to the questions we hear most often about CleanSea, donations, projects and account updates.
+            </p>
 
-        {{-- The questions come from the admin dashboard. Archived questions and topics without questions are left out. --}}
-        @php($topics = collect(Faq::TOPICS)->filter(fn (string $label, string $topic): bool => $faqsByTopic->has($topic)))
+            {{-- The questions come from the admin dashboard. Archived questions and topics without questions are left out. --}}
+            @php($topics = collect(Faq::TOPICS)->filter(fn (string $label, string $topic): bool => $faqsByTopic->has($topic)))
 
-        <section class="px-5 py-10 sm:py-14">
-            <div class="mx-auto grid max-w-5xl gap-8 md:grid-cols-[240px_1fr]">
-                <aside class="h-fit rounded-sm bg-white p-5 shadow-sm md:sticky md:top-6">
-                    <h2 class="border-b-2 border-[#003a5c] pb-2 text-sm font-bold uppercase">
-                        Topics
-                    </h2>
-                    <nav class="mt-4 flex flex-wrap gap-2 md:flex-col md:gap-3" aria-label="FAQ topics">
-                        @foreach ($topics as $topic => $topicLabel)
-                            <a href="#{{ $topic }}" class="text-sm underline underline-offset-4 hover:text-cyan-700">
-                                {{ $topicLabel }}
-                            </a>
-                        @endforeach
+            <div class="mt-10 grid gap-8 lg:grid-cols-[13rem_1fr]">
+                <aside class="h-fit lg:sticky lg:top-24">
+                    <h2 class="border-b-[3px] border-ink pb-1 font-mono text-lg font-bold">Topics</h2>
+                    <nav class="mt-3" aria-label="FAQ topics">
+                        <ul class="flex flex-wrap gap-x-5 gap-y-2 lg:flex-col">
+                            @foreach ($topics as $topic => $topicLabel)
+                                <li>
+                                    <a href="#{{ $topic }}" class="text-base text-ink underline underline-offset-4 hover:text-ocean-dark">
+                                        {{ $topicLabel }}
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
                     </nav>
                 </aside>
 
@@ -40,43 +31,43 @@
                     @foreach ($topics as $topic => $topicLabel)
                         @php($isFirstTopic = $loop->first)
 
-                        <section id="{{ $topic }}" class="scroll-mt-6">
-                            <h2 class="mb-4 text-2xl font-bold uppercase">{{ $topicLabel }}</h2>
-                            <div class="space-y-3">
+                        <section id="{{ $topic }}" class="scroll-mt-24">
+                            <h2 class="section-title">{{ $topicLabel }}</h2>
+                            <div class="mt-5 space-y-3">
                                 @foreach ($faqsByTopic[$topic] as $faq)
-                                    <details class="group rounded-sm border border-[#003a5c]/20 bg-white shadow-sm" @if ($isFirstTopic && $loop->first) open @endif>
-                                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-bold">
+                                    <details class="group rounded border border-ocean/15 bg-white shadow-md" @if ($isFirstTopic && $loop->first) open @endif>
+                                        <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-semibold text-ink hover:text-ocean">
                                             {{ $faq->question }}
-                                            <span class="text-xl leading-none transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                                            <svg class="h-5 w-5 shrink-0 text-ocean transition-transform group-open:rotate-180" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.09 1.032l-4.25 4.51a.75.75 0 0 1-1.09 0l-4.25-4.51a.75.75 0 0 1 .02-1.06Z" clip-rule="evenodd" />
+                                            </svg>
                                         </summary>
-                                        <div class="whitespace-pre-line border-t border-[#003a5c]/10 px-5 py-4 text-sm leading-7 text-slate-700">{{ $faq->answer }}</div>
+                                        <div class="whitespace-pre-line border-t border-ocean/15 px-5 py-4 text-base leading-7 text-ink-muted">{{ $faq->answer }}</div>
                                     </details>
                                 @endforeach
                             </div>
                         </section>
                     @endforeach
 
-                    <section class="rounded-sm bg-[#003b55] px-6 py-7 text-white">
-                        <h2 class="text-xl font-bold uppercase">Still have a question?</h2>
-                        <p class="mt-3 text-sm leading-7 text-white/80">
+                    <section class="card-dark" aria-labelledby="faq-ticket-heading">
+                        <h2 class="font-mono text-2xl font-bold" id="faq-ticket-heading">Still have a question?</h2>
+                        <p class="mt-3 max-w-xl text-base leading-7">
                             If your question is not listed here, submit a support ticket and our team will help.
                         </p>
                         @auth
-                            <a href="{{ route('tickets.index') }}"
-                               class="mt-5 inline-block rounded-sm bg-cyan-400 px-5 py-2 text-xs font-bold uppercase text-[#003b55] hover:bg-cyan-300">
+                            <a href="{{ route('tickets.index') }}" class="btn-light mt-6">
                                 Go to tickets
                             </a>
                         @else
                             <a href="{{ route('login') }}"
                                x-on:click.prevent="$dispatch('auth-tab', 'login'); $dispatch('open-modal', 'auth')"
-                               class="mt-5 inline-block rounded-sm bg-cyan-400 px-5 py-2 text-xs font-bold uppercase text-[#003b55] hover:bg-cyan-300">
+                               class="btn-light mt-6">
                                 Log in to submit a ticket
                             </a>
                         @endauth
                     </section>
                 </div>
             </div>
-        </section>
-
-    </main>
+        </div>
+    </div>
 </x-layout>

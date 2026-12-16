@@ -1,58 +1,164 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# CleanSea
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+CleanSea is a donation platform for ocean clean-up projects. Visitors can read project updates, browse the FAQ and donate once or monthly. Donors with an account get an account page with their impact and donation streak, a "Fishdex" of fish they unlock by donating, their donation history with PDF receipts, monthly donation management, favourite updates, support tickets and newsletter settings. Administrators manage all content and answer support tickets in an admin dashboard.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+//toevoegen datum veranderen, different pauyment options, your CleanSea
+## Contents
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+1. [Tech stack](#tech-stack)
+2. [Getting started](#getting-started)
+3. [Day-to-day commands](#day-to-day-commands)
+4. [Features](#features)
+5. [Data model](#data-model)
+6. [Features not built yet](#features-not-built-yet)
+7. [AI tooling in this repo](#ai-tooling-in-this-repo)
+8. [Contributors](#contributors)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## Tech stack
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Layer | Technology |
+|---|---|
+| Language | PHP 8.4 (minimum 8.3) |
+| Framework | [Laravel 13](https://laravel.com/docs/13.x) |
+| Auth scaffolding | Laravel Breeze (Blade), adapted to a login/register modal |
+| Frontend | Blade templates, Alpine.js, Tailwind CSS 3, Font Awesome icons |
+| Build | Vite 8 |
+| PDF | `barryvdh/laravel-dompdf` (donation receipts) |
+| Database | SQLite by default |
+| Local hosting | [Laravel Herd](https://herd.laravel.com/docs), at `https://cleansea.test` |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+---
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Getting started
 
-## Agentic Development
+### Requirements
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+- PHP 8.3 or newer and Composer
+- Node.js and npm
+- [Laravel Herd](https://herd.laravel.com/docs).
+
+### First-time setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+# Get the code and switch to the development branch
+git clone <repo-url> CleanSea
+cd CleanSea
+git checkout Development
+```
+```bash
+# Install the PHP and JavaScript packages
+composer install
+npm install
+```
+```bash
+# Give the app its encryption key
+php artisan key:generate
+```
+```bash
+# Build the database and fill it with demo content (projects, updates, FAQs, fish, quotes and an admin account)
+php artisan migrate --seed
+```
+```bash
+# Make uploaded files reachable at /storage
+php artisan storage:link
+```
+```bash
+# The Fishdex loads its fish images from storage, so copy them there
+mkdir -p storage/app/public/images
+cp -r public/images/fishdex storage/app/public/images/
+```
+```bash
+# Build the CSS and JavaScript
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Two settings in `.env` matter for local development:
 
-## Contributing
+- `APP_URL` must match the address you setup for local development.
+- `DB_CONNECTION` is `sqlite` by default. Change it if you want to use MySQL instead.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+With Herd, link the folder and open `your url`.
 
-## Code of Conduct
+### Admin account
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The seeder (`database/seeders/AdminUserSeeder.php`) creates one administrator account. Its login details are in that file. **They are publicly known, so change the email and password in the seeder before you seed a server that anyone else can reach.**
 
-## Security Vulnerabilities
+To make your own account an admin:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. Register through the site.
+2. Set the `admin` column of your user to `true`, for example:
 
-## License
+```bash
+php artisan tinker --execute 'App\Models\User::where("email", "you@example.com")->update(["admin" => true]);'
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The admin dashboard is at `/admin`.
+
+---
+
+## Day-to-day commands
+
+| Task | Command |
+|---|---|
+| Start the Vite dev server (hot reload) | `npm run dev` |
+| Reset the database with demo data | `php artisan migrate:fresh --seed` |
+
+If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or keep `npm run dev` running.
+
+---
+
+## Features
+
+- **Donating** (`/donate`): one-off or monthly donation to a project, with a live impact estimate. Payment is mocked. After payment the donor gets a confirmation email.
+- **Donating without an account:** one-off donations don't need an account. The donation is saved under the donor's email, and the confirmation email holds a link to create an account that already contains those donations. Monthly donations need an account.
+- **Account page** (`/account`): impact, donation streak, donation history with PDF receipts, and managing monthly donations (change amount, pause, stop).
+- **Fishdex** (`/account/fishdex`): fish that donors unlock by donating. Up to three can be shown as badges on the profile.
+- **Project updates** (`/updates`): news per project, with search. Logged-in users can save favourites.
+- **FAQ** (`/faq`) and **support tickets** (`/tickets`): users ask questions, admins reply from the dashboard and the user gets an email.
+- **Newsletter:** sign-up in the footer and in the privacy settings. Subscribers are only collected; nothing is sent yet.
+- **Admin dashboard** (`/admin`): manage projects, updates, FAQs, fish, employee quotes and support tickets. Updates, FAQs and quotes can be archived to hide them from visitors.
+
+---
+
+## Data model
+
+- `users`: accounts, including admins and accounts for donors who haven't created an account yet (`guest`).
+- `donations` (model `Donate`): one row per donation. Amounts are stored in cents.
+- `projects` and `articles`: clean-up projects and their updates.
+- `fish` and `fish_users`: the Fishdex and which user collected which fish.
+- `faqs`, `quotes`, `support_tickets`, `support_ticket_replies`, `newsletter_subscribers`: the remaining content.
+
+---
+
+## Features not built yet
+
+- A real payment provider (payment is mocked).
+- Actually charging monthly donations on their next payment date.
+- Sending newsletters to subscribers, and an unsubscribe link in that mail.
+- Managing admin rights from the dashboard.
+
+---
+
+## AI tooling in this repo
+
+The project includes configuration for AI coding assistants. You can use it or ignore it:
+
+- `CLAUDE.md` / `AGENTS.md` – project rules for AI agents (Laravel Boost guidelines: conventions, testing, Pint).
+- `.mcp.json`, `boost.json` – the Laravel Boost MCP server (`laravel/boost`, dev dependency), which gives agents database schema access, docs search and log reading.
+- `.claude/`, `.junie/` – editor-specific agent settings.
+
+The conventions in `CLAUDE.md` apply to people too: follow the style of the existing code, write a test for behaviour changes, and run Pint before you commit.
+
+---
+
+## Contributors
+
+- BHR den Boer
+- jilk2
+- DianaLeli
+- Haru
+- Finn van Broekhoven

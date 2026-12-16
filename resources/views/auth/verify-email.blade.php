@@ -1,4 +1,4 @@
-<x-guest-layout>
+<x-guest-layout title="Verify your email address | CleanSea">
     <h1 class="section-title mb-6">{{ __('Verify your email address') }}</h1>
 
     <div class="mb-4 text-base text-ink">
@@ -6,7 +6,7 @@
     </div>
 
     @if (session('status') == 'verification-link-sent')
-        <div class="alert-status mb-4">
+        <div class="alert-status mb-4" role="status">
             {{ __('A new verification link has been sent to the email address you provided during registration.') }}
         </div>
     @endif

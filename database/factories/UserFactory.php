@@ -45,6 +45,17 @@ class UserFactory extends Factory
     }
 
     /**
+     * Indicate that the user is an unclaimed guest account, made for a donation without an account.
+     */
+    public function guest(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'guest' => true,
+            'email_verified_at' => null,
+        ]);
+    }
+
+    /**
      * Indicate that the model's email address should be unverified.
      */
     public function unverified(): static

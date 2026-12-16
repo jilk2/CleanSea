@@ -3,13 +3,13 @@
 namespace App\Mail;
 
 use App\Models\Donate;
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Mail\Mailables\Attachment;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
 class DonationConfirmed extends Mailable
 {
@@ -38,7 +38,10 @@ class DonationConfirmed extends Mailable
         return new Content(
             markdown: 'mail.donations.confirmed',
             with: [
-                'organisation' => config('donations.organisation')
+                'organisation' => config('donations.organisation'),
+                // A donor without an account gets a link to claim the guest account that holds this donation.
+                'claimUrl' => $this->donation->user->guest ? $this->donation->user->claimUrl() : null,
+                'linkLifetimeDays' => User::CLAIM_LINK_LIFETIME_DAYS,
             ]
         );
     }

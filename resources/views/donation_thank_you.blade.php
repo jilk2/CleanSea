@@ -77,6 +77,26 @@
                     </div>
                 @endif
 
+                @if ($donatedAsGuest ?? false)
+                    <div class="mt-8 border-l-4 border-aqua bg-aqua/10 p-4 text-base leading-7" role="note">
+                        <p class="font-semibold">Create an account to see your Fishdex and donations</p>
+                        <p class="mt-1">
+                            You donated without an account, so you cannot see your Fishdex, your donation history or your receipts yet.
+                            We have emailed a link to {{ $contact['email'] }}. Use it to create a free account: this donation
+                            is saved in it straight away, and you get your first fish for signing up.
+                        </p>
+                    </div>
+                @elseif ($donatedWhileLoggedOut ?? false)
+                    <div class="mt-8 border-l-4 border-aqua bg-aqua/10 p-4 text-base leading-7" role="note">
+                        <p class="font-semibold">Log in to see this donation in your account</p>
+                        <p class="mt-1">
+                            {{ $contact['email'] }} already has an account, so we added this donation to it.
+                            Log in to see it in your donation history and to check your Fishdex for new fish.
+                        </p>
+                        <a class="btn-primary btn-sm mt-3" href="{{ route('login') }}">Log in</a>
+                    </div>
+                @endif
+
                 <div class="mt-10 flex flex-col gap-3 sm:flex-row">
                     <a class="btn-primary" href="{{ route('updates.index') }}">See what we're working on</a>
                     <a class="btn-outline" href="{{ route('home') }}">Back to home</a>

@@ -76,13 +76,24 @@
                                     With an account, your donations unlock fish for your own Fishdex. You get your first one just for signing up.
                                 @endauth
                             </p>
+                            @guest
+                                <p class="mt-2 text-base font-semibold leading-6 text-ink">
+                                    You can donate without an account, but you need to log in to see your Fishdex, your donation history and your receipts.
+                                </p>
+                            @endguest
                             @auth
                                 <a class="btn-primary btn-sm mt-3" href="{{ route('account.fishdex') }}">See which fish you still have to find</a>
                             @else
-                                <a class="btn-primary btn-sm mt-3" href="{{ route('register') }}"
-                                   x-on:click.prevent="$dispatch('auth-tab', 'register'); $dispatch('open-modal', 'auth')">
-                                    Create an account
-                                </a>
+                                <div class="mt-3 flex flex-wrap gap-2">
+                                    <a class="btn-primary btn-sm" href="{{ route('register') }}"
+                                       x-on:click.prevent="$dispatch('auth-tab', 'register'); $dispatch('open-modal', 'auth')">
+                                        Create an account
+                                    </a>
+                                    <a class="btn-outline btn-sm" href="{{ route('login') }}"
+                                       x-on:click.prevent="$dispatch('auth-tab', 'login'); $dispatch('open-modal', 'auth')">
+                                        Log in
+                                    </a>
+                                </div>
                             @endauth
                         </div>
                     </aside>

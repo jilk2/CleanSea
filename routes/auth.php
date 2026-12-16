@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\ClaimGuestAccountController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;
 use App\Http\Controllers\Auth\EmailVerificationNotificationController;
 use App\Http\Controllers\Auth\EmailVerificationPromptController;
@@ -33,6 +34,14 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+
+    Route::get('account/claim/{user}', [ClaimGuestAccountController::class, 'create'])
+        ->middleware('signed')
+        ->name('guest-account.claim');
+
+    Route::post('account/claim/{user}', [ClaimGuestAccountController::class, 'store'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('guest-account.claim.store');
 });
 
 Route::middleware('auth')->group(function () {

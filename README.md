@@ -3,7 +3,26 @@
 CleanSea is a donation platform for ocean clean-up projects. Visitors can read project updates, browse the FAQ and donate once or monthly. Donors with an account get an account page with their impact and donation streak, a "Fishdex" of fish they unlock by donating, their donation history with PDF receipts, monthly donation management, favourite updates, support tickets and newsletter settings. Administrators manage all content and answer support tickets in an admin dashboard.
 
 This README is the handover document for the next development team. It describes the `Development` branch: how to get it running, how it is put together, and what is still open.
+///regel 5 mag weg
+// project structure mag helemaal weg
 
+// de first-time setup mag iets korter of per lijn uitleg om het meer eigen te maken
+// en commands mogen even worden gechecked, want je zou er makkelijk php artisan migrate --seed van maken ipv db:seed en composer run setup kan je vervangen naar     
+   composer install en npm install
+// voor laravel of herd informatie linken naar de huidge versie van larvel (13 geloof ik)
+// bij logging in en dan adminuserseeder leg uit hoe ze daar zelf een admin account kunnen toevoegen of vermeld dat, laat niet de inlog gegevens daar zien, eventueel een melding geven dat het veranderd moet worden.
+// het gedeelte over de Environment mag weg, wat alleen wel kan blijven staan is dat app_url en db_connection even vermelden
+
+// day-to-day commands in korten met welke jij alleen hebt gebruikt (tests zowiezo weghalen)
+//public and account features aanpassen/verkorten afbeeldingen
+// admin dashboard overbodig mogelijk
+// data modele korter benoemen
+//images en mail weghalen, mail eventueel bij features benoemen alleen
+// styling mag weg of een screenshot van onze styling guide ervoor plaatsen
+// heel de testing mag weg
+// git workflow mag weg
+// know issues and open work: failing tests mag weg en code to cleanup mag weg maar features not built yet mag blijven staan
+// ai tooling mag blijven staan, je zou eventueel nog contributers bij kunnen toevoegen
 ---
 
 ## Contents

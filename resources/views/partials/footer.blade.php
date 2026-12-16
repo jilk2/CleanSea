@@ -14,21 +14,7 @@
         <div>
             <h2 class="mb-4 border-b-2 border-white/35 pb-3 font-['Fira_Code',monospace] text-xl font-bold" >Follow us</h2>
             <ul class="flex flex-wrap gap-2">
-                @foreach ([
-                    'Instagram' => ['fa-instagram', '#'],
-                    'Facebook'  => ['fa-facebook-f', '#'],
-                    'X'         => ['fa-x-twitter', '#'],
-                    'YouTube'   => ['fa-youtube', '#'],
-                    'LinkedIn'  => ['fa-linkedin-in', '#'],
-                    'TikTok'    => ['fa-tiktok', '#'],
-                ] as $name => [$icon, $url])
-                    <li>
-                        <a href="{{ $url }}" aria-label="{{ $name }} (opens in a new tab)" target="_blank" rel="noopener"
-                           class="flex size-12 items-center justify-center rounded-full bg-white text-2xl text-ink transition-colors hover:bg-ink hover:text-mist">
-                            <i class="fa-brands {{ $icon }}" aria-hidden="true"></i>
-                        </a>
-                    </li>
-                @endforeach
+                <x-share-buttons :url="route('home')" title="CleanSea" />
             </ul>
         </div>
 

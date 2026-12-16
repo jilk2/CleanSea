@@ -81,11 +81,12 @@ Two settings in `.env` matter for local development:
 - `APP_URL` must match the address you setup for local development.
 - `DB_CONNECTION` is `sqlite` by default. Change it if you want to use MySQL instead.
 
-With Herd, link the folder and open `your url`.
+With Herd, link the folder and open `cleansea.test`.
 
 ### Admin account
 
-The seeder (`database/seeders/AdminUserSeeder.php`) creates one administrator account. Its login details are in that file. **They are publicly known, so change the email and password in the seeder before you seed a server that anyone else can reach.**
+The seeder (`database/seeders/AdminUserSeeder.php`) creates one administrator account. Its login details are in that file. 
+**They are publicly known, so change the email and password in the seeder before you seed a server that anyone else can reach.**
 
 To make your own account an admin:
 
@@ -117,6 +118,7 @@ If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or
 - **Donating without an account:** one-off donations don't need an account. The donation is saved under the donor's email, and the confirmation email holds a link to create an account that already contains those donations. Monthly donations need an account.
 - **Account page** (`/account`): impact, donation streak, donation history with PDF receipts, and managing monthly donations (change amount, pause, stop).
 - **Fishdex** (`/account/fishdex`): fish that donors unlock by donating. Up to three can be shown as badges on the profile.
+- **CleanSea** (`/account` & `/`): display on the index and profile pages where you can see the fish you collected through the FishDex swim around.
 - **Project updates** (`/updates`): news per project, with search. Logged-in users can save favourites.
 - **FAQ** (`/faq`) and **support tickets** (`/tickets`): users ask questions, admins reply from the dashboard and the user gets an email.
 - **Newsletter:** sign-up in the footer and in the privacy settings. Subscribers are only collected; nothing is sent yet.
@@ -135,11 +137,17 @@ If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or
 ---
 
 ## Features not built yet
-
+- Different payment options.
 - A real payment provider (payment is mocked).
+- Changing date for monthly billing.
 - Actually charging monthly donations on their next payment date.
 - Sending newsletters to subscribers, and an unsubscribe link in that mail.
 - Managing admin rights from the dashboard.
+
+---
+
+## Deployment
+//Take it away Jailvano :3
 
 ---
 

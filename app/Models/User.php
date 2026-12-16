@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 
@@ -218,16 +219,23 @@ class User extends Authenticatable
     }
 
     /**
-     * Give this user every fish they have earned.
+     * Give this user every fish they have earned, and return the fish that are new.
+     *
+     * @return Collection<int, Fish>
      */
-    public function awardFish(): void
+    public function awardFish(): Collection
     {
+        $newFish = collect();
+
         foreach (Fish::all() as $fish) {
             $alreadyHasFish = $this->fish->contains($fish);
 
             if (! $alreadyHasFish && $fish->isEarnedBy($this)) {
                 $this->fish()->attach($fish->id, ['collected_at' => now()]);
+                $newFish->push($fish);
             }
         }
+
+        return $newFish;
     }
 }

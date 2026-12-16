@@ -63,6 +63,26 @@
                     </dl>
                 </section>
 
+                {{-- The fish this donation unlocked. A guest gets them once they create their account. --}}
+                @if ($unlockedFish->isNotEmpty() && ! ($donatedAsGuest ?? false))
+                    <section class="mt-10" aria-labelledby="unlocked-fish-heading">
+                        <h2 class="section-title text-xl" id="unlocked-fish-heading">
+                            {{ $unlockedFish->count() === 1 ? 'New fish unlocked!' : 'New fish unlocked: '.$unlockedFish->count().'!' }}
+                        </h2>
+
+                        <ul class="mt-4 flex flex-wrap gap-6">
+                            @foreach ($unlockedFish as $fish)
+                                <li class="flex w-28 flex-col items-center gap-2 text-center">
+                                    <img src="{{ asset('storage/'.$fish->image_path) }}" alt="" data-still class="h-20 w-20 object-contain -scale-x-100">
+                                    <span class="text-base font-semibold">{{ $fish->name }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+
+                        <a class="link mt-4 inline-block" href="{{ route('account.fishdex') }}">See them in your Fishdex</a>
+                    </section>
+                @endif
+
                 @if ($isMonthly)
                     <div class="mt-8 border-l-4 border-aqua pl-4 text-base leading-7">
                         <p>

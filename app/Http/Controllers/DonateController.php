@@ -270,7 +270,7 @@ class DonateController extends Controller
 
         $unpaidDonation->markAsPaid();
         $unpaidDonation->user?->recordDonationForStreak();
-        $unpaidDonation->user->awardFish();
+        $unlockedFish = $unpaidDonation->user->awardFish();
 
         Mail::to($unpaidDonation->user)->send(new DonationConfirmed($unpaidDonation));
         $unpaidDonation->update(['confirmation_sent_at' => now()]);
@@ -291,6 +291,8 @@ class DonateController extends Controller
             'donatedAsGuest' => $unpaidDonation->user?->guest === true,
             // A logged out donor whose email has an account must log in to see this donation there.
             'donatedWhileLoggedOut' => $request->user() === null,
+            // The fish this donation unlocked, shown on the thank you page.
+            'unlockedFishIds' => $unlockedFish->pluck('id')->all(),
         ]);
         $request->session()->forget(['pending_donation', 'pending_payment']);
 
@@ -305,7 +307,10 @@ class DonateController extends Controller
             return redirect()->route('donate.create');
         }
 
-        return view('donation_thank_you', $completedDonation);
+        return view('donation_thank_you', [
+            ...$completedDonation,
+            'unlockedFish' => Fish::query()->whereKey($completedDonation['unlockedFishIds'] ?? [])->get(),
+        ]);
     }
 
     /**

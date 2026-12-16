@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\ProjectFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -66,5 +67,16 @@ class Project extends Model
     public function donations(): HasMany
     {
         return $this->hasMany(Donate::class);
+    }
+
+    /**
+     * Only projects that still accept donations: a completed project has reached its goal.
+     *
+     * @param  Builder<Project>  $query
+     */
+    #[Scope]
+    protected function acceptingDonations(Builder $query): void
+    {
+        $query->where('status', '!=', self::STATUS_COMPLETED);
     }
 }

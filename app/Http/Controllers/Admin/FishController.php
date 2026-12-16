@@ -96,13 +96,13 @@ class FishController extends Controller
     }
 
     /**
-     * The countries a "donated to a country" fish can point to: those that have a project.
+     * The countries a "donated to a country" fish can point to: those with a project that still accepts donations.
      *
      * @return Collection<string, string>
      */
     private function countryOptions(): Collection
     {
-        return Project::query()->distinct()->orderBy('country')->pluck('country', 'country');
+        return Project::query()->acceptingDonations()->distinct()->orderBy('country')->pluck('country', 'country');
     }
 
     private function storeImage(UploadedFile $image): string

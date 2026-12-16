@@ -164,7 +164,7 @@
             </button>
         </form>
 
-        <aside class="mt-6 flex items-center gap-4 rounded bg-aqua p-4 text-[#170312] shadow-md shadow-aqua/30" aria-labelledby="auth-fishdex-heading">
+        <aside class="mt-6 flex items-center gap-4 rounded bg-aqua p-4 text-ink shadow-md shadow-aqua/30" aria-labelledby="auth-fishdex-heading">
             <div class="flex shrink-0 -space-x-3" aria-hidden="true">
                 @foreach (['02_clownvis', '03_blauwe_tang', '12_gele_tang'] as $fishImage)
                     <img src="{{ asset('images/fishdex/'.$fishImage.'.gif') }}" alt="" data-still

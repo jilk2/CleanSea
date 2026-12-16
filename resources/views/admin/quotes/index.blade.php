@@ -11,7 +11,7 @@
             @foreach ($quotes as $quote)
                 <li @class(['card flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between', 'bg-mist text-ink-muted' => $quote->isArchived()])>
                     <div class="flex min-w-0 gap-4">
-                        <img src="{{ $quote->imageUrl() }}" alt="" class="h-16 w-16 shrink-0 rounded border border-ocean/15 bg-white object-cover">
+                        <img src="{{ $quote->imageUrl() }}" alt="" class="h-16 w-16 shrink-0 rounded border border-ocean/15 bg-white object-cover object-top">
                         <div class="min-w-0">
                             <div class="mb-2 flex flex-wrap items-center gap-2">
                                 <x-admin.archive-status :archived="$quote->isArchived()" />

@@ -51,6 +51,7 @@ class DonateController extends Controller
         }
 
         $projects = Project::query()
+            ->acceptingDonations()
             ->orderBy('country')
             ->orderBy('name')
             ->get(['id', 'name', 'country']);
@@ -97,11 +98,17 @@ class DonateController extends Controller
             'frequency' => self::FREQUENCY_RULES,
             'amount' => self::AMOUNT_RULES,
             'currency' => ['required', 'in:EUR,USD'],
-            'country' => ['required', 'string', Rule::exists('projects', 'country')],
+            'country' => [
+                'required',
+                'string',
+                Rule::exists('projects', 'country')->whereNot('status', Project::STATUS_COMPLETED),
+            ],
             'project_id' => [
                 'required',
                 'integer',
-                Rule::exists('projects', 'id')->where('country', $request->input('country')),
+                Rule::exists('projects', 'id')
+                    ->where('country', $request->input('country'))
+                    ->whereNot('status', Project::STATUS_COMPLETED),
             ],
         ], [
             'country.required' => __('Please select a country and project for your donation.'),
@@ -187,15 +194,24 @@ class DonateController extends Controller
 
         $isMonthly = $donation['frequency'] === 'monthly';
 
+        $this->normaliseBusinessNumbers($request);
+
         $contact = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'surname' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
             'is_business' => ['nullable', 'boolean'],
-            'company_name' => ['required_if:is_business,1', 'nullable', 'string', 'max:255'],
+            // Business details are only kept for a business donation, which needs a KvK or a VAT number.
+            'company_name' => ['exclude_unless:is_business,1', 'required', 'string', 'max:255'],
+            'kvk_number' => ['exclude_unless:is_business,1', 'nullable', 'required_without:vat_number', 'digits:8'],
+            'vat_number' => ['exclude_unless:is_business,1', 'nullable', 'required_without:kvk_number', 'regex:/^[A-Z]{2}[A-Z0-9]{2,12}$/'],
             'accept_terms' => $isMonthly ? ['accepted'] : ['exclude'],
         ], [
             'accept_terms.accepted' => __('Please agree to the terms of your monthly donation.'),
+            'kvk_number.required_without' => __('Please enter the KvK number or the VAT number of your business.'),
+            'vat_number.required_without' => __('Please enter the KvK number or the VAT number of your business.'),
+            'kvk_number.digits' => __('A KvK number has exactly 8 digits.'),
+            'vat_number.regex' => __('Enter the VAT number with its country code, for example NL123456789B01.'),
         ]);
         unset($contact['accept_terms']);
 
@@ -224,6 +240,9 @@ class DonateController extends Controller
                 // Proof of which monthly donation terms the donor agreed to, and when.
                 'terms_accepted_at' => $isMonthly ? now() : null,
                 'terms_version' => $isMonthly ? config('donations.terms_version') : null,
+                'company_name' => $contact['company_name'] ?? null,
+                'kvk_number' => $contact['kvk_number'] ?? null,
+                'vat_number' => $contact['vat_number'] ?? null,
             ];
 
             // Coming back from the payment page updates the unpaid donation instead of adding a duplicate.
@@ -282,7 +301,9 @@ class DonateController extends Controller
             'contact' => [
                 'name' => trim($details['name'].' '.$details['surname']),
                 'email' => $details['email'],
-                'companyName' => $details['company_name'] ?? null,
+                'companyName' => $unpaidDonation->company_name,
+                'kvkNumber' => $unpaidDonation->kvk_number,
+                'vatNumber' => $unpaidDonation->vat_number,
             ],
             'projectName' => $unpaidDonation->project?->name,
             'nextPaymentDate' => $unpaidDonation->next_payment?->format('d/m/Y'),
@@ -344,13 +365,28 @@ class DonateController extends Controller
         return is_array($donation) ? $donation : null;
     }
 
+    /**
+     * Accept KvK and VAT numbers as people write them, with spaces, dots or dashes and in lowercase.
+     */
+    private function normaliseBusinessNumbers(Request $request): void
+    {
+        foreach (['kvk_number', 'vat_number'] as $field) {
+            if (is_string($request->input($field))) {
+                $request->merge([$field => strtoupper((string) preg_replace('/[\s.\-]/', '', $request->input($field)))]);
+            }
+        }
+    }
+
+    /**
+     * The project with this id, as long as it still accepts donations.
+     */
     private function findProject(int|string|null $projectId): ?Project
     {
         if ($projectId === null || $projectId === '') {
             return null;
         }
 
-        return Project::query()->find($projectId, ['id', 'name', 'country']);
+        return Project::query()->acceptingDonations()->find($projectId, ['id', 'name', 'country']);
     }
 
     /**

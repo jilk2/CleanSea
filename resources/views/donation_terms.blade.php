@@ -2,11 +2,8 @@
     <x-donation-page>
         <article class="card mx-auto flex w-full max-w-3xl flex-col gap-8 text-base leading-7 sm:p-10">
             <header>
-                <p class="eyebrow">
-                    Monthly donations
-                </p>
-                <h1 class="page-title mt-3">
-                    Terms and conditions
+                <h1 class="page-title">
+                    Terms and conditions of monthly donations
                 </h1>
                 <p class="mt-4 text-base leading-7">
                     These terms apply when you start a monthly donation to {{ $organisation['name'] }}.

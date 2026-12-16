@@ -95,10 +95,6 @@
         @apply border-b-[3px] border-ink pb-2 font-mono text-2xl font-bold leading-tight text-ink;
     }
 
-    .eyebrow {
-        @apply font-mono text-sm font-bold uppercase tracking-[0.15em] text-ocean;
-    }
-
     .link {
         @apply font-semibold text-ocean underline underline-offset-4 hover:text-ocean-dark;
     }

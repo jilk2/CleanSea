@@ -4,7 +4,7 @@
 We have received your donation. This email is your confirmation, please keep it for your records.
 
 <x-mail::table>
-| | |
+| Your donation | |
 |:--|:--|
 | **Type** | {{ $donation->monthly ? 'Monthly donation' : 'One-time donation' }} |
 | **Amount** | €{{ number_format($donation->amount / 100, 2, ',', '.') }}{{ $donation->monthly ? ' per month' : '' }} |

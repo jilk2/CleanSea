@@ -136,7 +136,7 @@
 
                                         <div class="flex flex-col gap-4 md:col-span-6 lg:col-span-5">
                                             <h3 class="font-mono text-2xl font-bold leading-tight sm:text-3xl">{{ $project->name }}</h3>
-                                            <p class="font-mono text-sm uppercase tracking-[0.15em] text-aqua">
+                                            <p class="text-base font-semibold text-aqua">
                                                 {{ $project->country }} &middot; {{ $project->status }}
                                             </p>
                                             <p class="text-base leading-7 text-mist/85">{{ $project->latestArticle->summary }}</p>

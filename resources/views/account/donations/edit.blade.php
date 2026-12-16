@@ -39,18 +39,16 @@
                 </div>
 
                 <div class="on-dark mt-10 rounded bg-ocean p-6 text-mist sm:p-8">
-                    <p class="font-mono text-sm font-bold uppercase tracking-[0.15em] text-aqua">
-                        Your impact
-                    </p>
                     <p
-                        class="mt-3 font-mono text-2xl font-bold leading-snug sm:text-3xl"
+                        class="font-mono text-2xl font-bold leading-snug sm:text-3xl"
                         id="donation-impact-calculation"
                         aria-live="polite"
                         data-impact-endpoint="{{ route('donate.impact') }}"
                     >
                         Calculating your impact...
                     </p>
-                    <p class="mt-3 text-base leading-6">
+                    <p class="mt-1 text-lg leading-7">of plastic your donation keeps out of the ocean.</p>
+                    <p class="mt-4 text-sm leading-6 text-mist/85">
                         Monthly estimates are shown per year.
                     </p>
                 </div>
@@ -119,7 +117,7 @@
                                 >
                                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
                                         <section class="min-w-0">
-                                            <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted">Countries</h3>
+                                            <h3 class="mb-2 text-sm font-semibold text-ink-muted">Countries</h3>
                                             <div class="grid gap-1 sm:max-h-72 sm:overflow-y-auto sm:overscroll-contain sm:pr-1">
                                                 @foreach ($projectsByCountry as $country => $projects)
                                                     <button
@@ -139,7 +137,7 @@
                                         </section>
 
                                         <section class="min-w-0 border-t border-ocean/15 pt-3 sm:border-l sm:border-t-0 sm:pl-3 sm:pt-0">
-                                            <h3 class="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted" id="donation-project-list-heading" aria-live="polite">
+                                            <h3 class="mb-2 text-sm font-semibold text-ink-muted" id="donation-project-list-heading" aria-live="polite">
                                                 Projects
                                             </h3>
                                             <p class="py-2 text-sm text-ink-muted" id="donation-project-list-prompt">

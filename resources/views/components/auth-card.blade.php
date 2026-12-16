@@ -164,13 +164,21 @@
             </button>
         </form>
 
-        <aside class="mt-5 border-t border-mist/30 pt-4 text-sm leading-6 text-mist" aria-labelledby="auth-fishdex-heading">
-            <p class="font-mono text-xs font-bold uppercase tracking-[0.15em] text-aqua" id="auth-fishdex-heading">
-                {{ __('Fishdex') }}
-            </p>
-            <p class="mt-1">
-                {{ __('Collect fish while you help clean the ocean. Your first fish joins your Fishdex when you make an account, and your donations unlock more.') }}
-            </p>
+        <aside class="mt-6 flex items-center gap-4 rounded bg-aqua p-4 text-[#170312] shadow-md shadow-aqua/30" aria-labelledby="auth-fishdex-heading">
+            <div class="flex shrink-0 -space-x-3" aria-hidden="true">
+                @foreach (['02_clownvis', '03_blauwe_tang', '12_gele_tang'] as $fishImage)
+                    <img src="{{ asset('images/fishdex/'.$fishImage.'.gif') }}" alt="" data-still
+                         class="h-12 w-12 rounded-full border-2 border-aqua bg-white object-contain p-1">
+                @endforeach
+            </div>
+            <div>
+                <h3 class="font-mono text-lg font-bold leading-tight" id="auth-fishdex-heading">
+                    {{ __('Start your Fishdex') }}
+                </h3>
+                <p class="mt-1 text-sm leading-6">
+                    {{ __('Collect fish while you help clean the ocean. Your first fish joins your Fishdex when you make an account, and your donations unlock more.') }}
+                </p>
+            </div>
         </aside>
     </div>
 </div>

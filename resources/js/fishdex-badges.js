@@ -11,24 +11,52 @@ document.querySelectorAll('img[data-unflip-on-error]').forEach((image) => {
     }
 });
 
-if (badgeSlotButtons.length > 0 && badgeFishForms.length > 0) {
-    badgeSlotButtons.forEach((slotButton) => {
-        slotButton.addEventListener('click', () => {
-            const isDeselecting = slotButton.getAttribute('aria-pressed') === 'true';
-            const selectedSlot = isDeselecting ? null : slotButton.dataset.badgeSlot;
+/**
+ * Pressing a collected fish equips it when a badge slot is selected, and otherwise opens its details.
+ * The buttons start disabled, so without JavaScript a fish is never submitted without a slot.
+ */
+let selectedSlot = null;
 
-            badgeSlotButtons.forEach((button) => {
-                const isSelected = selectedSlot !== null && button === slotButton;
+function describeFishButton(form) {
+    const button = form.querySelector('button[type="submit"]');
+    const fishName = form.dataset.fishName;
 
-                button.setAttribute('aria-pressed', String(isSelected));
-                button.classList.toggle('ring-aqua', isSelected);
-                button.classList.toggle('ring-transparent', !isSelected);
-            });
-
-            badgeFishForms.forEach((form) => {
-                form.querySelector('[data-badge-slot-input]').value = selectedSlot ?? '';
-                form.querySelector('button[type="submit"]').disabled = selectedSlot === null;
-            });
-        });
-    });
+    form.querySelector('[data-badge-slot-input]').value = selectedSlot ?? '';
+    button.setAttribute('aria-label', selectedSlot === null
+        ? `Show details of ${fishName}`
+        : `Equip ${fishName} in badge slot ${selectedSlot}`);
+    button.toggleAttribute('aria-haspopup', selectedSlot === null);
 }
+
+badgeFishForms.forEach((form) => {
+    const button = form.querySelector('button[type="submit"]');
+
+    button.disabled = false;
+    describeFishButton(form);
+
+    button.addEventListener('click', (event) => {
+        if (selectedSlot !== null) {
+            return;
+        }
+
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('open-modal', { detail: form.dataset.fishModal }));
+    });
+});
+
+badgeSlotButtons.forEach((slotButton) => {
+    slotButton.addEventListener('click', () => {
+        const isDeselecting = slotButton.getAttribute('aria-pressed') === 'true';
+        selectedSlot = isDeselecting ? null : slotButton.dataset.badgeSlot;
+
+        badgeSlotButtons.forEach((button) => {
+            const isSelected = selectedSlot !== null && button === slotButton;
+
+            button.setAttribute('aria-pressed', String(isSelected));
+            button.classList.toggle('ring-aqua', isSelected);
+            button.classList.toggle('ring-transparent', !isSelected);
+        });
+
+        badgeFishForms.forEach(describeFishButton);
+    });
+});

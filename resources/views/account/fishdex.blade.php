@@ -2,16 +2,19 @@
     <h2 class="sr-only">Fishdex</h2>
 
     <p>Find all the fish you've collected here!</p>
-    <p>Hover over a collected fish to see the name of the fish</p>
-    <p>Hover over an undiscovered fish to see the unlock requirements</p>
+    <p>Press a fish to read more about it and see how to unlock it.</p>
+    <p>To wear a fish as a badge, first choose a badge slot, then press the fish.</p>
 
     <ul class="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         @foreach ($fish as $fishItem)
             <li class="aspect-square overflow-hidden rounded bg-aqua">
                 @if ($fishItem->collected)
+                    {{-- Without a selected badge slot, fishdex-badges.js opens the details instead of submitting. --}}
                     <form method="POST"
                           action="{{ route('account.fishdex.badge', $fishItem) }}"
                           data-badge-fish-form
+                          data-fish-name="{{ $fishItem->name }}"
+                          data-fish-modal="fish-{{ $fishItem->id }}"
                           class="h-full">
                         @csrf
                         <input type="hidden" name="badge_slot" value="" data-badge-slot-input>
@@ -19,8 +22,9 @@
                         <button type="submit"
                                 disabled
                                 title="{{ $fishItem->name }}"
-                                aria-label="Equip {{ $fishItem->name }} in the selected badge slot"
-                                class="h-full w-full disabled:cursor-not-allowed">
+                                aria-label="Show details of {{ $fishItem->name }}"
+                                aria-haspopup="dialog"
+                                class="h-full w-full transition-transform hover:scale-105 disabled:cursor-not-allowed">
                             <img src="{{ asset('storage/' . $fishItem->image_path) }}"
                                  alt="{{ $fishItem->name }}"
                                  data-still
@@ -29,12 +33,68 @@
                         </button>
                     </form>
                 @else
-                    <img src="{{ asset('images/fish/fish-question.png') }}"
-                         alt="Undiscovered fish"
-                         title="{{ $fishItem->requirement() }}"
-                         class="h-full w-full bg-[#F4F4F6] object-contain p-3">
+                    <button type="button"
+                            x-data
+                            x-on:click="$dispatch('open-modal', 'fish-{{ $fishItem->id }}')"
+                            title="{{ $fishItem->requirement() }}"
+                            aria-label="Show how to unlock this undiscovered fish"
+                            aria-haspopup="dialog"
+                            class="h-full w-full bg-mist p-3 transition-transform hover:scale-105">
+                        <img src="{{ asset('images/fish/fish-question.png') }}"
+                             alt=""
+                             class="h-full w-full object-contain">
+                    </button>
                 @endif
             </li>
         @endforeach
     </ul>
+
+    @foreach ($fish as $fishItem)
+        <x-modal name="fish-{{ $fishItem->id }}" maxWidth="md" bare centered focusable>
+            <div class="relative w-full overflow-hidden rounded bg-white text-ink shadow-xl">
+                <div @class(['flex h-44 items-center justify-center p-4', 'bg-aqua' => $fishItem->collected, 'bg-mist' => ! $fishItem->collected])>
+                    @if ($fishItem->collected)
+                        <img src="{{ asset('storage/' . $fishItem->image_path) }}"
+                             alt=""
+                             data-still
+                             data-unflip-on-error
+                             class="h-full w-auto object-contain -scale-x-100">
+                    @else
+                        <img src="{{ asset('images/fish/fish-question.png') }}" alt="" class="h-24 w-24 object-contain">
+                    @endif
+                </div>
+
+                <button type="button"
+                        x-on:click="$dispatch('close')"
+                        class="absolute right-3 top-3 rounded bg-white/80 p-2 text-ink transition-colors hover:bg-ink hover:text-mist"
+                        aria-label="Close">
+                    <svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"/>
+                    </svg>
+                </button>
+
+                <div class="p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <h2 class="font-mono text-2xl font-bold leading-tight">
+                            {{ $fishItem->collected ? $fishItem->name : 'Undiscovered fish' }}
+                        </h2>
+                        <span @class([
+                            'rounded px-2.5 py-1 text-sm font-semibold',
+                            'bg-ocean text-mist' => $fishItem->collected,
+                            'border border-ocean/30 text-ink-muted' => ! $fishItem->collected,
+                        ])>
+                            {{ $fishItem->collected ? 'Collected' : 'Not collected yet' }}
+                        </span>
+                    </div>
+
+                    {{-- The description stays hidden until the fish is found, so it does not give the fish away. --}}
+                    <p class="mt-4 whitespace-pre-line text-base leading-7">{{ $fishItem->collected ? $fishItem->description : 'Collect this fish to find out what it is and read more about it.' }}</p>
+
+                    <p class="mt-5 border-l-4 border-aqua pl-3 text-base leading-7">
+                        <span class="font-semibold">How to unlock:</span> {{ $fishItem->requirement() }}
+                    </p>
+                </div>
+            </div>
+        </x-modal>
+    @endforeach
 </x-account.profile-layout>

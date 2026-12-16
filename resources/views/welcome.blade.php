@@ -56,7 +56,7 @@
             <dl class="flex flex-col text-center lg:flex-row">
                 @foreach ([
                     ['70M+ kg', 'of trash removed from the environment so far'],
-                    ['2-5%', 'of riverine plastic emissions stopped worldwide'],
+                    ['2~5%', 'of riverine plastic emissions stopped worldwide'],
                     ['~80%', 'of riverine plastic pollution comes from only 1,000 rivers'],
                     ['90%', 'of floating ocean plastic cleaned up by 2040: the goal'],
                 ] as [$figure, $description])

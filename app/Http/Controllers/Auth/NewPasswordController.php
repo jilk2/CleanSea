@@ -43,6 +43,14 @@ class NewPasswordController extends Controller
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
             function (User $user) use ($request) {
+                // The reset link was emailed to the address, so this also proves the owner may claim a guest account.
+                if ($user->guest) {
+                    $user->claim($request->password);
+                    event(new PasswordReset($user));
+
+                    return;
+                }
+
                 $user->forceFill([
                     'password' => Hash::make($request->password),
                     'remember_token' => Str::random(60),

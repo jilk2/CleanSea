@@ -24,7 +24,7 @@ enum FishCriterion: string
         $paidDonations = $user->donations()->where('status', Donate::STATUS_FULFILLED);
 
         return match ($this) {
-            self::Registered => true,
+            self::Registered => ! $user->guest,
             self::DonationCount => $paidDonations->count() >= (int) $value,
             self::DonationTotal => $paidDonations->sum('amount') >= (int) $value,
             self::DonatedToCountry => $paidDonations

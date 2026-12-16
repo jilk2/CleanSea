@@ -79,6 +79,7 @@ class FishRequest extends FormRequest
                 FishCriterion::DonationCount => (string) $this->integer('donation_count'),
                 FishCriterion::DonationTotal => (string) (int) round($this->float('donation_total') * 100),
                 FishCriterion::DonatedToCountry => $this->string('country')->toString(),
+                FishCriterion::NewsLetterSubscriber => null
             },
         ];
     }

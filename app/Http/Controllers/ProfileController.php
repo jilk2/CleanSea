@@ -44,6 +44,7 @@ class ProfileController extends Controller
             if ($request->boolean('newsletter')) {
                 if (! NewsletterSubscriber::query()->forUser($user)->exists()) {
                     NewsletterSubscriber::subscribe($user->email, $user);
+                    $user->awardFish();
                 }
             } else {
                 NewsletterSubscriber::query()->forUser($user)->delete();

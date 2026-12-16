@@ -20,7 +20,10 @@ class NewsletterSubscriptionController extends Controller
             'newsletter_email.email' => __('Please enter a valid email address.'),
         ]);
 
-        NewsletterSubscriber::subscribe($validated['newsletter_email']);
+        $subscriber = NewsletterSubscriber::subscribe($validated['newsletter_email']);
+
+        // Only an email that belongs to an account can earn fish.
+        $subscriber->user?->awardFish();
 
         return back()->with('newsletter_status', __('Thank you! You are now signed up for our newsletter.'));
     }

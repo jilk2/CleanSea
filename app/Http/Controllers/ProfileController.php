@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\NewsletterSubscriber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\View\View;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
@@ -17,23 +18,37 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): View
     {
+        $user = $request->user();
+
         return view('profile.edit', [
-            'user' => $request->user(),
+            'user' => $user,
+            'isSubscribedToNewsletter' => NewsletterSubscriber::query()->forUser($user)->exists(),
         ]);
     }
 
     /**
-     * Update the user's profile information.
+     * Update the user's profile information and whether they receive the newsletter.
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $user->fill($request->safe()->except('newsletter'));
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
         }
 
-        $request->user()->save();
+        $user->save();
+
+        if ($request->has('newsletter')) {
+            if ($request->boolean('newsletter')) {
+                if (! NewsletterSubscriber::query()->forUser($user)->exists()) {
+                    NewsletterSubscriber::subscribe($user->email, $user);
+                }
+            } else {
+                NewsletterSubscriber::query()->forUser($user)->delete();
+            }
+        }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }

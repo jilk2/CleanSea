@@ -29,20 +29,21 @@ class HomeController extends Controller
         $onlyFulfilled = fn (Builder $query) => $query->where('status', Donate::STATUS_FULFILLED);
 
         $latestDonors = User::query()
+            ->where('is_private', false)
             ->whereHas('donations', $onlyFulfilled)
             ->withMax(['donations as latest_donation_at' => $onlyFulfilled], 'created_at')
             ->orderByDesc('latest_donation_at')
             ->limit(self::LATEST_DONORS_LIMIT)
             ->get(['id', 'name', 'surname']);
 
-                    $latestProjects = Project::query()
+        $latestProjects = Project::query()
             ->whereHas('articles', fn (Builder $query) => $query->unarchived())
             ->with('latestArticle')
             ->latest()
             ->limit(self::LATEST_PROJECTS_LIMIT)
             ->get();
 
-            $unlockedFish = auth()->user()?->fish ?? collect();
+        $unlockedFish = auth()->user()?->fish ?? collect();
 
         $quote = Quote::query()->unarchived()->inRandomOrder()->first();
 

@@ -71,6 +71,17 @@
             @endif
         </div>
 
+        <div>
+            <input type="hidden" name="newsletter" value="0">
+            <label class="flex items-center gap-3 text-base font-semibold" for="newsletter">
+                <input id="newsletter" name="newsletter" type="checkbox" value="1"
+                       class="h-5 w-5"
+                       @checked(old('newsletter', $isSubscribedToNewsletter))>
+                {{ __('Send me the newsletter at my account email') }}
+            </label>
+            <x-input-error class="mt-2" :messages="$errors->get('newsletter')" />
+        </div>
+
         <div class="flex items-center gap-4">
             <button class="btn-primary"
                 type="submit">

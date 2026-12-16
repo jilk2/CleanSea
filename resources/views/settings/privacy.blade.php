@@ -8,30 +8,28 @@
             <p class="alert-status" role="status">{{ session('status') }}</p>
         @endif
 
-        <section class="card text-base" aria-labelledby="newsletter-heading">
-            <h2 class="section-title" id="newsletter-heading">Newsletter</h2>
+        <section class="card text-base" aria-labelledby="private-account-heading">
+            <h2 class="section-title" id="private-account-heading">Private account</h2>
 
-            @if ($newsletterSubscription)
-                <p class="mt-4">
-                    You receive our newsletter at <strong>{{ $newsletterSubscription->email }}</strong>.
-                </p>
+            <p class="mt-4">
+                A private account is not shown in the latest donors on the homepage.
+            </p>
 
-                <form class="mt-5" method="POST" action="{{ route('settings.newsletter.unsubscribe') }}">
-                    @csrf
-                    @method('DELETE')
-                    <button class="btn-outline" type="submit">Unsubscribe from the newsletter</button>
-                </form>
-            @else
-                <p class="mt-4">
-                    You don't receive our newsletter. Sign up to get updates about our projects at
-                    <strong>{{ auth()->user()->email }}</strong>.
-                </p>
+            <form class="mt-5" method="POST" action="{{ route('settings.privacy.update') }}">
+                @csrf
+                @method('PATCH')
 
-                <form class="mt-5" method="POST" action="{{ route('settings.newsletter.subscribe') }}">
-                    @csrf
-                    <button class="btn-primary" type="submit">Subscribe to the newsletter</button>
-                </form>
-            @endif
+                <input type="hidden" name="is_private" value="0">
+                <label class="flex items-center gap-3 font-semibold" for="is_private">
+                    <input id="is_private" name="is_private" type="checkbox" value="1"
+                           class="h-5 w-5"
+                           @checked(old('is_private', $user->is_private))>
+                    Make my account private
+                </label>
+                <x-input-error class="mt-2" :messages="$errors->get('is_private')" />
+
+                <button class="btn-primary mt-5" type="submit">Save</button>
+            </form>
         </section>
     </div>
 </x-settings-layout>

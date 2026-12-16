@@ -8,10 +8,10 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\FaqController as AdminFaqController;
 use App\Http\Controllers\Admin\FishController as AdminFishController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
-use App\Http\Controllers\ArticleFavoriteController;
 use App\Http\Controllers\Admin\QuoteController as AdminQuoteController;
 use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
 use App\Http\Controllers\Admin\SupportTicketReplyController as AdminSupportTicketReplyController;
+use App\Http\Controllers\ArticleFavoriteController;
 use App\Http\Controllers\DonateController;
 use App\Http\Controllers\DonationHistoryController;
 use App\Http\Controllers\FishController;
@@ -119,8 +119,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/tickets', [SupportTicketController::class, 'index'])->name('tickets.index');
     Route::post('/tickets', [SupportTicketController::class, 'store'])->name('tickets.store');
     Route::get('/settings/privacy', [PrivacySettingsController::class, 'edit'])->name('settings.privacy');
-    Route::post('/settings/privacy/newsletter', [PrivacySettingsController::class, 'subscribeToNewsletter'])->name('settings.newsletter.subscribe');
-    Route::delete('/settings/privacy/newsletter', [PrivacySettingsController::class, 'unsubscribeFromNewsletter'])->name('settings.newsletter.unsubscribe');
+    Route::patch('/settings/privacy', [PrivacySettingsController::class, 'update'])->name('settings.privacy.update');
 });
 
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function () {

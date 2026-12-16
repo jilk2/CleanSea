@@ -2,8 +2,8 @@
     <h2 class="sr-only">Fishdex</h2>
 
     <p>Find all the fish you've collected here!</p>
-    <p>Press a fish to read more about it and see how to unlock it.</p>
-    <p>To wear a fish as a badge, first choose a badge slot, then press the fish.</p>
+    <p>Press/Click on a fish to read more about it and see how to unlock it.</p>
+    <p>To wear a fish as a badge, first choose a badge slot, then choose the fish you want to equip.</p>
 
     <ul class="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         @foreach ($fish as $fishItem)

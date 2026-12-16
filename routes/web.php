@@ -62,6 +62,10 @@ Route::get('/account/fishdex', [FishController::class, 'index'])
     ->middleware('auth')
     ->name('account.fishdex');
 
+Route::post('/account/fishdex/{fish}/badge', [FishController::class, 'equipBadge'])
+    ->middleware('auth')
+    ->name('account.fishdex.badge');
+
 // donate
 
 Route::get('/donate', [DonateController::class, 'create'])->name('donate.create');

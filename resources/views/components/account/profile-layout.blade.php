@@ -38,18 +38,46 @@
                                class="sr-only"
                                onchange="this.form.submit()">
                     </label>
-                    {{-- Choosing a file uploads it at once, so say so beforehand (WCAG 3.2.2). --}}
-                    <p class="mt-2 max-w-44 text-center text-sm text-ink-muted" id="profile_image-hint">
-                        Click the picture to choose a new one. It is uploaded right away.
-                    </p>
+
                     <x-input-error class="mt-2" :messages="$errors->get('profile_image')" />
                 </form>
 
-                {{-- Places for badges later. --}}
-                <div class="flex gap-3" aria-hidden="true">
-                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
-                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
-                    <span class="h-10 w-10 rounded-full border-2 border-dashed border-ink-muted"></span>
+                <div class="flex gap-3" aria-label="Fish badges">
+                    @foreach (range(1, 3) as $badgeSlot)
+                        @php
+                            $equippedFish = $user->fish->first(
+                                fn ($fishItem) => (int) $fishItem->pivot->badge_slot === $badgeSlot
+                            );
+                        @endphp
+
+                        @if ($active === 'fishdex')
+                            <button type="button"
+                                    aria-label="Select badge slot {{ $badgeSlot }}"
+                                    aria-pressed="false"
+                                    data-badge-slot="{{ $badgeSlot }}"
+                                    class="h-10 w-10 overflow-hidden rounded-full border-2 border-ink-muted ring-2 ring-transparent">
+                                @if ($equippedFish)
+                                    <img src="{{ asset('storage/' . $equippedFish->image_path) }}"
+                                         alt="{{ $equippedFish->name }} badge"
+                                         data-still
+                                         class="h-full w-full object-contain -scale-x-100">
+                                @else
+                                    <span class="sr-only">Empty badge slot {{ $badgeSlot }}</span>
+                                @endif
+                            </button>
+                        @else
+                            <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-ink-muted">
+                                @if ($equippedFish)
+                                    <img src="{{ asset('storage/' . $equippedFish->image_path) }}"
+                                         alt="{{ $equippedFish->name }} badge"
+                                         data-still
+                                         class="h-full w-full object-contain -scale-x-100">
+                                @else
+                                    <span class="sr-only">Empty badge slot {{ $badgeSlot }}</span>
+                                @endif
+                            </span>
+                        @endif
+                    @endforeach
                 </div>
 
                 <p class="text-base">Member since {{ $user->created_at->format('d-m-Y') }}</p>

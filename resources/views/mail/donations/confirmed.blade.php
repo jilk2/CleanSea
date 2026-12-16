@@ -23,9 +23,23 @@ Manage your monthly donation
 </x-mail::button>
 @endif
 
+@if ($claimUrl)
+## Create an account to see your Fishdex and donations
+
+You donated without an account, so you cannot see your Fishdex, your donation history or your receipts yet. **You need to log in to an account to use them.**
+
+Create a free account with the button below: this donation is saved in it straight away, and you get your first fish for signing up.
+
+<x-mail::button :url="$claimUrl">
+Create my account
+</x-mail::button>
+
+This link works for {{ $linkLifetimeDays }} days. After that, you can still create an account on our website with this email address.
+@else
 <x-mail::button :url="route('account.fishdex')">
 See your fishdex
 </x-mail::button>
+@endif
 
 {{ $organisation['name'] }}<br>
 {{ $organisation['address'] }}<br>

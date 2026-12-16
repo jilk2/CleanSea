@@ -74,7 +74,8 @@ it('saves a confirmed guest donation as pending in cents for a new donor account
     $donor = User::query()->where('email', 'alex@example.com')->sole();
 
     expect($donor->name)->toBe('Alex')
-        ->and($donor->surname)->toBe('Morgan');
+        ->and($donor->surname)->toBe('Morgan')
+        ->and($donor->guest)->toBeTrue();
 
     $this->assertDatabaseHas('donations', [
         'user_id' => $donor->id,
@@ -99,7 +100,8 @@ it('links a guest donation to the existing account with the same email', functio
         ])
         ->assertRedirect(route('donate.confirmation'));
 
-    expect(User::query()->count())->toBe(1);
+    expect(User::query()->count())->toBe(1)
+        ->and($existingUser->refresh()->guest)->toBeFalse();
     $this->assertDatabaseHas('donations', ['user_id' => $existingUser->id, 'amount' => 2500]);
 });
 
@@ -180,6 +182,7 @@ it('links a logged in donor to their Fishdex and tells a guest to sign up for on
         ->get(route('donate.create'))
         ->assertOk()
         ->assertSeeText('You get your first one just for signing up.')
+        ->assertSeeText('you need to log in to see your Fishdex, your donation history and your receipts.')
         ->assertDontSee(route('account.fishdex'));
 
     $this
@@ -187,7 +190,64 @@ it('links a logged in donor to their Fishdex and tells a guest to sign up for on
         ->get(route('donate.create'))
         ->assertOk()
         ->assertSee(route('account.fishdex'))
-        ->assertDontSeeText('You get your first one just for signing up.');
+        ->assertDontSeeText('You get your first one just for signing up.')
+        ->assertDontSeeText('you need to log in to see your Fishdex');
+});
+
+it('tells a logged out donor on the details step that they need to log in to see their donation', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->get(route('donate.confirmation'))
+        ->assertOk()
+        ->assertSeeText('You are donating without being logged in.');
+
+    $this
+        ->actingAs(User::factory()->create())
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->get(route('donate.confirmation'))
+        ->assertOk()
+        ->assertDontSeeText('You are donating without being logged in.');
+});
+
+it('asks a logged out donor whose email has an account to log in after paying', function () {
+    $projectId = createDonationProject();
+    User::factory()->create(['email' => 'alex@example.com']);
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ]);
+    $this->post(route('donate.payment.store'), mockCardDetails());
+
+    $this
+        ->get(route('donate.thank-you'))
+        ->assertOk()
+        ->assertSeeText('Log in to see this donation in your account')
+        ->assertDontSeeText('Create an account to see your Fishdex and donations');
+});
+
+it('tells a guest donor after paying that they need an account to see their Fishdex', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+        ]);
+    $this->post(route('donate.payment.store'), mockCardDetails());
+
+    $this
+        ->get(route('donate.thank-you'))
+        ->assertOk()
+        ->assertSeeText('Create an account to see your Fishdex and donations')
+        ->assertSeeText('so you cannot see your Fishdex, your donation history or your receipts yet.');
 });
 
 it('tells the donate page script to open the account modal for a monthly guest donation', function () {

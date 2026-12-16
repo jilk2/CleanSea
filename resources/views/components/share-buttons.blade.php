@@ -1,6 +1,9 @@
-@props(['url', 'title'])
+@props(['url' => null, 'title' => null])
 
 @php
+    $url = $url ?? url()->current();
+    $title = $title ?? config('app.name');
+
     $u = rawurlencode($url);
     $t = rawurlencode($title);
 

@@ -23,11 +23,11 @@
                 Together we clean our oceans of plastic.
             </h1>
             @endguest
-            
+
             @auth
                           <h1 class="max-w-2xl font-mono text-3xl font-bold leading-tight text-mist sm:text-5xl">
                 CleanSea
-            </h1>  
+            </h1>
             @endauth
             <x-donate-button :href="route('donate.create')" class="self-start">Donate to CleanSea</x-donate-button>
         </div>
@@ -83,7 +83,7 @@
                     <p class="max-w-prose text-lg leading-8 text-ink">
                         CleanSea is a non-profit organization dedicated to reducing plastic pollution in oceans and rivers around the world. Founded with the mission of protecting marine ecosystems, CleanSea develops innovative technologies to collect plastic waste before it can cause further damage to the environment. The organization works together with volunteers, researchers and local communities to create cleaner waterways and protect marine wildlife. Its ultimate goal is to build a future where our oceans are free from plastic pollution and marine life can thrive in a healthy environment.
                     </p>
-    
+
                     <div class="mt-10 flex flex-col gap-4 border-t border-ink/15 pt-6 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <h3 class="font-mono text-xl font-bold">Donate to CleanSea</h3>
@@ -171,7 +171,7 @@
                                         <path fill-rule="evenodd" d="M12.79 5.23a.75.75 0 0 1-.02 1.06L8.832 10l3.938 3.71a.75.75 0 1 1-1.04 1.08l-4.5-4.25a.75.75 0 0 1 0-1.08l4.5-4.25a.75.75 0 0 1 1.06.02Z" clip-rule="evenodd" />
                                     </svg>
                                 </button>
-    
+
                                 <button type="button" class="flex h-11 w-11 items-center justify-center rounded border border-mist/40 transition-colors hover:border-mist hover:bg-mist hover:text-ocean" aria-label="Next project" @click="active = (active + 1) % total">
                                     <svg class="h-6 w-6" aria-hidden="true" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M7.21 14.77a.75.75 0 0 1 .02-1.06L11.168 10 7.23 6.29a.75.75 0 1 1 1.04-1.08l4.5 4.25a.75.75 0 0 1 0 1.08l-4.5 4.25a.75.75 0 0 1-1.06-.02Z" clip-rule="evenodd" />
@@ -185,17 +185,41 @@
         </div>
     </section>
 
-    {{-- Latest donors --}}
-    <section class="on-dark border-t border-mist/30 bg-ocean-dark px-5 py-6 text-mist" aria-labelledby="latest-donors-heading">
-        <h2 id="latest-donors-heading" class="mb-3 text-center font-mono text-xl font-bold">
+    {{-- Latest donors and their badges --}}
+    <section class="on-dark border-t border-mist/30 bg-ocean-dark px-5 py-10 text-mist" aria-labelledby="latest-donors-heading">
+        <h2 id="latest-donors-heading" class="mb-5 text-center font-mono text-xl font-bold">
             Latest donors
         </h2>
 
-        <ul class="mx-auto flex max-w-5xl flex-col items-center justify-around gap-2 md:flex-row">
+        <ul class="mx-auto flex max-w-5xl flex-col items-stretch justify-around gap-2 md:flex-row">
             @forelse ($latestDonors as $donor)
-                <li class="flex items-center gap-2">
-                    <span class="h-2 w-2 rounded-full bg-aqua" aria-hidden="true"></span>
-                    {{ $donor->name }} {{ $donor->surname }}
+                <li class="flex w-full flex-col items-center gap-1 md:flex-1">
+                    <div class="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 text-center text-lg">
+                        <span class="h-2 w-2 justify-self-end rounded-full bg-aqua" aria-hidden="true"></span>
+                        <span>{{ $donor->name }} {{ $donor->surname }}</span>
+                        <span class="h-2 w-2" aria-hidden="true"></span>
+                    </div>
+
+                    <div class="flex gap-2" role="group" aria-label="Fish badges for {{ $donor->name }} {{ $donor->surname }}">
+                        @foreach (range(1, 3) as $badgeSlot)
+                            @php
+                                $equippedFish = $donor->fish->first(
+                                    fn ($fishItem) => (int) $fishItem->pivot->badge_slot === $badgeSlot
+                                );
+                            @endphp
+
+                            <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-mist bg-aqua">
+                                @if ($equippedFish)
+                                    <img src="{{ asset('storage/' . $equippedFish->image_path) }}"
+                                         alt="{{ $equippedFish->name }} badge"
+                                         data-still
+                                         class="h-full w-full object-contain -scale-x-100 ">
+                                @else
+                                    <span class="sr-only">Empty badge slot {{ $badgeSlot }}</span>
+                                @endif
+                            </span>
+                        @endforeach
+                    </div>
                 </li>
             @empty
                 <li>Be the first to donate!</li>

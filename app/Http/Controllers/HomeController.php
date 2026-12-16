@@ -32,6 +32,7 @@ class HomeController extends Controller
             ->whereHas('donations', $onlyFulfilled)
             ->withMax(['donations as latest_donation_at' => $onlyFulfilled], 'created_at')
             ->orderByDesc('latest_donation_at')
+            ->with('fish')
             ->limit(self::LATEST_DONORS_LIMIT)
             ->get(['id', 'name', 'surname']);
 

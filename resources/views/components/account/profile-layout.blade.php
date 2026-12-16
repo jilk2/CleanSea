@@ -55,7 +55,7 @@
                                     aria-label="Select badge slot {{ $badgeSlot }}"
                                     aria-pressed="false"
                                     data-badge-slot="{{ $badgeSlot }}"
-                                    class="h-10 w-10 overflow-hidden rounded-full border-2 border-ink-muted ring-2 ring-transparent">
+                                    class="h-10 w-10 overflow-hidden rounded-full border-2 border-ink-muted bg-[#f4f4f6] ring-2 ring-transparent">
                                 @if ($equippedFish)
                                     <img src="{{ asset('storage/' . $equippedFish->image_path) }}"
                                          alt="{{ $equippedFish->name }} badge"
@@ -66,7 +66,7 @@
                                 @endif
                             </button>
                         @else
-                            <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-ink-muted">
+                            <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-2 border-ink-muted bg-[#f4f4f6]">
                                 @if ($equippedFish)
                                     <img src="{{ asset('storage/' . $equippedFish->image_path) }}"
                                          alt="{{ $equippedFish->name }} badge"

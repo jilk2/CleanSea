@@ -120,7 +120,7 @@
             <div class="pr-10">
                 <h2 class="font-mono text-2xl font-bold leading-tight">Fishdex information</h2>
                 <p class="mt-4 text-base leading-7">Press/Click on a fish to read more about it and see how to unlock it.</p>
-                <p class="mt-3 text-base leading-7">To wear a fish as a badge, first choose a badge slot, then choose the fish you want to equip.</p>
+                <p class="mt-3 text-base leading-7">To equip a fish as a badge, first choose a badge slot, then choose the fish you want to equip.</p>
             </div>
         </div>
     </x-modal>

@@ -38,44 +38,50 @@ CleanSea is a donation platform for ocean clean-up projects. Visitors can read p
 
 - PHP 8.3 or newer and Composer
 - Node.js and npm
-- [Laravel Herd](https://herd.laravel.com/docs) (recommended). New to Laravel? Start with the [Laravel 13 documentation](https://laravel.com/docs/13.x).
+- [Laravel Herd](https://herd.laravel.com/docs).
 
 ### First-time setup
 
 ```bash
-# Get the code and switch to the branch with the latest work
+# Get the code and switch to the development branch
 git clone <repo-url> CleanSea
 cd CleanSea
 git checkout Development
-
+```
+```bash
 # Install the PHP and JavaScript packages
 composer install
 npm install
-
+```
+```bash
 # Create your own .env file and give the app its encryption key
 cp .env.example .env
 php artisan key:generate
-
+```
+```bash
 # Build the database and fill it with demo content (projects, updates, FAQs, fish, quotes and an admin account)
 php artisan migrate --seed
-
+```
+```bash
 # Make uploaded files reachable at /storage
 php artisan storage:link
-
+```
+```bash
 # The Fishdex loads its fish images from storage, so copy them there
 mkdir -p storage/app/public/images
 cp -r public/images/fishdex storage/app/public/images/
-
+```
+```bash
 # Build the CSS and JavaScript
 npm run build
 ```
 
 Two settings in `.env` matter for local development:
 
-- `APP_URL` must match the address you open in the browser (`https://cleansea.test` with Herd).
+- `APP_URL` must match the address you setup for local development.
 - `DB_CONNECTION` is `sqlite` by default. Change it if you want to use MySQL instead.
 
-With Herd, link the folder (`herd link cleansea`) and open `https://cleansea.test`.
+With Herd, link the folder and open `your url`.
 
 ### Admin account
 
@@ -99,7 +105,6 @@ The admin dashboard is at `/admin`.
 | Task | Command |
 |---|---|
 | Start the Vite dev server (hot reload) | `npm run dev` |
-| Build the CSS and JavaScript | `npm run build` |
 | Reset the database with demo data | `php artisan migrate:fresh --seed` |
 
 If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or keep `npm run dev` running.

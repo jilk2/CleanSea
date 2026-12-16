@@ -1,33 +1,43 @@
 <x-account.profile-layout :user="$user" active="info">
     <h2 class="sr-only">Info</h2>
 
-    <dl class="grid gap-4">
-        <div>
-            <dt class="inline font-semibold">Current streak:</dt>
-            <dd class="inline">{{ trans_choice(':count month|:count months', (int) $user->streak) }}</dd>
+    <dl class="divide-y divide-mist/25">
+        <div class="flex justify-between gap-6 py-3">
+            <dt class="font-semibold">Current streak</dt>
+            <dd class="font-mono font-bold">{{ trans_choice(':count month|:count months', (int) $user->streak) }}</dd>
         </div>
-        <div>
-            <dt class="inline font-semibold">Total donations:</dt>
-            <dd class="inline">{{ $totalDonations }}</dd>
+        <div class="flex justify-between gap-6 py-3">
+            <dt class="font-semibold">Total donations</dt>
+            <dd class="font-mono font-bold">{{ $totalDonations }}</dd>
         </div>
-        <div>
-            <dt class="inline font-semibold">Your impact:</dt>
-            <dd class="inline">{{ number_format($totalImpact, 0, ',', '.') }} bottles</dd>
+        <div class="flex justify-between gap-6 py-3">
+            <dt class="font-semibold">Most recent donation</dt>
+            <dd class="font-mono font-bold">
+                @if ($latestDonation)
+                    €{{ number_format($latestDonation->amount / 100, 2, ',', '.') }}
+                @else
+                    No donations yet
+                @endif
+            </dd>
+        </div>
+        <div class="flex flex-wrap justify-between gap-x-6 py-3">
+            <dt class="font-semibold">Your impact</dt>
+            <dd class="font-mono font-bold">{{ number_format($totalImpact, 0, ',', '.') }} bottles</dd>
+
+            <dd class="mt-3 w-full">
+                <div class="h-3 w-full rounded-full bg-mist/20">
+                    <div class="h-3 rounded-full bg-aqua" style="width: {{ $impactProgress }}%"></div>
+                </div>
+                <p class="mt-1 text-sm">
+                    @if ($nextImpactFish)
+                        {{ number_format($totalImpact, 0, ',', '.') }} / {{ number_format($impactGoal, 0, ',', '.') }} bottles to unlock the {{ $nextImpactFish->name }}
+                    @else
+                        You unlocked every donation fish!
+                    @endif
+                </p>
+            </dd>
         </div>
     </dl>
-
-    <img src="{{ asset('images/bottles.jpg') }}"
-         alt=""
-         class="mt-2 h-32 w-40 rounded object-contain object-left">
-
-    <p class="mt-2">
-        <span class="font-semibold">Most recent donation:</span>
-        @if ($latestDonation)
-            €{{ number_format($latestDonation->amount / 100, 2, ',', '.') }}
-        @else
-            No donations yet
-        @endif
-    </p>
 
     <div class="mt-6 flex flex-wrap gap-3">
         <a href="{{ route('account.donations.history') }}" class="btn-light">

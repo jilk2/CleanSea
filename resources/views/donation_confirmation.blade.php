@@ -108,12 +108,12 @@
                     @endif
 
                     <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-2">
-                        <button class="btn-primary" type="submit">
-                            Continue to payment
-                        </button>
                         <a class="btn-outline" href="{{ route('donate.create') }}">
                             Back to donation page
                         </a>
+                        <button class="btn-primary" type="submit">
+                            Continue to payment
+                        </button>
                     </div>
                 </form>
 

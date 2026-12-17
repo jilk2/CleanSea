@@ -22,7 +22,6 @@ class FishSeeder extends Seeder
     public function run(): void
     {
         $this->copyFishdexImagesToPublicDisk();
-        $this->removeFishWithoutImage();
 
         $fish = [
             [
@@ -235,7 +234,60 @@ class FishSeeder extends Seeder
                 'image_path' => self::FISHDEX_DIRECTORY.'/19_regenboogvis.gif',
                 'region' => 'New Guinea',
             ],
+            // The Christmas fish: every paid donation in December unlocks the next one, also in later years.
+            [
+                'id' => 23,
+                'name' => 'Santa Fish',
+                'description' => 'A jolly fish in a red suit that brings presents to every reef in December.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/22_kerstman_vis.gif',
+                'criteria' => FishCriterion::ChristmasDonationCount->value,
+                'criteria_value' => '1',
+                'image_path' => self::FISHDEX_DIRECTORY.'/22_kerstman_vis.gif',
+                'region' => 'North Pole',
+            ],
+            [
+                'id' => 24,
+                'name' => 'Christmas Tree Fish',
+                'description' => 'A green fish covered in tiny lights that sparkles through the dark winter water.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/23_kerstboomvis.gif',
+                'criteria' => FishCriterion::ChristmasDonationCount->value,
+                'criteria_value' => '2',
+                'image_path' => self::FISHDEX_DIRECTORY.'/23_kerstboomvis.gif',
+                'region' => 'North Pole',
+            ],
+            [
+                'id' => 25,
+                'name' => 'Reindeer Fish',
+                'description' => 'A fast fish with little antlers that pulls Santa Fish across the sea.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/24_rendiervis.gif',
+                'criteria' => FishCriterion::ChristmasDonationCount->value,
+                'criteria_value' => '3',
+                'image_path' => self::FISHDEX_DIRECTORY.'/24_rendiervis.gif',
+                'region' => 'North Pole',
+            ],
+            [
+                'id' => 26,
+                'name' => 'Candy Cane Fish',
+                'description' => 'A striped red and white fish that smells a little like peppermint.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/25_zuurstokvis.gif',
+                'criteria' => FishCriterion::ChristmasDonationCount->value,
+                'criteria_value' => '4',
+                'image_path' => self::FISHDEX_DIRECTORY.'/25_zuurstokvis.gif',
+                'region' => 'North Pole',
+            ],
+            [
+                'id' => 27,
+                'name' => 'Snow Fish',
+                'description' => 'A soft white fish that drifts through icy water like a falling snowflake.',
+                'icon_path' => self::FISHDEX_DIRECTORY.'/26_sneeuwvis.gif',
+                'criteria' => FishCriterion::ChristmasDonationCount->value,
+                'criteria_value' => '5',
+                'image_path' => self::FISHDEX_DIRECTORY.'/26_sneeuwvis.gif',
+                'region' => 'North Pole',
+            ],
         ];
+
+        $this->removeFishNotInList(array_column($fish, 'id'));
 
         foreach ($fish as $fishItem) {
             DB::table('fish')->updateOrInsert(
@@ -254,12 +306,18 @@ class FishSeeder extends Seeder
     }
 
     /**
-     * Remove the Nile Tilapia (3) seeded earlier, as there is no fishdex gif for it.
-     * Its rows in fish_users are removed with it, because that foreign key cascades on delete.
+     * Remove fish that are not in the list above, such as the Nile Tilapia (3) seeded earlier, which has no fishdex gif.
+     * Fish an admin added through the dashboard are kept: their images are in the upload folder.
+     * Their rows in fish_users are removed with them, because that foreign key cascades on delete.
+     *
+     * @param  array<int, int>  $seededFishIds
      */
-    private function removeFishWithoutImage(): void
+    private function removeFishNotInList(array $seededFishIds): void
     {
-        DB::table('fish')->where('id', 3)->delete();
+        DB::table('fish')
+            ->whereNotIn('id', $seededFishIds)
+            ->where('image_path', 'not like', 'images/fish/uploads/%')
+            ->delete();
     }
 
     /**

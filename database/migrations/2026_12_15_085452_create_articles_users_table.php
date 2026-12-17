@@ -22,6 +22,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('articles_users');
+        Schema::dropIfExists('article_user');
     }
 };

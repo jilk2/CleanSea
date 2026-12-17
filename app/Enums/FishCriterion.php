@@ -15,9 +15,12 @@ enum FishCriterion: string
     case DonationCount = 'donation_count';
     case DonationTotal = 'donation_total';
     case DonatedToCountry = 'donated_to_country';
+    case ChristmasDonationCount = 'christmas_donation_count';
 
     /**
      * Whether the user meets this criterion. A donation counts once it has been paid.
+     * Christmas donations are the paid donations made in December, counted over all years together,
+     * so a user who got the first Christmas fish last year can collect the next one this year.
      */
     public function isMetBy(User $user, ?string $value): bool
     {
@@ -30,6 +33,7 @@ enum FishCriterion: string
             self::DonatedToCountry => $paidDonations
                 ->whereHas('project', fn ($query) => $query->where('country', $value))
                 ->exists(),
+            self::ChristmasDonationCount => $paidDonations->whereMonth('created_at', 12)->count() >= (int) $value,
         };
     }
 
@@ -43,6 +47,9 @@ enum FishCriterion: string
             self::DonationCount => $value === '1' ? 'Make your first donation.' : "Make {$value} donations.",
             self::DonationTotal => 'Donate €'.number_format((int) $value / 100, 2).' in total.',
             self::DonatedToCountry => "Make a donation to {$value}.",
+            self::ChristmasDonationCount => $value === '1'
+                ? 'Make a donation in December.'
+                : "Make {$value} donations in December, over one or more years.",
         };
     }
 
@@ -56,6 +63,7 @@ enum FishCriterion: string
             self::DonationCount => 'Number of donations',
             self::DonationTotal => 'Total amount donated',
             self::DonatedToCountry => 'Donated to a country',
+            self::ChristmasDonationCount => 'Number of December donations',
         };
     }
 }

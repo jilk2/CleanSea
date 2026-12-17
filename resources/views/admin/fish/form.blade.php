@@ -44,6 +44,13 @@
                 :value="$savedValueFor(FishCriterion::DonatedToCountry)" :options="$countries"
                 hint="The user needs to have donated to a project in this country." />
         </div>
+
+        <div x-show="criterion === @js(FishCriterion::ChristmasDonationCount->value)"
+             @if ($criterion !== FishCriterion::ChristmasDonationCount) style="display: none" @endif>
+            <x-admin.field name="christmas_donation_count" label="Number of December donations" type="number" min="1" step="1"
+                :value="$savedValueFor(FishCriterion::ChristmasDonationCount)"
+                hint="Paid donations in December the user needs to have made, over all years together." />
+        </div>
     </div>
 </x-admin.form-section>
 

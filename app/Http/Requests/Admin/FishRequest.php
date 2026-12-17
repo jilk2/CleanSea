@@ -37,6 +37,10 @@ class FishRequest extends FormRequest
                 Rule::excludeIf($this->chosenCriterion() !== FishCriterion::DonationCount),
                 'required', 'integer', 'min:1', 'max:1000',
             ],
+            'christmas_donation_count' => [
+                Rule::excludeIf($this->chosenCriterion() !== FishCriterion::ChristmasDonationCount),
+                'required', 'integer', 'min:1', 'max:1000',
+            ],
             'donation_total' => [
                 Rule::excludeIf($this->chosenCriterion() !== FishCriterion::DonationTotal),
                 'required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:1000000',
@@ -58,6 +62,7 @@ class FishRequest extends FormRequest
         return [
             'criteria' => 'unlock criterion',
             'donation_count' => 'number of donations',
+            'christmas_donation_count' => 'number of December donations',
             'donation_total' => 'total donated',
             'image' => 'GIF',
         ];
@@ -80,6 +85,7 @@ class FishRequest extends FormRequest
                 FishCriterion::DonationCount => (string) $this->integer('donation_count'),
                 FishCriterion::DonationTotal => (string) (int) round($this->float('donation_total') * 100),
                 FishCriterion::DonatedToCountry => $this->string('country')->toString(),
+                FishCriterion::ChristmasDonationCount => (string) $this->integer('christmas_donation_count'),
             },
         ];
     }

@@ -13,9 +13,11 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class DonateController extends Controller
@@ -286,6 +288,15 @@ class DonateController extends Controller
             'expiry_year' => ['required', 'digits:2'],
             'cvc' => ['required', 'digits_between:3,4'],
         ]);
+
+        // A card stays valid until the end of its expiry month.
+        $expiryDate = Carbon::create(2000 + (int) $request->input('expiry_year'), (int) $request->input('expiry_month'), 1)->endOfMonth();
+
+        if ($expiryDate->isPast()) {
+            throw ValidationException::withMessages([
+                'expiry_month' => 'This card has expired.',
+            ]);
+        }
 
         $unpaidDonation->markAsPaid();
         $unpaidDonation->user?->recordDonationForStreak();

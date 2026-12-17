@@ -13,8 +13,9 @@ it('unequips a fish when it is selected for its current badge slot', function ()
 
     $this
         ->actingAs($user)
+        ->from(route('account.fishdex', ['page' => 2]))
         ->post(route('account.fishdex.badge', $herring), ['badge_slot' => 1])
-        ->assertRedirect(route('account.fishdex'))
+        ->assertRedirect(route('account.fishdex', ['page' => 2]))
         ->assertSessionHas('status', 'Fish unequipped as a badge.');
 
     $this->assertDatabaseHas('fish_users', [
@@ -39,6 +40,7 @@ it('replaces the fish in a badge slot when a different fish is selected', functi
 
     $this
         ->actingAs($user)
+        ->from(route('account.fishdex'))
         ->post(route('account.fishdex.badge', $mackerel), ['badge_slot' => 1])
         ->assertRedirect(route('account.fishdex'))
         ->assertSessionHas('status', 'Fish equipped as a badge.');

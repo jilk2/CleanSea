@@ -65,8 +65,8 @@ class FishController extends Controller
             return false;
         });
 
-        return redirect()
-            ->route('account.fishdex')
+        // Back to the page the fish is on, so a fish on page 2 does not send the user to page 1.
+        return back()
             ->with('status', $isUnequipping ? 'Fish unequipped as a badge.' : 'Fish equipped as a badge.');
     }
 }

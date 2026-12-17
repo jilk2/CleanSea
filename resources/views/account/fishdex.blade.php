@@ -57,6 +57,10 @@
         @endforeach
     </ul>
 
+    <div class="mt-6">
+        {{ $fish->links() }}
+    </div>
+
     @foreach ($fish as $fishItem)
         <x-modal name="fish-{{ $fishItem->id }}" maxWidth="md" bare centered focusable>
             <div class="relative w-full overflow-hidden rounded bg-white text-ink shadow-xl">

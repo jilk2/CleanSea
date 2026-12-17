@@ -14,6 +14,12 @@ export default {
         './resources/js/**/*.js',
     ],
 
+    /*
+     * The site has a light design only. With 'class', the dark: variants (for example in Laravel's pagination)
+     * only apply under a .dark class, which the site never sets, instead of following the system dark mode.
+     */
+    darkMode: 'class',
+
     theme: {
         /*
          * Every card and element uses the same 5px corner radius, so all radius sizes resolve to it.

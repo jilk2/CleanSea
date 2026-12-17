@@ -85,7 +85,7 @@
                         <ul class="mt-4 flex flex-wrap gap-6">
                             @foreach ($unlockedFish as $fish)
                                 <li class="flex w-28 flex-col items-center gap-2 text-center">
-                                    <img src="{{ asset('storage/'.$fish->image_path) }}" alt="" data-still class="h-20 w-20 object-contain -scale-x-100">
+                                    <img src="{{ asset('storage/'.$fish->image_path) }}" alt="" data-still class="h-20 w-20 object-contain">
                                     <span class="text-base font-semibold">{{ $fish->name }}</span>
                                 </li>
                             @endforeach

@@ -213,7 +213,7 @@
                                     <img src="{{ asset('storage/' . $equippedFish->image_path) }}"
                                          alt="{{ $equippedFish->name }} badge"
                                          data-still
-                                         class="h-full w-full object-contain -scale-x-100 ">
+                                         class="h-full w-full object-contain">
                                 @else
                                     <span class="sr-only">Empty badge slot {{ $badgeSlot }}</span>
                                 @endif

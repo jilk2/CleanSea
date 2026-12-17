@@ -1,16 +1,6 @@
 const badgeSlotButtons = [...document.querySelectorAll('[data-badge-slot]')];
 const badgeFishForms = [...document.querySelectorAll('[data-badge-fish-form]')];
 
-document.querySelectorAll('img[data-unflip-on-error]').forEach((image) => {
-    const unflipImage = () => image.classList.remove('-scale-x-100');
-
-    image.addEventListener('error', unflipImage, { once: true });
-
-    if (image.complete && image.naturalWidth === 0) {
-        unflipImage();
-    }
-});
-
 /**
  * Pressing a collected fish equips it when a badge slot is selected, and otherwise opens its details.
  * The buttons start disabled, so without JavaScript a fish is never submitted without a slot.

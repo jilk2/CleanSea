@@ -36,8 +36,7 @@
                             <img src="{{ asset('storage/' . $fishItem->image_path) }}"
                                  alt="{{ $fishItem->name }}"
                                  data-still
-                                 data-unflip-on-error
-                                 class="h-full w-full object-contain -scale-x-100">
+                                 class="h-full w-full object-contain">
                         </button>
                     </form>
                 @else
@@ -69,8 +68,7 @@
                         <img src="{{ asset('storage/' . $fishItem->image_path) }}"
                              alt=""
                              data-still
-                             data-unflip-on-error
-                             class="h-full w-auto object-contain -scale-x-100">
+                             class="h-full w-auto object-contain">
                     @else
                         <img src="{{ asset('images/fish/fish-question.png') }}" alt="" class="h-24 w-24 object-contain">
                     @endif

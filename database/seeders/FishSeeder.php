@@ -200,9 +200,9 @@ class FishSeeder extends Seeder
                 'description' => 'A fish with long, flowing fins that comes from the rice paddies of Southeast Asia.',
                 'icon_path' => self::FISHDEX_DIRECTORY.'/13_betta.gif',
                 'criteria' => FishCriterion::DonatedToCountry->value,
-                'criteria_value' => 'Vietnam',
+                'criteria_value' => 'Thailand',
                 'image_path' => self::FISHDEX_DIRECTORY.'/13_betta.gif',
-                'region' => 'Vietnam',
+                'region' => 'Thailand',
             ],
             [
                 'id' => 20,

@@ -39,7 +39,7 @@
 
     /* The donate call to action stands out from every other button. */
     .btn-donate {
-        @apply btn bg-aqua text-[#170312] shadow-md shadow-aqua/30 hover:bg-aqua-dark;
+        @apply btn bg-aqua text-ink shadow-md shadow-aqua/30 hover:bg-aqua-dark;
     }
 
     /* Navigation and other primary actions. */

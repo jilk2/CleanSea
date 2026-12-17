@@ -56,6 +56,18 @@
                                 <dd class="text-right font-semibold">{{ $contact['companyName'] }}</dd>
                             </div>
                         @endif
+                        @if ($contact['kvkNumber'] ?? null)
+                            <div class="flex justify-between gap-6 py-3">
+                                <dt class="text-ink-muted">KvK number</dt>
+                                <dd class="text-right font-semibold">{{ $contact['kvkNumber'] }}</dd>
+                            </div>
+                        @endif
+                        @if ($contact['vatNumber'] ?? null)
+                            <div class="flex justify-between gap-6 py-3">
+                                <dt class="text-ink-muted">VAT number</dt>
+                                <dd class="text-right font-semibold">{{ $contact['vatNumber'] }}</dd>
+                            </div>
+                        @endif
                         <div class="flex justify-between gap-6 py-3">
                             <dt class="text-ink-muted">Receipt sent to</dt>
                             <dd class="break-all text-right font-semibold">{{ $contact['email'] }}</dd>

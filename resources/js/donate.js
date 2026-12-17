@@ -346,16 +346,20 @@ const businessToggle = document.querySelector('#donation-business');
 
 if (businessToggle) {
     const companyField = document.querySelector('#donation-company-field');
-    const companyNameInput = companyField.querySelector('input');
+    const businessInputs = companyField.querySelectorAll('input');
 
     const updateCompanyField = () => {
         companyField.classList.toggle('hidden', !businessToggle.checked);
-        companyNameInput.required = businessToggle.checked;
+        companyField.classList.toggle('grid', businessToggle.checked);
         businessToggle.setAttribute('aria-expanded', String(businessToggle.checked));
 
-        if (!businessToggle.checked) {
-            companyNameInput.value = '';
-        }
+        businessInputs.forEach((input) => {
+            input.required = businessToggle.checked && input.hasAttribute('data-business-required');
+
+            if (!businessToggle.checked) {
+                input.value = '';
+            }
+        });
     };
 
     businessToggle.addEventListener('change', updateCompanyField);

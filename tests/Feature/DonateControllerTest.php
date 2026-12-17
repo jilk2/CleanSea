@@ -1,7 +1,11 @@
 <?php
 
+use App\Enums\FishCriterion;
+use App\Mail\DonationConfirmed;
 use App\Mail\MonthlyDonationStarted;
 use App\Models\Donate;
+use App\Models\Fish;
+use App\Models\Project;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -85,6 +89,96 @@ it('saves a confirmed guest donation as pending in cents for a new donor account
         'status' => 'Pending',
         'monthly' => false,
     ]);
+});
+
+it('saves the business details of a business donation and shows them after payment', function () {
+    Mail::fake();
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+            'is_business' => '1',
+            'company_name' => 'Morgan Shipping B.V.',
+            'kvk_number' => '1234 5678',
+            'vat_number' => 'nl 1234.56789.b01',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('donations', [
+        'company_name' => 'Morgan Shipping B.V.',
+        'kvk_number' => '12345678',
+        'vat_number' => 'NL123456789B01',
+    ]);
+
+    $this->post(route('donate.payment.store'), mockCardDetails());
+
+    $this->get(route('donate.thank-you'))
+        ->assertSeeInOrder(['Morgan Shipping B.V.', 'KvK number', '12345678', 'VAT number', 'NL123456789B01']);
+
+    Mail::assertSent(DonationConfirmed::class, fn (DonationConfirmed $mail): bool => str_contains($mail->render(), 'Morgan Shipping B.V.')
+        && str_contains($mail->render(), '12345678')
+        && str_contains($mail->render(), 'NL123456789B01'));
+});
+
+it('accepts a business donation with only a VAT number', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+            'is_business' => '1',
+            'company_name' => 'Morgan Shipping GmbH',
+            'vat_number' => 'DE123456789',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('donations', ['kvk_number' => null, 'vat_number' => 'DE123456789']);
+});
+
+it('rejects invalid business details for a business donation', function (array $businessDetails, array $invalidFields) {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+            'is_business' => '1',
+            ...$businessDetails,
+        ])
+        ->assertSessionHasErrors($invalidFields);
+
+    $this->assertDatabaseCount('donations', 0);
+})->with([
+    'no company name' => [['kvk_number' => '12345678'], ['company_name']],
+    'no KvK or VAT number' => [['company_name' => 'Morgan Shipping B.V.'], ['kvk_number', 'vat_number']],
+    'KvK number with 7 digits' => [['company_name' => 'Morgan Shipping B.V.', 'kvk_number' => '1234567'], ['kvk_number']],
+    'VAT number without country code' => [['company_name' => 'Morgan Shipping B.V.', 'vat_number' => '123456789B01'], ['vat_number']],
+]);
+
+it('ignores business details when the donation is not a business donation', function () {
+    $projectId = createDonationProject();
+
+    $this
+        ->withSession(['pending_donation' => pendingDonation($projectId)])
+        ->post(route('donate.confirmation.store'), [
+            'name' => 'Alex',
+            'surname' => 'Morgan',
+            'email' => 'alex@example.com',
+            'company_name' => 'Morgan Shipping B.V.',
+            'kvk_number' => 'not a number',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->assertDatabaseHas('donations', ['company_name' => null, 'kvk_number' => null, 'vat_number' => null]);
 });
 
 it('links a guest donation to the existing account with the same email', function () {
@@ -540,11 +634,51 @@ it('renders seeded countries and project choices in the nested selector', functi
         ->toContain('data-project-option')
         ->toContain('Select a country')
         ->toContain('Thailand')
-        ->toContain('Philippines')
-        ->toContain('Jamaica')
+        ->toContain('India')
+        ->toContain('Indonesia')
         ->toContain('Bangkok River Cleanup')
-        ->toContain('Philippines Mangrove Restoration')
-        ->toContain('Montego Bay Coastal Cleanup');
+        ->toContain('Mumbai Mangrove Revival')
+        ->toContain('Bali Beach Plastic Recovery');
+});
+
+it('only offers projects that have not reached their goal yet, with the fish of their country', function () {
+    createDonationProject();
+    $completedProjectId = createDonationProject('Watamu Coral Reef Restoration', 'Kenya');
+    Project::query()->whereKey($completedProjectId)->update(['status' => Project::STATUS_COMPLETED]);
+    Fish::factory()->create(['criteria' => FishCriterion::DonatedToCountry, 'criteria_value' => 'Thailand']);
+    Fish::factory()->create(['criteria' => FishCriterion::DonatedToCountry, 'criteria_value' => 'Kenya']);
+
+    $this->get(route('donate.create', ['project' => $completedProjectId]))
+        ->assertOk()
+        ->assertSee('Bangkok River Cleanup')
+        ->assertSee('Unlock by donating to Thailand')
+        ->assertDontSee('Watamu Coral Reef Restoration')
+        ->assertDontSee('Unlock by donating to Kenya')
+        ->assertSee('id="donation-project" name="project_id" value=""', false);
+});
+
+it('does not accept a donation to a project that has reached its goal', function () {
+    $projectId = createDonationProject();
+    Project::query()->whereKey($projectId)->update(['status' => Project::STATUS_COMPLETED]);
+
+    $this
+        ->post(route('donate.store'), pendingDonation($projectId))
+        ->assertSessionHasErrors(['country', 'project_id'])
+        ->assertSessionMissing('pending_donation');
+});
+
+it('does not save a donation to a project that reached its goal after it was chosen', function () {
+    $projectId = createDonationProject();
+
+    $this->post(route('donate.store'), pendingDonation($projectId))->assertSessionHasNoErrors();
+    Project::query()->whereKey($projectId)->update(['status' => Project::STATUS_COMPLETED]);
+
+    $this
+        ->post(route('donate.confirmation.store'), ['name' => 'Sam', 'surname' => 'Sailor', 'email' => 'sam@example.com'])
+        ->assertRedirect(route('donate.create'))
+        ->assertSessionHasErrors(['project_id' => 'The selected project is no longer available. Please choose another project.']);
+
+    expect(Donate::query()->count())->toBe(0);
 });
 
 /**

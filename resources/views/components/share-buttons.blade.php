@@ -13,7 +13,7 @@
         'LinkedIn' => ['fa-linkedin-in', "https://www.linkedin.com/sharing/share-offsite/?url={$u}"],
         'WhatsApp' => ['fa-whatsapp', "https://wa.me/?text={$t}%20{$u}"],
     ];
-    $button = 'flex size-10 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-[#003755] hover:bg-[#00cbe1]';
+    $button = 'flex size-10 cursor-pointer items-center justify-center rounded-full border border-gray-300 bg-white text-ocean hover:bg-aqua';
 @endphp
 
 <div class="flex flex-wrap items-center gap-2">

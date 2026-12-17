@@ -3,6 +3,7 @@
 namespace App\Enums;
 
 use App\Models\Donate;
+use App\Models\NewsletterSubscriber;
 use App\Models\User;
 
 /**
@@ -16,6 +17,7 @@ enum FishCriterion: string
     case DonationTotal = 'donation_total';
     case DonatedToCountry = 'donated_to_country';
     case ChristmasDonationCount = 'christmas_donation_count';
+    case NewsletterSubscriber = 'newsletter_subscriber';
 
     /**
      * Whether the user meets this criterion. A donation counts once it has been paid.
@@ -34,6 +36,7 @@ enum FishCriterion: string
                 ->whereHas('project', fn ($query) => $query->where('country', $value))
                 ->exists(),
             self::ChristmasDonationCount => $paidDonations->whereMonth('created_at', 12)->count() >= (int) $value,
+            self::NewsletterSubscriber => NewsletterSubscriber::query()->forUser($user)->exists(),
         };
     }
 
@@ -50,6 +53,7 @@ enum FishCriterion: string
             self::ChristmasDonationCount => $value === '1'
                 ? 'Make a donation in December.'
                 : "Make {$value} donations in December, over one or more years.",
+            self::NewsletterSubscriber => 'Sign up for the newsletter.',
         };
     }
 
@@ -64,6 +68,7 @@ enum FishCriterion: string
             self::DonationTotal => 'Total amount donated',
             self::DonatedToCountry => 'Donated to a country',
             self::ChristmasDonationCount => 'Number of December donations',
+            self::NewsletterSubscriber => 'Signed up for the newsletter',
         };
     }
 }

@@ -81,7 +81,7 @@ class FishRequest extends FormRequest
             ...$this->safe()->only(['name', 'region', 'description']),
             'criteria' => $criterion->value,
             'criteria_value' => match ($criterion) {
-                FishCriterion::Registered => null,
+                FishCriterion::Registered, FishCriterion::NewsletterSubscriber => null,
                 FishCriterion::DonationCount => (string) $this->integer('donation_count'),
                 FishCriterion::DonationTotal => (string) (int) round($this->float('donation_total') * 100),
                 FishCriterion::DonatedToCountry => $this->string('country')->toString(),

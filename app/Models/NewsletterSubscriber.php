@@ -26,7 +26,7 @@ class NewsletterSubscriber extends Model
 
     /**
      * Sign an email address up for the newsletter. Signing up twice keeps one subscription,
-     * and an address that belongs to an account is linked to that account.
+     * and an address that belongs to an account is linked to that account, which then collects the newsletter fish.
      */
     public static function subscribe(string $email, ?User $user = null): self
     {
@@ -36,6 +36,8 @@ class NewsletterSubscriber extends Model
         $subscriber = self::query()->firstOrNew(['email' => $email]);
         $subscriber->user_id = $user?->id ?? $subscriber->user_id;
         $subscriber->save();
+
+        $subscriber->user?->awardFish();
 
         return $subscriber;
     }

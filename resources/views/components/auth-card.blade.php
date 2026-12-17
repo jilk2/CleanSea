@@ -156,7 +156,7 @@
 
             <label class="flex cursor-pointer items-start gap-3 text-base text-mist" for="register-newsletter">
                 <input class="mt-0.5 h-5 w-5 shrink-0 rounded border-mist text-aqua focus:ring-aqua focus:ring-offset-ocean" id="register-newsletter" type="checkbox" name="newsletter" value="1" @checked($submittedForm === 'register' && old('newsletter'))>
-                <span>{{ __('Sign me up for the newsletter with this email address.') }}</span>
+                <span>{{ __('Sign me up for the newsletter with this email address and unlock your second fish') }}</span>
             </label>
 
             <button class="btn-light mt-2 w-full" type="submit">
@@ -176,7 +176,7 @@
                     {{ __('Start your Fishdex') }}
                 </h3>
                 <p class="mt-1 text-sm leading-6">
-                    {{ __('Collect fish while you help clean the ocean. Your first fish joins your Fishdex when you make an account, and your donations unlock more.') }}
+                    {{ __('Collect fish while you help clean the ocean. Your first fish joins your Fishdex when you make an account, and your support unlock more.') }}
                 </p>
             </div>
         </aside>

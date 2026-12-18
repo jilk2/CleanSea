@@ -14,8 +14,10 @@ CleanSea is a donation platform for ocean clean-up projects. Visitors can read p
 4. [Features](#features)
 5. [Data model](#data-model)
 6. [Features not built yet](#features-not-built-yet)
-7. [AI tooling in this repo](#ai-tooling-in-this-repo)
-8. [Contributors](#contributors)
+7. [Known edge cases](#known-edge-cases)
+8. [Deployment](#deployment)
+9. [AI tooling in this repo](#ai-tooling-in-this-repo)
+10. [Contributors](#contributors)
 
 ---
 
@@ -169,7 +171,61 @@ These situations are rare, but not handled yet:
 
 ## Deployment
 
-//Take it away Jailvano :3
+These steps assume a server that already runs PHP, Composer, Node.js and a web server.
+
+### First deployment
+
+1. Get the code and install the packages:
+
+```bash
+git clone <repo-url> cleansea
+cd cleansea
+composer install
+npm run build
+```
+
+2. Create the settings file and the encryption key:
+
+```bash
+cp .env.example .env
+php artisan key:generate
+```
+
+3. Change these settings in `.env`:
+   - `APP_ENV=production` and `APP_DEBUG=false`
+   - `APP_URL`: the address of the live site
+   - `MAIL_*`: the details of your mail server. By default, emails are only written to the log.
+
+4. Change the admin login in `database/seeders/AdminUserSeeder.php`. Then fill the database and make the images reachable:
+
+```bash
+php artisan migrate --seed
+```
+
+The first time you run this command, Laravel asks if you are sure you want to run it in production. It then says that the SQLite database does not exist and asks if you want to create it. Answer **yes** to both questions.
+
+```bash
+php artisan storage:link
+```
+
+5. Point the web server to the `public` folder, and make sure it can write to `storage` and `database`.
+
+### Deploying an update
+
+Run this in the project folder on the server:
+
+```bash
+git pull
+composer install
+npm run build
+php artisan migrate --force
+```
+
+Did the fish or their images change? Then also run:
+
+```bash
+php artisan db:seed --class=FishSeeder --force
+```
 
 ---
 

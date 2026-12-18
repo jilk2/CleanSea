@@ -91,24 +91,6 @@ Two settings in `.env` matter for local development:
 
 With Herd, link the folder and open `cleansea.test`.
 
-### Admin account
-
-The seeder (`database/seeders/AdminUserSeeder.php`) creates one administrator account. Its login details are in that file.
-**They are publicly known, so change the email and password in the seeder before you seed a server that anyone else can reach.**
-
-To make your own account an admin:
-
-1. Register through the site.
-2. Set the `admin` column of your user to `true`, for example:
-
-```bash
-php artisan tinker --execute 'App\Models\User::where("email", "you@example.com")->update(["admin" => true]);'
-```
-
-The admin dashboard is at `/admin`.
-
----
-
 ## Day-to-day commands
 
 | Task                                   | Command                            |
@@ -192,9 +174,9 @@ php artisan key:generate
 ```
 
 3. Change these settings in `.env`:
-   - `APP_ENV=production` and `APP_DEBUG=false`
-   - `APP_URL`: the address of the live site
-   - `MAIL_*`: the details of your mail server. By default, emails are only written to the log.
+    - `APP_ENV=production` and `APP_DEBUG=false`
+    - `APP_URL`: the address of the live site
+    - `MAIL_*`: the details of your mail server. By default, emails are only written to the log.
 
 4. Change the admin login in `database/seeders/AdminUserSeeder.php`. Then fill the database and make the images reachable:
 

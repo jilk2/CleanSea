@@ -5,6 +5,7 @@ CleanSea is a donation platform for ocean clean-up projects. Visitors can read p
 ---
 
 //toevoegen datum veranderen, different pauyment options, your CleanSea
+
 ## Contents
 
 1. [Tech stack](#tech-stack)
@@ -20,16 +21,16 @@ CleanSea is a donation platform for ocean clean-up projects. Visitors can read p
 
 ## Tech stack
 
-| Layer | Technology |
-|---|---|
-| Language | PHP 8.4 (minimum 8.3) |
-| Framework | [Laravel 13](https://laravel.com/docs/13.x) |
-| Auth scaffolding | Laravel Breeze (Blade), adapted to a login/register modal |
-| Frontend | Blade templates, Alpine.js, Tailwind CSS 3, Font Awesome icons |
-| Build | Vite 8 |
-| PDF | `barryvdh/laravel-dompdf` (donation receipts) |
-| Database | SQLite by default |
-| Local hosting | [Laravel Herd](https://herd.laravel.com/docs), at `https://cleansea.test` |
+| Layer            | Technology                                                                |
+| ---------------- | ------------------------------------------------------------------------- |
+| Language         | PHP 8.4 (minimum 8.3)                                                     |
+| Framework        | [Laravel 13](https://laravel.com/docs/13.x)                               |
+| Auth scaffolding | Laravel Breeze (Blade), adapted to a login/register modal                 |
+| Frontend         | Blade templates, Alpine.js, Tailwind CSS 3, Font Awesome icons            |
+| Build            | Vite 8                                                                    |
+| PDF              | `barryvdh/laravel-dompdf` (donation receipts)                             |
+| Database         | SQLite by default                                                         |
+| Local hosting    | [Laravel Herd](https://herd.laravel.com/docs), at `https://cleansea.test` |
 
 ---
 
@@ -49,28 +50,34 @@ git clone <repo-url> CleanSea
 cd CleanSea
 git checkout Development
 ```
+
 ```bash
 # Install the PHP and JavaScript packages
 composer install
 npm install
 ```
+
 ```bash
 # Give the app its encryption key
 php artisan key:generate
 ```
+
 ```bash
 # Build the database and fill it with demo content (projects, updates, FAQs, fish, quotes and an admin account)
 php artisan migrate --seed
 ```
+
 ```bash
 # Make uploaded files reachable at /storage
 php artisan storage:link
 ```
+
 ```bash
 # The Fishdex loads its fish images from storage, so copy them there
 mkdir -p storage/app/public/images
 cp -r public/images/fishdex storage/app/public/images/
 ```
+
 ```bash
 # Build the CSS and JavaScript
 npm run build
@@ -85,7 +92,7 @@ With Herd, link the folder and open `cleansea.test`.
 
 ### Admin account
 
-The seeder (`database/seeders/AdminUserSeeder.php`) creates one administrator account. Its login details are in that file. 
+The seeder (`database/seeders/AdminUserSeeder.php`) creates one administrator account. Its login details are in that file.
 **They are publicly known, so change the email and password in the seeder before you seed a server that anyone else can reach.**
 
 To make your own account an admin:
@@ -103,10 +110,10 @@ The admin dashboard is at `/admin`.
 
 ## Day-to-day commands
 
-| Task | Command |
-|---|---|
-| Start the Vite dev server (hot reload) | `npm run dev` |
-| Reset the database with demo data | `php artisan migrate:fresh --seed` |
+| Task                                   | Command                            |
+| -------------------------------------- | ---------------------------------- |
+| Start the Vite dev server (hot reload) | `npm run dev`                      |
+| Reset the database with demo data      | `php artisan migrate:fresh --seed` |
 
 If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or keep `npm run dev` running.
 
@@ -139,6 +146,7 @@ If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or
 ---
 
 ## Features not built yet
+
 - Different payment options.
 - A real payment provider (payment is mocked).
 - Changing date for monthly billing.
@@ -149,6 +157,7 @@ If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or
 ---
 
 ## Deployment
+
 //Take it away Jailvano :3
 
 ---
@@ -161,7 +170,7 @@ The project includes configuration for AI coding assistants. You can use it or i
 - `.mcp.json`, `boost.json` – the Laravel Boost MCP server (`laravel/boost`, dev dependency), which gives agents database schema access, docs search and log reading.
 - `.claude/`, `.junie/` – editor-specific agent settings.
 
-The conventions in `CLAUDE.md` apply to people too: follow the style of the existing code, write a test for behaviour changes, and run Pint before you commit.
+The conventions in `CLAUDE.md` apply to people too: follow the style of the existing code.
 
 ---
 

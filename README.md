@@ -156,6 +156,17 @@ If a page shows `Unable to locate file in Vite manifest`, run `npm run build` or
 
 ---
 
+## Known edge cases
+
+These situations are rare, but not handled yet:
+
+- **Donating in USD:** the currency is not saved with the donation, so $10 counts as €10 in the totals and for unlocking fish.
+- **A project is completed while a donor is paying:** the project status is checked when the donor confirms their details, but not again at payment, so the donation still goes through.
+- **Moving a monthly donation to a completed project:** the edit page also offers and accepts projects that have already reached their goal.
+- **Newsletter subscribers from before the Rainbowfish was linked to the newsletter:** they don't get the fish right away, but only the next time fish are awarded, for example after their next donation.
+
+---
+
 ## Deployment
 
 //Take it away Jailvano :3

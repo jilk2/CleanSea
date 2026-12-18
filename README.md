@@ -4,8 +4,6 @@ CleanSea is a donation platform for ocean clean-up projects. Visitors can read p
 
 ---
 
-//toevoegen datum veranderen, different pauyment options, your CleanSea
-
 ## Contents
 
 1. [Tech stack](#tech-stack)
@@ -60,7 +58,8 @@ npm install
 ```
 
 ```bash
-# Give the app its encryption key
+# Create the settings file and give the app its encryption key
+cp .env.example .env
 php artisan key:generate
 ```
 
@@ -181,6 +180,7 @@ These steps assume a server that already runs PHP, Composer, Node.js and a web s
 git clone <repo-url> cleansea
 cd cleansea
 composer install
+npm install
 npm run build
 ```
 
@@ -217,6 +217,7 @@ Run this in the project folder on the server:
 ```bash
 git pull
 composer install
+npm install
 npm run build
 php artisan migrate --force
 ```

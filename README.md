@@ -226,7 +226,7 @@ The conventions in `CLAUDE.md` apply to people too: follow the style of the exis
 
 ## Contributors
 
-- BHR den Boer
+- Brammert
 - jilk2
 - DianaLeli
 - Haru
